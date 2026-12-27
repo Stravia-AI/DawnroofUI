@@ -57,7 +57,7 @@ export default defineConfig({
 
 ## 登录与安全绑定
 
-`AuthShell` 默认 `variant="quiet"`，适合 PaaS、日常工具与内部后台。对外 SaaS 首次登录或安全绑定可选 `variant="slit"`，按宿主的 `stage`（`signin`、`recover`、`verify`、`setup`、`done`）开合晨光。`brand`、`headerMeta`、`footer` 和表单内容均由宿主提供。
+`AuthShell` 默认 `variant="quiet"`。自部署或内部系统推荐 `variant="slit"`，晨光随宿主的 `stage`（`signin`、`recover`、`verify`、`setup`、`done`）开合。对外 SaaS 推荐 `variant="pass"`，以对位十字和撕票缝呈现通行凭条，不附加装饰编号。`brand`、`headerMeta`、`footer` 和表单内容均由宿主提供。
 
 ```svelte
 <script lang="ts">
