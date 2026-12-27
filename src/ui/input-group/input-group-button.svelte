@@ -6,7 +6,7 @@ const inputGroupButtonVariants = tv({
   variants: {
     size: {
       xs: "gap-1 rounded-md px-2 py-1 [&>svg:not([class*='size-'])]:size-3.5",
-      sm: 'cn-input-group-button-size-sm px-3 py-1.5',
+      sm: 'px-3 py-1.5',
       'icon-xs': 'rounded-md p-1',
       'icon-sm': 'rounded-md p-1.5',
     },

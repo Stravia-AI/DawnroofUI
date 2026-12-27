@@ -29,7 +29,7 @@ function handleClick(event: Parameters<NonNullable<typeof onclick>>[0]): void {
 <AlertDialogPrimitive.Action
   bind:ref
   data-slot="alert-dialog-action"
-  class={cn(buttonVariants({ variant, size }), 'cn-alert-dialog-action', className)}
+  class={cn(buttonVariants({ variant, size }), className)}
   disabled={disabled || dialog?.pending}
   aria-busy={dialog?.pending || undefined}
   onclick={handleClick}

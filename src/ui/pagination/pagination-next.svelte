@@ -15,7 +15,7 @@ let { label = 'Next', ariaLabel = label, ref = $bindable(null), class: className
   {#if children}
     {@render children()}
   {:else}
-    <span class="cn-pagination-next-text hidden sm:block">{label}</span>
+    <span class="hidden sm:block">{label}</span>
     <ChevronRightIcon data-icon="inline-end" />
   {/if}
 </PaginationPrimitive.NextButton>

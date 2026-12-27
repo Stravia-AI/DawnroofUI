@@ -15,7 +15,7 @@ const sidebar = useSidebar()
   data-slot="sidebar-trigger"
   variant="ghost"
   size="icon-sm"
-  class={cn('cn-sidebar-trigger', className)}
+  class={cn(className)}
   type="button"
   onclick={(e: MouseEvent) => {
     ;(onclick as ((event: MouseEvent) => void) | undefined)?.(e)

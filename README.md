@@ -75,7 +75,11 @@ export default defineConfig({
 
 选项的 `value` 应唯一。单选用 `bind:value`，`freeText` 允许直接输入任意值，可配 `clearable`。`multiple` 优先于 `freeText`，用按钮显示前两项胶囊或三项以上的计数。传入 `onCreate` 后，未匹配已有值或名称的非空输入可交给宿主新建并回写。`labels` 支持 `placeholder`、`search`、`empty`、`clear` 及 `add(query)`，默认英文；`locale` 控制大小写匹配。在 Dialog 内可传 `portalProps={{ disabled: true }}`（自由输入默认如此）。
 
-浮层的滚动容器使用 `.dawnroof-scroll`，随明暗主题调整细滚动条颜色，并限制滚动穿透。`--brand-selected` 标记已选项，`--brand-soft` 跟随当前指针或键盘高亮。
+选择器、菜单、气泡和对话框统一使用 `shadow-popover`，浅色为柔和阴影，深色在阴影上叠加 1px 顶光。浮层的滚动容器使用 `.dawnroof-scroll`，随明暗主题调整细滚动条颜色，并限制滚动穿透。`--brand-selected` 标记已选项，`--brand-soft` 跟随当前指针或键盘高亮。
+
+## Badge
+
+`Badge` 默认使用柔和中性底，避免与主按钮争夺注意力。`variant="brand"` 使用品牌淡底，`variant="contrast"` 保留原来的高对比样式。
 
 ## Quiet Architecture
 

@@ -37,7 +37,7 @@
     {#if compact}
       <ul aria-label={label} class="divide-y @2xl:hidden">
         {#each items as item (key(item))}
-          <li class="py-3 data-[state=selected]:bg-accent" data-state={selected === key(item) ? 'selected' : undefined}>
+          <li class="py-3 data-[state=selected]:bg-brand-selected" data-state={selected === key(item) ? 'selected' : undefined}>
             {@render compact(item)}
           </li>
         {/each}

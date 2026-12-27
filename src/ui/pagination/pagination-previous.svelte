@@ -16,6 +16,6 @@ let { label = 'Previous', ariaLabel = label, ref = $bindable(null), class: class
     {@render children()}
   {:else}
     <ChevronLeftIcon data-icon="inline-start" />
-    <span class="cn-pagination-previous-text hidden sm:block">{label}</span>
+    <span class="hidden sm:block">{label}</span>
   {/if}
 </PaginationPrimitive.PrevButton>
