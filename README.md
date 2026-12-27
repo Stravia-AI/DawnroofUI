@@ -78,6 +78,7 @@ export default defineConfig({
 ```
 
 - `AuthenticatorSetup` 自带表单，请勿嵌套表单。二维码只接受本地 PNG、SVG、WebP、JPEG 的 Base64 数据地址，或宿主可信 `qr` 片段。成功后传非空 `recoveryCodes` 切换为附联存根；可用 `recoveryProps` 定制文案、复制和确认回调。独立使用 `RecoveryCodesStub` 时传 `codes` 和 `bind:confirmed`，更换恢复码时由宿主重置确认状态。
+- `AuthenticatorSetup` 的 `autoSubmit` 默认为 `true`，输入或粘贴完整的 6 位动态码后自动提交。设为 `false` 可改为仅手动提交。
 - 单独校验使用 `OtpInput`，支持 `bind:value`、`name`、`length`（默认 6）、`inputMode`、`ariaLabel`、`digitLabel` 和 `onComplete`。默认英文文案可通过各组件的标签属性覆写。
 - 在组件初始化时创建 `AsyncTask`。`run` 防重，失败返回 `undefined`；抛出带 `status: 429` 的对象时优先读 `retryAt`（毫秒时间戳或日期字符串），其次 `retryAfterMs`，默认等待 60 秒。可传 `errorMessage` 映射安全提示，`onConflict` / `onUnauthorized` 处理冲突和未登录。`cancel()` 中止在途请求，`reset()` 同时清空错误和冷却，卸载自动清理。宿主负责响应取消信号及服务端限流。
 

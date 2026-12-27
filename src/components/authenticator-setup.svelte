@@ -25,6 +25,7 @@ interface Props {
   codeLabel?: string
   digitLabel?: ComponentProps<typeof OtpInput>['digitLabel']
   submitLabel?: string
+  autoSubmit?: boolean
   submitting?: boolean
   disabled?: boolean
   error?: string
@@ -38,11 +39,13 @@ let {
   qrDataUrl, qr, qrAlt = 'Scan with your authenticator app', secret, secretLabel = 'Setup key',
   showLabel, hideLabel, copyLabel = 'Copy key', copiedLabel, copyErrorLabel, onCopied, onCopyError,
   code = $bindable(''), codeLabel = 'Verification code', digitLabel, submitLabel = 'Verify',
-  submitting = false, disabled, error, onSubmit, recoveryCodes, recoveryProps, confirmed = $bindable(false),
+  autoSubmit = true, submitting = false, disabled, error, onSubmit,
+  recoveryCodes, recoveryProps, confirmed = $bindable(false),
 }: Props = $props()
 const id = $props.id()
 const locked = $derived(disabled || submitting)
-const ready = $derived(!locked && /^\d{6}$/.test(code))
+const canSubmit = (next: string) => !locked && /^\d{6}$/.test(next)
+const ready = $derived(canSubmit(code))
 </script>
 
 <div class="grid min-w-0 gap-5">
@@ -68,7 +71,10 @@ const ready = $derived(!locked && /^\d{6}$/.test(code))
     }}>
       <div class="grid gap-2">
         <span class="text-sm font-medium">{codeLabel}</span>
-        <OtpInput bind:value={code} ariaLabel={codeLabel} {digitLabel} invalid={!!error} disabled={locked} />
+        <OtpInput bind:value={code} ariaLabel={codeLabel} {digitLabel} invalid={!!error} disabled={locked}
+          onComplete={(next) => {
+            if (autoSubmit && canSubmit(next)) onSubmit(next)
+          }} />
       </div>
       {#if error}<RequestFailure message={error} />{/if}
       <Button type="submit" size="lg" disabled={!ready}>{submitLabel}</Button>
