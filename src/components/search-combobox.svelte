@@ -142,7 +142,7 @@ $effect(() => {
     <InputGroup.Root bind:ref={anchor} class={cn(size === 'sm' && 'h-7', className)}>
       <InputGroup.Input
         {id} bind:ref={input} {value} {disabled} placeholder={hint} autocomplete="off"
-        role="combobox" aria-label={ariaLabel ?? hint} aria-describedby={describedBy} aria-invalid={invalid}
+        role="combobox" aria-label={ariaLabel} aria-describedby={describedBy} aria-invalid={invalid}
         aria-autocomplete="list" aria-expanded={open && !disabled} aria-controls={open ? listId : undefined}
         aria-activedescendant={open && highlighted ? `${listId}-${encodeURIComponent(highlighted)}` : undefined}
         {...inputEvents}
@@ -191,7 +191,7 @@ $effect(() => {
     onCloseAutoFocus={(event) => { if (editable) event.preventDefault() }}
     onInteractOutside={(event) => { if (editable && event.target === input) event.preventDefault() }}>
     <Command.Root bind:api bind:value={highlighted} label={search} shouldFilter={false} vimBindings={false}
-      class="relative h-auto max-h-(--bits-popover-content-available-height) rounded-[10px]! p-0">
+      class="relative h-auto max-h-(--bits-popover-content-available-height) rounded-[10px]! bg-transparent p-0">
       {#if !editable}
         <Command.Input bind:ref={input} bind:value={query} placeholder={search} aria-controls={listId} {...inputEvents} />
       {/if}
@@ -204,7 +204,7 @@ $effect(() => {
               {@const key = `option:${option.value}`}
               {@const checked = multiple ? values.includes(option.value) : option.value === value}
               <Command.Item id={`${listId}-${encodeURIComponent(key)}`} value={key} disabled={option.disabled}
-                data-checked={checked} aria-checked={checked}
+                data-checked={checked} aria-selected={checked}
                 onSelect={() => choose(option)}>
                 <span class="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere">
                   {option.label}
@@ -215,7 +215,7 @@ $effect(() => {
           </Command.Group>
         {/each}
         {#if showCreate}
-          <Command.Item id={`${listId}-create`} value="create" onSelect={() => { onCreate?.(term); setOpen(false) }}>
+          <Command.Item id={`${listId}-create`} value="create" aria-selected={false} onSelect={() => { onCreate?.(term); setOpen(false) }}>
             <PlusIcon class="text-brand" />
             <span class="wrap-anywhere text-brand">{labels.add?.(term) ?? `Add "${term}"`}</span>
           </Command.Item>
