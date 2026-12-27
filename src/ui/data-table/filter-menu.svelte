@@ -86,7 +86,7 @@ let {
       <Popover.Title>{labels.filterBy(columnName)}</Popover.Title>
     </Popover.Header>
     {#if draft}
-      <div class="flex min-h-0 flex-col gap-3 overflow-y-auto p-4">
+      <div class="flex min-h-0 flex-col gap-3 dawnroof-scroll overflow-y-auto p-4">
         {#if filter.variant === 'custom'}
           {@render filter.content(draft.constraints[0]?.value, (value) => onUpdateConstraint(0, { value }))}
         {:else if filter.variant === 'text'}

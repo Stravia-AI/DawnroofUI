@@ -42,7 +42,7 @@ let {
       <div
         data-slot="dialog-body"
         class={cn(
-          'flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto overscroll-contain p-4',
+          'flex min-h-0 min-w-0 flex-col gap-4 dawnroof-scroll overflow-y-auto overscroll-contain p-4',
           !header && showCloseButton && 'pr-14',
         )}>
         {@render children()}

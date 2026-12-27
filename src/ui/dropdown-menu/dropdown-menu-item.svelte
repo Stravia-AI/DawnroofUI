@@ -14,10 +14,10 @@ let {
 <DropdownMenuPrimitive.Item
   bind:ref
   data-slot="dropdown-menu-item"
-  data-inset={inset}
+  data-inset={inset || undefined}
   data-variant={variant}
   class={cn(
-    "gap-2 rounded-md px-3 py-2 text-sm focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive group/dropdown-menu-item relative flex cursor-default items-center outline-hidden select-none data-[inset]:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+    "gap-2 rounded-[7px] px-3 py-[7px] text-sm data-highlighted:bg-brand-soft data-highlighted:text-foreground data-inset:pl-8 data-[variant=destructive]:text-destructive [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive group/dropdown-menu-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
     className,
   )}
   {...restProps} />

@@ -20,7 +20,7 @@ let {
     <Label
       bind:ref
       class={cn(
-        'min-w-0 group-data-[disabled=true]/field:opacity-50 has-data-checked:border-brand/30 has-data-checked:bg-brand/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border *:data-[slot=field]:p-2.5 dark:has-data-checked:border-brand/20 dark:has-data-checked:bg-brand/10 peer/field-label w-fit leading-snug has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col',
+        'min-w-0 group-data-disabled/field:opacity-50 has-data-checked:border-brand/30 has-data-checked:bg-brand/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border *:data-[slot=field]:p-2.5 dark:has-data-checked:border-brand/20 dark:has-data-checked:bg-brand/10 peer/field-label w-fit leading-snug has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col',
         className,
       )}
       {...restProps}>
