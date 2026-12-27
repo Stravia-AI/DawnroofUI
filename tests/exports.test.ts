@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const groups = {
-  ui: ['scroll-area'],
-  components: ['setting-row', 'settings-section', 'form-control-row', 'technical-value', 'request-failure',
+  ui: ['scroll-area', 'otp-input'],
+  components: ['auth-shell', 'authenticator-setup', 'recovery-codes-stub', 'setting-row', 'settings-section', 'form-control-row', 'technical-value', 'request-failure',
     'secret-input', 'secret-textarea', 'inline-setting-input', 'safe-markdown', 'form-sheet', 'confirm-dialog', 'preferences-toggle'],
-  utils: ['storage', 'draft-guard', 'draft-guard.svelte', 'inline-save', 'inline-draft-registry.svelte',
+  utils: ['async-task.svelte', 'storage', 'draft-guard', 'draft-guard.svelte', 'inline-save', 'inline-draft-registry.svelte',
     'section-index', 'safe-markdown', 'bounded-text', 'key-label', 'uuid', 'reveal', 'search-combobox'],
 }
 
