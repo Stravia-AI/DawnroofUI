@@ -21,7 +21,7 @@ let {
   digitLabel = (position, total) => `Character ${position} of ${total}`,
 }: Props = $props()
 const size = $derived(Number.isSafeInteger(length) && length > 0 ? length : 6)
-const inputs: HTMLInputElement[] = []
+const inputs = $state<HTMLInputElement[]>([])
 let composing = false
 // 编辑中间一格时保留空位，外部替换整个值时重新紧排。
 let draft = $state<string[]>([])
@@ -68,7 +68,7 @@ function keydown(event: KeyboardEvent, index: number) {
     <div class="cell min-w-0 flex-1" data-filled={!!char || undefined}>
       <!-- svelte-ignore a11y_autofocus (宿主显式选择后仅聚焦首格) -->
       <input bind:this={inputs[i]} value={char} {disabled} autofocus={autofocus && i === 0}
-        class="h-14 w-full min-w-0 rounded-lg border border-input bg-card text-center font-mono text-2xl tabular-nums shadow-(--elevation-card) outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-50 aria-invalid:border-destructive"
+        class="h-14 w-full min-w-0 rounded-lg border border-input bg-card text-center font-mono text-2xl tabular-nums shadow-card outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-50 aria-invalid:border-destructive"
         inputmode={inputMode} autocomplete={i === 0 ? 'one-time-code' : 'off'} spellcheck="false"
         aria-invalid={invalid} aria-label={digitLabel(i + 1, size)}
         onfocus={(e) => e.currentTarget.select()} onclick={(e) => e.currentTarget.select()}
@@ -84,7 +84,7 @@ function keydown(event: KeyboardEvent, index: number) {
     </div>
   {/each}
 </div>
-{#if name}<input type="hidden" {name} {value} {disabled} />{/if}
+{#if name}<input type="hidden" {name} value={code} {disabled} />{/if}
 
 <style>
 .cell::after {

@@ -1,3 +1,8 @@
+export * from './utils/async-task.svelte.js'
+export { OtpInput } from './ui/otp-input/index.js'
+export { default as AuthShell } from './components/auth-shell.svelte'
+export { default as AuthenticatorSetup } from './components/authenticator-setup.svelte'
+export { default as RecoveryCodesStub } from './components/recovery-codes-stub.svelte'
 export * from './utils/appearance.js'
 export * from './utils/utils.js'
 export * from './utils/clipboard.js'

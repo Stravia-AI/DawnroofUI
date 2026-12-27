@@ -55,6 +55,32 @@ export default defineConfig({
 - `src/utils/`：外观解析、剪贴板及 `cn` 等工具，也由包根入口导出。按钮链接直接使用 `href`，基路径由宿主处理。
 - `tokens/`：主题、字体、布局和首绘脚本；`assets/`：品牌 SVG 及 IBM Plex Sans SC 子集与许可。`cadence.svg` 需以内联 SVG 使用才能继承页面色板。
 
+## 登录与安全绑定
+
+`AuthShell` 默认 `variant="quiet"`，适合 PaaS、日常工具与内部后台。对外 SaaS 首次登录或安全绑定可选 `variant="slit"`，按宿主的 `stage`（`signin`、`recover`、`verify`、`setup`、`done`）开合晨光。`brand`、`headerMeta`、`footer` 和表单内容均由宿主提供。
+
+```svelte
+<script lang="ts">
+  import { AuthShell, AuthenticatorSetup, AsyncTask } from '@dawnroof/ui'
+  let { secret, qrDataUrl, verify } = $props()
+  const task = new AsyncTask()
+  let codes = $state<string[]>()
+</script>
+
+<AuthShell variant="slit" stage={codes ? 'done' : 'setup'} title={codes ? '保存恢复码' : '绑定验证器'}
+  cooldownSeconds={task.cooldownSeconds} error={task.error}>
+  <AuthenticatorSetup {secret} {qrDataUrl} submitting={task.busy} disabled={task.disabled}
+    onSubmit={async code => {
+      const result = await task.run<string[]>(signal => verify(code, signal))
+      if (result) codes = result
+    }} recoveryCodes={codes} />
+</AuthShell>
+```
+
+- `AuthenticatorSetup` 自带表单，请勿嵌套表单。二维码只接受本地 PNG、SVG、WebP、JPEG 的 Base64 数据地址，或宿主可信 `qr` 片段。成功后传非空 `recoveryCodes` 切换为附联存根；可用 `recoveryProps` 定制文案、复制和确认回调。独立使用 `RecoveryCodesStub` 时传 `codes` 和 `bind:confirmed`，更换恢复码时由宿主重置确认状态。
+- 单独校验使用 `OtpInput`，支持 `bind:value`、`name`、`length`（默认 6）、`inputMode`、`ariaLabel`、`digitLabel` 和 `onComplete`。默认英文文案可通过各组件的标签属性覆写。
+- 在组件初始化时创建 `AsyncTask`。`run` 防重，失败返回 `undefined`；抛出带 `status: 429` 的对象时优先读 `retryAt`（毫秒时间戳或日期字符串），其次 `retryAfterMs`，默认等待 60 秒。可传 `errorMessage` 映射安全提示，`onConflict` / `onUnauthorized` 处理冲突和未登录。`cancel()` 中止在途请求，`reset()` 同时清空错误和冷却，卸载自动清理。宿主负责响应取消信号及服务端限流。
+
 ## 设置与编辑
 
 | 场景 | 入口与用法 |
