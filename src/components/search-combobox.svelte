@@ -206,7 +206,7 @@ $effect(() => {
               <Command.Item id={`${listId}-${encodeURIComponent(key)}`} value={key} disabled={option.disabled}
                 data-checked={checked} aria-selected={checked}
                 onSelect={() => choose(option)}>
-                <span class="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere">
+                <span class="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere" class:font-technical={option.technical}>
                   {option.label}
                   {#if option.detail}<span class="text-xs text-muted-foreground">{option.detail}</span>{/if}
                 </span>

@@ -4,19 +4,22 @@ import * as Dialog from '../ui/alert-dialog/index.js'
 import { Textarea } from '../ui/textarea/index.js'
 
 let {
-  open = $bindable(false), trigger, title, description, note = false, busy = false,
+  open = $bindable(false), trigger, title, description, note = $bindable(false), noteLabel, notePlaceholder, error, busy = false,
   disabled = false, destructive = false, labels = {}, onConfirm,
 }: {
   open?: boolean
   trigger?: Snippet
   title: string
   description: string
-  note?: boolean
+  note?: boolean | string
+  noteLabel?: string
+  notePlaceholder?: string
+  error?: string
   busy?: boolean
   disabled?: boolean
   destructive?: boolean
   labels?: { cancel?: string; confirm?: string; note?: string; error?: string }
-  onConfirm: (note?: string) => void | Promise<void>
+  onConfirm?: (note?: string) => void | Promise<void>
 } = $props()
 
 let value = $state('')
@@ -29,8 +32,9 @@ async function confirm() {
   submitting = true
   failed = false
   try {
-    await onConfirm(note ? value.trim() || undefined : undefined)
-    open = false
+    const text = typeof note === 'string' ? note : note ? value : ''
+    await onConfirm?.(text.trim() || undefined)
+    if (!error) open = false
   } catch {
     failed = true
   } finally {
@@ -53,10 +57,16 @@ async function confirm() {
       <Dialog.Title>{title}</Dialog.Title>
       <Dialog.Description class="wrap-anywhere">{description}</Dialog.Description>
     </Dialog.Header>
-    {#if note}
-      <label>{labels.note ?? 'Note'}<Textarea disabled={pending} bind:value maxlength={500} /></label>
+    {#if note !== false}
+      <label class="flex flex-col gap-1.5 text-sm">{noteLabel ?? labels.note ?? 'Note'}
+        <Textarea class="dawnroof-scroll" disabled={pending} placeholder={notePlaceholder} maxlength={500}
+          bind:value={() => typeof note === 'string' ? note : value, (next) => {
+            if (typeof note === 'string') note = next
+            else value = next
+          }} />
+      </label>
     {/if}
-    {#if failed}<p role="alert" class="text-destructive">{labels.error ?? 'Action failed. Try again.'}</p>{/if}
+    {#if error || failed}<p role="alert" class="text-destructive">{error || labels.error || 'Action failed. Try again.'}</p>{/if}
     <Dialog.Footer>
       <Dialog.Cancel>{labels.cancel ?? 'Cancel'}</Dialog.Cancel>
       <Dialog.Action {disabled} variant={destructive ? 'destructive' : 'default'} onclick={confirm}>

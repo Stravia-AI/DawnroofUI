@@ -1,5 +1,6 @@
 <script lang="ts" module>
 import type { Snippet } from 'svelte'
+import type { DraftGuard } from '../utils/draft-guard.svelte.js'
 
 /** 显式提交的编辑会话。成功时由调用方关闭；校验和保存失败保留当前草稿。 */
 export interface FormSheetProps {
@@ -9,6 +10,8 @@ export interface FormSheetProps {
   /** 保存按钮文字。 */
   submitLabel?: string
   dirty?: boolean
+  /** 提供时由守卫接管 dirty 和放弃确认。 */
+  guard?: DraftGuard
   labels?: { cancel?: string; close?: string; discard?: string; discardDescription?: string; keepEditing?: string }
   description?: string
   width?: string
@@ -85,6 +88,7 @@ let {
   description,
   width = '32rem',
   dirty = false,
+  guard,
   labels = {},
   initialFocus,
   actions,
@@ -104,7 +108,7 @@ let content = $state<HTMLElement | null>(null)
 
 let confirming = $state(false)
 let submitting = $state(false)
-const busy = $derived(saving || submitting)
+const busy = $derived(saving || submitting || !!guard?.busy)
 async function submit(event: SubmitEvent): Promise<void> {
   event.preventDefault()
   if (!open || busy || submitDisabled || !onsubmit) return
@@ -122,12 +126,16 @@ async function submit(event: SubmitEvent): Promise<void> {
 }
 
 $effect(() => {
-  if (!open) confirming = false
+  if (!open) {
+    confirming = false
+    if (guard?.confirming) guard.keepEditing()
+  }
 })
 
 function request(next: boolean) {
   if (busy) return
-  if (!next && dirty) confirming = true
+  if (!next && guard) guard.request(() => apply(false))
+  else if (!next && dirty) confirming = true
   else apply(next)
 }
 
@@ -159,7 +167,7 @@ function focusInitialControl(event: Event): void {
       {#if description}<Sheet.Description>{description}</Sheet.Description>{/if}
     </Sheet.Header>
     <form class="route-overlay-form" onsubmit={submit} aria-busy={busy}>
-      <div class="route-overlay-body flex flex-col gap-4">
+      <div class="route-overlay-body dawnroof-scroll flex flex-col gap-4">
         <fieldset disabled={busy} class="flex min-w-0 flex-col gap-4 border-0 p-0">
           {@render children()}
         </fieldset>
@@ -192,9 +200,12 @@ function focusInitialControl(event: Event): void {
 </Sheet.Root>
 
 {#if open}
-  <ConfirmDialog bind:open={confirming} {busy} destructive
+  <ConfirmDialog bind:open={() => guard?.confirming ?? confirming, (next) => {
+    if (!guard) confirming = next
+    else if (!next) guard.keepEditing()
+  }} {busy} destructive
     title={labels.discard ?? 'Discard changes?'}
     description={labels.discardDescription ?? 'Unsaved changes will be lost.'}
     labels={{ cancel: labels.keepEditing ?? 'Keep editing', confirm: labels.discard ?? 'Discard' }}
-    onConfirm={() => apply(false)} />
+    onConfirm={() => guard ? guard.confirmDiscard() : apply(false)} />
 {/if}
