@@ -8,5 +8,5 @@ let { ref = $bindable(null), class: className, ...restProps }: CommandPrimitive.
 <CommandPrimitive.Separator
   bind:ref
   data-slot="command-separator"
-  class={cn('-mx-1 h-px bg-border', className)}
+  class={cn('shrink-0 my-1 mx-1.5 h-px bg-border', className)}
   {...restProps} />

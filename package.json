@@ -19,7 +19,10 @@
       "svelte": "./src/components/*.svelte",
       "default": "./src/components/*.svelte"
     },
-    "./utils/*": "./src/utils/*.ts"
+    "./utils/*": {
+      "svelte": "./src/utils/*.ts",
+      "default": "./src/utils/*.ts"
+    }
   },
   "scripts": {
     "check": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit"
@@ -37,7 +40,6 @@
     "@internationalized/date": "^3.12.4",
     "@lucide/svelte": "^1.90.0",
     "@tanstack/svelte-table": "^9.3.2",
-    "layerchart": "^2.16.0",
     "mode-watcher": "^1.1.0",
     "svelte-sonner": "^1.2.3",
     "tailwindcss": "^4.3.5",
@@ -46,14 +48,12 @@
   "peerDependenciesMeta": {
     "@internationalized/date": { "optional": true },
     "@tanstack/svelte-table": { "optional": true },
-    "layerchart": { "optional": true },
     "mode-watcher": { "optional": true },
     "svelte-sonner": { "optional": true }
   },
   "devDependencies": {
     "@internationalized/date": "^3.12.4",
     "@tanstack/svelte-table": "^9.3.2",
-    "layerchart": "^2.16.0",
     "mode-watcher": "^1.1.0",
     "svelte-sonner": "^1.2.3",
     "@types/bun": "^1.4.5",

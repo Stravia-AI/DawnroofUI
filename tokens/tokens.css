@@ -31,6 +31,7 @@
     --brand-mid: color-mix(in srgb, var(--brand) 74%, var(--background));
     --brand-mist: color-mix(in srgb, var(--brand) 45%, var(--background));
     --brand-soft: color-mix(in srgb, var(--brand) var(--soft-alpha), transparent);
+    --brand-selected: color-mix(in oklch, var(--brand) 6%, transparent);
     --ring: var(--brand);
     --card-foreground: var(--foreground);
     --popover-foreground: var(--foreground);
@@ -79,6 +80,7 @@
   :root.dark {
     --brand-foreground: var(--background);
     --soft-alpha: 12%;
+    --brand-selected: color-mix(in oklch, var(--brand) 8%, transparent);
     --success: oklch(0.768 0.088 156);
     --warning: oklch(0.800 0.096 72);
     --destructive: oklch(0.750 0.112 25);
@@ -275,6 +277,7 @@
   --color-brand-mid: var(--brand-mid);
   --color-brand-mist: var(--brand-mist);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-selected: var(--brand-selected);
   --color-brand-foreground: var(--brand-foreground);
   --color-cta: var(--cta);
   --color-cta-foreground: var(--cta-foreground);
@@ -399,6 +402,39 @@
 }
 
 @layer utilities {
+  .dawnroof-scroll {
+    --scroll-thumb: color-mix(in oklch, var(--foreground) 22%, transparent);
+    overscroll-behavior: contain;
+    scrollbar-color: var(--scroll-thumb) transparent;
+    /* Bits UI 在 Select.Viewport 上以 !important 隐藏滚动条。 */
+    scrollbar-width: thin !important;
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    .dawnroof-scroll {
+      scrollbar-color: auto;
+      scrollbar-width: auto !important;
+    }
+
+    .dawnroof-scroll::-webkit-scrollbar {
+      display: block !important;
+      width: 8px;
+      height: 8px;
+    }
+
+    .dawnroof-scroll::-webkit-scrollbar-button { display: none; }
+    .dawnroof-scroll::-webkit-scrollbar-track { margin: 6px 0; }
+    .dawnroof-scroll::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 999px;
+      background-color: var(--scroll-thumb);
+      background-clip: content-box;
+    }
+
+    .dawnroof-scroll::-webkit-scrollbar-thumb:hover {
+      background-color: color-mix(in oklch, var(--foreground) 38%, transparent);
+    }
+  }
   html[lang='zh-CN'] .font-structural {
     letter-spacing: 0;
   }

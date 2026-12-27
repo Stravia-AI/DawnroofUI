@@ -1,3 +1,6 @@
 export * from './utils/appearance.js'
 export * from './utils/utils.js'
 export * from './utils/clipboard.js'
+export * from './utils/composition-key.js'
+export * from './utils/search-combobox.js'
+export { default as SearchCombobox } from './components/search-combobox.svelte'

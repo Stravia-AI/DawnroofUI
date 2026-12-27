@@ -16,7 +16,7 @@ export default defineConfig({
 })
 ```
 
-可选 peer 按组件安装：`chart` 需要 `layerchart`，`data-table` 需要 `@tanstack/svelte-table`，`calendar` 需要 `@internationalized/date`，`sonner` 需要 `mode-watcher` 和 `svelte-sonner`。
+可选 peer 按组件安装：`data-table` 需要 `@tanstack/svelte-table`，`calendar` 需要 `@internationalized/date`，`sonner` 需要 `mode-watcher` 和 `svelte-sonner`。
 
 在宿主 `src/app.css` 中导入一次，`@source` 路径相对该 CSS 文件，按实际依赖位置调整。仅使用令牌时省略 `@source`：
 
@@ -49,11 +49,33 @@ export default defineConfig({
 <Tooltip.Provider>{@render children()}</Tooltip.Provider>
 ```
 
-- `src/ui/`：44 组原语。`data-table` 使用 TanStack Table，文案从 `labels` 传入。
-- `src/components/`：12 个复合组件。`simple-data-table` 不使用 TanStack，传入 `compact` 后在小于 `@2xl` 的容器内切换为卡片。`preferences-toggle` 由宿主传入当前语言、实际明暗模式和切换函数。
+- `src/ui/`：42 组原语。`data-table` 使用 TanStack Table，文案从 `labels` 传入。
+- `src/components/`：13 个复合组件。`simple-data-table` 不使用 TanStack，传入 `compact` 后在小于 `@2xl` 的容器内切换为卡片。`preferences-toggle` 由宿主传入当前语言、实际明暗模式和切换函数。
 - `confirm-dialog` 可用 `bind:open` 或 `trigger` 片段（按钮内容）触发；`onConfirm` 返回的 Promise 完成才关闭，失败保留备注。`form-sheet` 不传提交回调与按钮文案时为只读抽屉；`dirty` 由宿主维护，控制抽屉内的放弃确认，路由离开保护仍由宿主负责。
 - `src/utils/`：外观解析、剪贴板及 `cn` 等工具，也由包根入口导出。按钮链接直接使用 `href`，基路径由宿主处理。
 - `tokens/`：主题、字体、布局和首绘脚本；`assets/`：品牌 SVG 及 IBM Plex Sans SC 子集与许可。`cadence.svg` 需以内联 SVG 使用才能继承页面色板。
+
+## 选择器
+
+业务表单禁用原生 `<select>`。固定短列表用 `Select`；需要搜索、分组、多选、新建或自由输入时用 `SearchCombobox`。`ConsoleModelPicker` 和 `ProjectSwitcher` 等业务专属选择器留在宿主。
+
+```svelte
+<script lang="ts">
+  import { SearchCombobox, type SearchComboboxOption } from '@dawnroof/ui'
+  let values = $state<string[]>([])
+  const options: SearchComboboxOption[] = [
+    { value: 'hz', label: '杭州', group: '浙江', keywords: ['hangzhou'] },
+    { value: 'nj', label: '南京', group: '江苏' },
+  ]
+</script>
+
+<SearchCombobox multiple bind:values {options} locale="zh-CN" placeholder="选择城市"
+  labels={{ search: '搜索城市', empty: '没有匹配的城市' }} formatSelectedCount={(n) => `已选 ${n} 项`} />
+```
+
+选项的 `value` 应唯一。单选用 `bind:value`，`freeText` 允许直接输入任意值，可配 `clearable`。`multiple` 优先于 `freeText`，用按钮显示前两项胶囊或三项以上的计数。传入 `onCreate` 后，未匹配已有值或名称的非空输入可交给宿主新建并回写。`labels` 支持 `placeholder`、`search`、`empty`、`clear` 及 `add(query)`，默认英文；`locale` 控制大小写匹配。在 Dialog 内可传 `portalProps={{ disabled: true }}`（自由输入默认如此）。
+
+浮层的滚动容器使用 `.dawnroof-scroll`，随明暗主题调整细滚动条颜色，并限制滚动穿透。`--brand-selected` 标记已选项，`--brand-soft` 跟随当前指针或键盘高亮。
 
 ## Quiet Architecture
 
