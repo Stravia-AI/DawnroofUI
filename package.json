@@ -2,13 +2,23 @@
   "name": "@dawnroof/ui",
   "private": true,
   "type": "module",
+  "svelte": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "svelte": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
     "./tokens": "./tokens/tokens.css",
     "./tokens/*": "./tokens/*",
     "./assets/*": "./assets/*",
-    "./ui/*": "./src/ui/*/index.ts",
-    "./components/*": "./src/components/*.svelte",
+    "./ui/*": {
+      "svelte": "./src/ui/*/index.ts",
+      "default": "./src/ui/*/index.ts"
+    },
+    "./components/*": {
+      "svelte": "./src/components/*.svelte",
+      "default": "./src/components/*.svelte"
+    },
     "./utils/*": "./src/utils/*.ts"
   },
   "scripts": {
@@ -26,14 +36,26 @@
     "bits-ui": "^2.24.0",
     "@internationalized/date": "^3.12.4",
     "@lucide/svelte": "^1.90.0",
-    "@tanstack/svelte-table": "9.3.2",
+    "@tanstack/svelte-table": "^9.3.2",
     "layerchart": "^2.16.0",
     "mode-watcher": "^1.1.0",
     "svelte-sonner": "^1.2.3",
     "tailwindcss": "^4.3.5",
     "svelte": "^5.60.2"
   },
+  "peerDependenciesMeta": {
+    "@internationalized/date": { "optional": true },
+    "@tanstack/svelte-table": { "optional": true },
+    "layerchart": { "optional": true },
+    "mode-watcher": { "optional": true },
+    "svelte-sonner": { "optional": true }
+  },
   "devDependencies": {
+    "@internationalized/date": "^3.12.4",
+    "@tanstack/svelte-table": "^9.3.2",
+    "layerchart": "^2.16.0",
+    "mode-watcher": "^1.1.0",
+    "svelte-sonner": "^1.2.3",
     "@types/bun": "^1.4.5",
     "svelte": "5.60.2",
     "svelte-check": "^4.7.9",

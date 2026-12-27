@@ -129,8 +129,8 @@
   :root.dark[data-surface='mineral'] {
     --background: oklch(0.184 0.004 80);
     --rail: oklch(0.208 0.004 80);
-    --card: oklch(0.232 0.005 240);
-    --popover: oklch(0.262 0.006 240);
+    --card: oklch(0.232 0.005 80);
+    --popover: oklch(0.262 0.006 80);
     --border: oklch(0.328 0.007 80);
     --foreground: oklch(0.940 0.008 86);
     --muted-foreground: oklch(0.720 0.008 86);

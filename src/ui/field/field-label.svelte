@@ -10,8 +10,9 @@ let {
   class: className,
   children,
   hint,
+  hintLabel,
   ...restProps
-}: LabelPrimitive.RootProps & { hint?: string } = $props()
+}: LabelPrimitive.RootProps & { hint?: string; hintLabel?: string } = $props()
 </script>
 
 <div data-slot="field-label" class="group/field-label min-w-0">
@@ -25,6 +26,6 @@ let {
       {...restProps}>
       {@render children?.()}
     </Label>
-    {#if hint}<FieldHelp {hint} />{/if}
+    {#if hint}<FieldHelp {hint} label={hintLabel} />{/if}
   </div>
 </div>

@@ -19,6 +19,7 @@ let {
   footer?: Snippet
   children?: Snippet
   showCloseButton?: boolean
+  closeLabel?: string
 } = $props()
 </script>
 

@@ -23,13 +23,24 @@
       <Table.Root aria-label={label}>
         <Table.Header><Table.Row>{@render header()}</Table.Row></Table.Header>
         <Table.Body>
-          {#each items as item, index (key(item))}<Table.Row data-data-table-row-index={index} data-selected={selected === key(item)}>{@render row(item)}</Table.Row>{/each}
+          {#each items as item, index (key(item))}
+            <Table.Row
+              data-data-table-row-index={index}
+              data-state={selected === key(item) ? 'selected' : undefined}
+              aria-selected={selected === key(item) ? true : undefined}>
+              {@render row(item)}
+            </Table.Row>
+          {/each}
         </Table.Body>
       </Table.Root>
     </div>
     {#if compact}
       <ul aria-label={label} class="divide-y @2xl:hidden">
-        {#each items as item (key(item))}<li class="py-3">{@render compact(item)}</li>{/each}
+        {#each items as item (key(item))}
+          <li class="py-3 data-[state=selected]:bg-accent" data-state={selected === key(item) ? 'selected' : undefined}>
+            {@render compact(item)}
+          </li>
+        {/each}
       </ul>
     {/if}
   </div>

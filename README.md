@@ -6,7 +6,19 @@
 
 将本仓库作为本地依赖接入，确保宿主满足 `package.json` 中的 peer 版本，尤其不要重复安装 Svelte 和 Bits UI。宿主需支持 TypeScript、Svelte 和 SVG `?raw` 导入（如 Vite）。
 
-在宿主 `src/app.css` 中导入一次，`@source` 路径相对该 CSS 文件，按实际依赖位置调整：
+使用 Git Submodule 时，**禁止在子模块目录内独立运行 `bun install`**。请在宿主项目根目录统一安装依赖，避免加载两份 Svelte 或 Bits UI，导致组件无法共享上下文。将以下配置合入宿主的 `vite.config.ts`：
+
+```ts
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  resolve: { dedupe: ["svelte", "bits-ui", "mode-watcher", "svelte-sonner"] },
+})
+```
+
+可选 peer 按组件安装：`chart` 需要 `layerchart`，`data-table` 需要 `@tanstack/svelte-table`，`calendar` 需要 `@internationalized/date`，`sonner` 需要 `mode-watcher` 和 `svelte-sonner`。
+
+在宿主 `src/app.css` 中导入一次，`@source` 路径相对该 CSS 文件，按实际依赖位置调整。仅使用令牌时省略 `@source`：
 
 ```css
 @import '@dawnroof/ui/tokens';
@@ -24,6 +36,17 @@
 
 <PageHeader title="外观" />
 <Button onclick={() => document.documentElement.dataset.palette = resolvePalette('ink')}>松烟</Button>
+```
+
+使用 `Tooltip`、`Field.Help` 或带 `hint` 的 `Field.Label` 时，需在应用根部用 `<Tooltip.Provider>` 包裹子树。`Field.Label` 的 `hintLabel` 可设置帮助按钮的无障碍名称。
+
+```svelte
+<script lang="ts">
+  import * as Tooltip from '@dawnroof/ui/ui/tooltip'
+  let { children } = $props()
+</script>
+
+<Tooltip.Provider>{@render children()}</Tooltip.Provider>
 ```
 
 - `src/ui/`：44 组原语。`data-table` 使用 TanStack Table，文案从 `labels` 传入。
@@ -64,6 +87,8 @@
 `app-shell` 与 `window-material` 依赖宿主布局、桌面窗口行为；`proxy-select` 和 `step-up-dialog` 依赖业务数据及认证流程，均暂留宿主。
 
 ## 本地校验
+
+以下安装命令仅适用于独立克隆的组件库，不适用于宿主内的 Git Submodule。
 
 ```sh
 bun install
