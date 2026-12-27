@@ -21,10 +21,12 @@ export function taskFailure(error: unknown, now = Date.now()) {
   if (status !== 429) return { status, deadline: 0 }
   const { retryAt, retryAfterMs } = failure ?? {}
   const absolute = typeof retryAt === 'string' ? Date.parse(retryAt) : retryAt
-  const delay = typeof retryAfterMs === 'number' && Number.isFinite(retryAfterMs) && retryAfterMs >= 0
-    ? retryAfterMs : 60_000
-  const deadline = typeof absolute === 'number' && Number.isFinite(absolute) ? absolute : now + delay
-  return { status, deadline }
+  const delay = typeof retryAfterMs === 'number' && Number.isFinite(retryAfterMs) && retryAfterMs > 0
+    ? retryAfterMs : undefined
+  if (typeof absolute === 'number' && Number.isFinite(absolute) && absolute > 0) {
+    if (absolute > now || delay === undefined) return { status, deadline: absolute }
+  }
+  return { status, deadline: now + (delay ?? 60_000) }
 }
 
 export class TaskRunner {
@@ -81,7 +83,7 @@ export class TaskRunner {
       const { status, deadline } = taskFailure(error)
       this.state.status = status
       if (status === 429) this.cooldown(deadline)
-      else {
+      if (!this.state.cooldownSeconds) {
         this.state.error = this.options.errorMessage?.(error) ?? 'Something went wrong. Please try again.'
         if (status === 409) await this.options.onConflict?.(error, signal)
         if (status === 401) await this.options.onUnauthorized?.(error, signal)

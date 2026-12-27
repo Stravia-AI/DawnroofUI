@@ -1,6 +1,7 @@
 <script lang="ts">
+import { flushSync } from 'svelte'
 import { consumeCompositionKey } from '../../utils/composition-key.js'
-import { cellIndex, cleanCode } from './code.js'
+import { backspaceIndex, cellIndex, cleanCode } from './code.js'
 
 interface Props {
   length?: number
@@ -23,6 +24,7 @@ let {
 const size = $derived(Number.isSafeInteger(length) && length > 0 ? length : 6)
 const inputs = $state<HTMLInputElement[]>([])
 let composing = false
+let committed = -1
 // 编辑中间一格时保留空位，外部替换整个值时重新紧排。
 let draft = $state<string[]>([])
 const code = $derived(cleanCode(value, size, inputMode))
@@ -39,16 +41,41 @@ function move(index: number) {
 function update(index: number, text: string) {
   const chars = Array.from(cleanCode(text, size, inputMode))
   inputs[index].value = cells[index]
-  if (text && !chars.length) return
+  if (text && !chars.length) {
+    inputs[index]?.select()
+    return
+  }
   const start = chars.length === size ? 0 : index
   const next = cells.slice()
   if (!chars.length) next[start] = ''
   chars.slice(0, size - start).forEach((char, i) => next[start + i] = char)
   const changed = next.join('') !== value
-  draft = next
-  value = next.join('')
+  flushSync(() => {
+    draft = next
+    value = next.join('')
+  })
   move(start + chars.length)
   if (changed && next.every(Boolean)) onComplete?.(value)
+}
+
+function compositionEnd(index: number) {
+  composing = false
+  // WebKit 可能紧接着再次派发同一次提交的 input。
+  committed = index
+  setTimeout(() => { committed = -1 }, 0)
+  update(index, inputs[index].value)
+}
+
+function input(event: Event, index: number) {
+  if (composing || (event instanceof InputEvent && event.isComposing)) return
+  if (committed === index) {
+    committed = -1
+    inputs[index].value = cells[index]
+    if (document.activeElement === inputs[index]) inputs[index].select()
+    return
+  }
+  const single = event instanceof InputEvent && event.inputType === 'insertText' && event.data?.length === 1
+  update(index, single ? event.data! : inputs[index].value)
 }
 
 function keydown(event: KeyboardEvent, index: number) {
@@ -56,8 +83,7 @@ function keydown(event: KeyboardEvent, index: number) {
   if (event.key === 'ArrowLeft') move(index - 1)
   else if (event.key === 'ArrowRight') move(index + 1)
   else if (event.key === 'Backspace') {
-    update(cells[index] ? index : cellIndex(index - 1, size), '')
-    move(index - 1)
+    update(backspaceIndex(cells, index), '')
   } else return
   event.preventDefault()
 }
@@ -74,8 +100,8 @@ function keydown(event: KeyboardEvent, index: number) {
         onfocus={(e) => e.currentTarget.select()} onclick={(e) => e.currentTarget.select()}
         onkeydown={(e) => keydown(e, i)}
         oncompositionstart={() => composing = true}
-        oncompositionend={(e) => { composing = false; update(i, e.currentTarget.value) }}
-        oninput={(e) => { if (!composing && !(e instanceof InputEvent && e.isComposing)) update(i, e.currentTarget.value) }}
+        oncompositionend={() => compositionEnd(i)}
+        oninput={(e) => input(e, i)}
         onpaste={(e) => {
           e.preventDefault()
           const text = e.clipboardData?.getData('text/plain')

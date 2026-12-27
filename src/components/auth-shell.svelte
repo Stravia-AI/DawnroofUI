@@ -22,7 +22,8 @@ let {
   brand, headerMeta, footer, children,
 }: Props = $props()
 let duration = $state(0)
-$effect(() => { duration = cooldownSeconds > 0 ? Math.max(duration, cooldownSeconds) : 0 })
+const cooling = $derived(Number.isFinite(cooldownSeconds) && cooldownSeconds > 0)
+$effect(() => { duration = cooling ? Math.max(duration, cooldownSeconds) : 0 })
 </script>
 
 <div class="relative isolate flex min-h-dvh flex-col bg-background px-6 py-6 text-foreground wrap-anywhere sm:px-10"
@@ -42,7 +43,7 @@ $effect(() => { duration = cooldownSeconds > 0 ? Math.max(duration, cooldownSeco
       </div>
     {/if}
     {@render children?.()}
-    {#if cooldownSeconds > 0}
+    {#if cooling}
       <div role="timer" class="space-y-2 text-sm text-muted-foreground tabular-nums">
         <progress class="block h-0.5 w-full" max={Math.max(duration, cooldownSeconds)} value={cooldownSeconds}></progress>
         {cooldownLabel(cooldownSeconds)}

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { isQrDataUrl } from '../src/internal/qr-data-url.js'
 import { secondsUntil, taskFailure, TaskRunner } from '../src/internal/task-runner.js'
-import { cellIndex, cleanCode } from '../src/ui/otp-input/code.js'
+import { backspaceIndex, cellIndex, cleanCode } from '../src/ui/otp-input/code.js'
 
 test('整段粘贴过滤分隔符、保留前导零并截断；文本模式保留字母', () => {
   expect(cleanCode('48 29-13', 6)).toBe('482913')
@@ -32,6 +32,27 @@ test('限流优先采用绝对截止时间，剩余不足一秒时仍禁用', ()
   expect(taskFailure({ status: 429, retryAt: 'bad', retryAfterMs: 1234 }, now).deadline).toBe(now + 1234)
   expect(taskFailure({ status: 429 }, now).deadline).toBe(now + 60000)
   expect(taskFailure(null)).toEqual({ status: 0, deadline: 0 })
+})
+
+test('退格只清除当前非空格，空格才回退', () => {
+  expect(backspaceIndex([...('482913')], 5)).toBe(5)
+  expect(backspaceIndex(['4', '8', '2', '9', '1', ''], 5)).toBe(4)
+  expect(backspaceIndex([''], 0)).toBe(0)
+})
+
+test('限流时间无效时使用有效延迟或默认值，过期且无延迟时提示错误', async () => {
+  const now = Date.now()
+  for (const retryAt of [-1, 0, now - 1, now]) {
+    expect(taskFailure({ status: 429, retryAt, retryAfterMs: 500 }, now).deadline).toBe(now + 500)
+  }
+  for (const retryAt of [-1, 0, undefined]) {
+    expect(taskFailure({ status: 429, retryAt, retryAfterMs: 0 }, now).deadline).toBe(now + 60_000)
+  }
+  const state = initial()
+  const task = new TaskRunner(state, { errorMessage: () => '请稍后重试' })
+  await task.run(async () => { throw { status: 429, retryAt: now - 1000, retryAfterMs: 0 } })
+  expect(state.cooldownSeconds).toBe(0)
+  expect(state.error).toBe('请稍后重试')
 })
 
 function initial() {
