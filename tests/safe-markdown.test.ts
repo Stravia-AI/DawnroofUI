@@ -1,6 +1,24 @@
 import { expect, test } from 'bun:test'
 import { isSafeHttpUrl, parseSafeMarkdown } from '../src/utils/safe-markdown.js'
 
+test('长标题的空白与井号不触发回溯，保留内部字符', () => {
+  const title = `a${' '.repeat(30_000)}b${'#'.repeat(30_000)}c`
+  const start = performance.now()
+  const { blocks } = parseSafeMarkdown(`## ${title} ###`)
+  expect(performance.now() - start).toBeLessThan(100)
+  expect(blocks).toEqual([{ type: 'heading', level: 2, tokens: [{ type: 'text', text: title }] }])
+})
+
+test('链接内部只保留内层链接的文字，强调节点也不能包含二级链接', () => {
+  const { blocks } = parseSafeMarkdown('[[a](https://a) **[b](https://b)**](https://outer)')
+  expect(blocks).toEqual([{ type: 'paragraph', tokens: [{
+    type: 'link', href: 'https://outer/', children: [
+      { type: 'text', text: 'a ' },
+      { type: 'strong', children: [{ type: 'text', text: 'b' }] },
+    ],
+  }] }])
+})
+
 test('仅接受带主机名和显式协议的 HTTP(S) URL', () => {
   for (const url of ['javascript:alert(1)', 'DATA:text/plain,x', 'file:///tmp', '//example.org', 'https:foo', 'http://', 'https://a\tb']) {
     expect(isSafeHttpUrl(url)).toBeNull()

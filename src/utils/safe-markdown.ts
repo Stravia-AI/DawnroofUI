@@ -195,6 +195,7 @@ function parseInline(
   source: string,
   counters: { blockedExternalImages: number },
   depth: number = 0,
+  inLink = false,
 ): SafeInlineToken[] {
   if (!source) return []
   // 超长行仅显示文本，限制不配对括号等输入的重复扫描开销。
@@ -243,9 +244,15 @@ function parseInline(
         const closeParen = findMatchingParen(source, closeBracket + 1)
         if (closeParen !== -1) {
           const label = source.slice(i + 1, closeBracket)
+          // 链接不可嵌套，否则浏览器重排锚点会破坏 SSR 水合。
+          if (inLink) {
+            pushText(tokens, label)
+            i = closeParen + 1
+            continue
+          }
           const rawUrl = extractMarkdownUrl(source.slice(closeBracket + 2, closeParen))
           const safeHref = isSafeHttpUrl(rawUrl)
-          const children = parseInline(label, counters, depth + 1)
+          const children = parseInline(label, counters, depth + 1, true)
           if (safeHref) {
             tokens.push({
               type: 'link',
@@ -270,7 +277,7 @@ function parseInline(
       const end = source.indexOf(delim, i + 2)
       if (end > i + 2) {
         const inner = source.slice(i + 2, end)
-        tokens.push({ type: 'strong', children: parseInline(inner, counters, depth + 1) })
+        tokens.push({ type: 'strong', children: parseInline(inner, counters, depth + 1, inLink) })
         i = end + 2
         continue
       }
@@ -286,7 +293,7 @@ function parseInline(
           const after = source[end + 1] ?? ''
           if (!(ch === '_' && /\w/.test(after))) {
             const inner = source.slice(i + 1, end)
-            tokens.push({ type: 'em', children: parseInline(inner, counters, depth + 1) })
+            tokens.push({ type: 'em', children: parseInline(inner, counters, depth + 1, inLink) })
             i = end + 1
             continue
           }
@@ -309,6 +316,12 @@ function detectFence(trimmed: string): { char: '`' | '~'; length: number; langua
   if (count < 3) return null
   const lang = trimmed.slice(count).trim().split(/\s+/)[0] || null
   return { char: first, length: count, language: lang }
+}
+
+function headingLevel(line: string): 1 | 2 | 3 | 4 | 5 | 6 | undefined {
+  let level = 0
+  while (level < 6 && line[level] === '#') level++
+  if (level && /\s/.test(line[level])) return level as 1 | 2 | 3 | 4 | 5 | 6
 }
 
 function isHorizontalRule(trimmed: string): boolean {
@@ -400,10 +413,12 @@ export function parseSafeMarkdown(raw: string): SafeMarkdownDocument {
       }
 
       // ATX Heading `#` through `######`
-      const headingMatch = /^(#{1,6})\s+(.*?)\s*#*$/.exec(cleanTrimmed)
-      if (headingMatch) {
-        const level = headingMatch[1].length as 1 | 2 | 3 | 4 | 5 | 6
-        blocks.push({ type: 'heading', level, tokens: parseInline(headingMatch[2], counters) })
+      const level = headingLevel(cleanTrimmed)
+      if (level) {
+        let end = cleanTrimmed.length
+        while (end > level && /[\s#]/.test(cleanTrimmed[end - 1])) end--
+        const title = cleanTrimmed.slice(level, end).trimStart()
+        blocks.push({ type: 'heading', level, tokens: parseInline(title, counters) })
         i += 1
         continue
       }
@@ -489,7 +504,7 @@ export function parseSafeMarkdown(raw: string): SafeMarkdownDocument {
           continue
         }
         if (
-          /^#{1,6}\s+/.test(nextCleanTrim) ||
+          headingLevel(nextCleanTrim) ||
           isHorizontalRule(nextCleanTrim) ||
           nextCleanTrim.startsWith('>') ||
           isUnorderedListItem(nextClean) !== null ||

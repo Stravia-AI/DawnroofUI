@@ -75,7 +75,7 @@ function findInitialFocusTarget(container: HTMLElement): HTMLElement | null {
 
 <script lang="ts">
 import ConfirmDialog from './confirm-dialog.svelte'
-import { tick } from 'svelte'
+import { tick, untrack } from 'svelte'
 
 import * as Alert from '../ui/alert/index.js'
 import { Button } from '../ui/button/index.js'
@@ -125,11 +125,16 @@ async function submit(event: SubmitEvent): Promise<void> {
   else if (error) content.querySelector('[role="alert"]')?.scrollIntoView({ block: 'nearest' })
 }
 
+// 仅在关闭边沿清理，不订阅共享守卫在抽屉外发起的确认。
+let wasOpen = false
 $effect(() => {
-  if (!open) {
+  if (wasOpen && !open) {
     confirming = false
-    if (guard?.confirming) guard.keepEditing()
+    untrack(() => {
+      if (guard?.confirming) guard.keepEditing()
+    })
   }
+  wasOpen = open
 })
 
 function request(next: boolean) {

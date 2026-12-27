@@ -98,7 +98,7 @@ const hasControl = $derived(Boolean(children || value !== undefined || onedit))
   <Item.Root
     class={cn(
       'flex-nowrap items-stretch gap-2 border-0 p-0',
-      nested && 'ms-2 border-s border-border ps-3.5 in-data-[slot=settings-section-panel]:ms-0',
+      nested && 'ms-2 rounded-none border-s border-border ps-3.5 in-data-[slot=settings-section-panel]:ms-0',
       layout === 'inline'
         ? ['justify-between gap-4', description || note ? 'items-start' : 'items-center']
         : layout === 'stacked'

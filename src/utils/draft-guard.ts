@@ -82,7 +82,13 @@ export class DraftGuardController {
     if (navigation.willUnload || !leave) return
     this.#setPending(() => {
       this.#allowNextNavigation = true
-      const result = leave()
+      let result: unknown
+      try {
+        result = leave()
+      } catch (error) {
+        this.#allowNextNavigation = false
+        throw error
+      }
       // goto 的 Promise 结束即导航结束；popstate 的 history.go 是异步事件，放行标记留给那次导航消费。
       if (result instanceof Promise) {
         return result.finally(() => {

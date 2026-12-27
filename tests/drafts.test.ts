@@ -44,6 +44,17 @@ test('路由：卸载仅拦截，站内导航确认后允许重放一次', async
   expect(canceled).toBe(3)
 })
 
+test('重放导航同步抛错后，下一次导航仍需确认', async () => {
+  const guard = new DraftGuardController({ dirty: () => true, busy: () => false })
+  let canceled = 0
+  const nav = { willUnload: false, cancel: () => canceled++ }
+  guard.guardNavigation(nav, () => { throw new Error('navigation failed') })
+  await expect(guard.confirmDiscard()).rejects.toThrow('navigation failed')
+  guard.guardNavigation(nav, () => {})
+  expect(canceled).toBe(2)
+  expect(guard.confirming).toBe(true)
+})
+
 test('行内保存：组合键不提交，Enter 保存，Escape 还原', () => {
   const state = { dirty: true, saving: false }
   const enter = { key: 'Enter', stopPropagation() {}, preventDefault() {} } as KeyboardEvent
