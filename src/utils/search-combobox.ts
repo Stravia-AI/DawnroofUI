@@ -5,6 +5,15 @@ export interface SearchComboboxOption {
   keywords?: readonly string[]
   group?: string
   disabled?: boolean
+  technical?: boolean
+}
+
+/** 名称为空或与 ID 相同时只显示一次 ID。 */
+export function idNameOption(item: { id: string; name?: string | null }): SearchComboboxOption {
+  const name = item.name?.trim()
+  return name && name !== item.id
+    ? { value: item.id, label: name, detail: item.id }
+    : { value: item.id, label: item.id, technical: true }
 }
 
 /** 同名组按第一次命中的顺序合并，无标题的选项归入同一个平铺列表。 */
