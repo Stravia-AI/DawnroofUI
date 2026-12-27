@@ -49,11 +49,23 @@ export default defineConfig({
 <Tooltip.Provider>{@render children()}</Tooltip.Provider>
 ```
 
-- `src/ui/`：42 组原语。`data-table` 使用 TanStack Table，文案从 `labels` 传入。
-- `src/components/`：13 个复合组件。`simple-data-table` 不使用 TanStack，传入 `compact` 后在小于 `@2xl` 的容器内切换为卡片。`preferences-toggle` 由宿主传入当前语言、实际明暗模式和切换函数。
+- `src/ui/`：43 组原语。`data-table` 使用 TanStack Table，文案从 `labels` 传入。
+- `src/components/`：22 个复合组件。`simple-data-table` 不使用 TanStack，传入 `compact` 后在小于 `@2xl` 的容器内切换为卡片。`preferences-toggle` 由宿主传入当前语言、实际明暗模式和切换函数。
 - `confirm-dialog` 可用 `bind:open` 或 `trigger` 片段（按钮内容）触发；`onConfirm` 返回的 Promise 完成才关闭，失败保留备注。`form-sheet` 不传提交回调与按钮文案时为只读抽屉；`dirty` 由宿主维护，控制抽屉内的放弃确认，路由离开保护仍由宿主负责。
 - `src/utils/`：外观解析、剪贴板及 `cn` 等工具，也由包根入口导出。按钮链接直接使用 `href`，基路径由宿主处理。
 - `tokens/`：主题、字体、布局和首绘脚本；`assets/`：品牌 SVG 及 IBM Plex Sans SC 子集与许可。`cadence.svg` 需以内联 SVG 使用才能继承页面色板。
+
+## 设置与编辑
+
+| 场景 | 入口与用法 |
+| --- | --- |
+| 设置页 | `SettingsSection` 自动向 `provideSettingsSections()` 登记顶层标题。`SettingRow` 支持 `auto`、`inline`、`stacked`，全宽表单用 `FormControlRow`。 |
+| 行内编辑 | `InlineSettingInput` 按 Enter 保存、Escape 还原，失焦不提交。`provideInlineDraftRegistry()` 汇总子行的 `dirty` 和 `busy`，键盘策略见 `inline-save`。 |
+| 放弃确认 | `FormSheet` 传 `guard` 后替代 `dirty`。用 `new DraftGuard({ dirty: () => baseline.dirty, busy: () => saving }, beforeLeave)` 注入可选路由钩子，打开或保存后调用 `DraftBaseline.reset()`。`ConfirmDialog` 的 `note` 可传布尔值或绑定字符串，后者由宿主重置。 |
+| 敏感值与反馈 | `SecretInput`、`SecretTextarea` 的 `resetKey` 变化时重新遮掩；`TechnicalValue` 支持复制反馈，`RequestFailure` 支持重试。提示需 `Tooltip.Provider`。 |
+| 内容与滚动 | `SafeMarkdown` 渲染 `parseSafeMarkdown` 的白名单节点，不加载图片。自定义滚动条用 `ScrollArea`，滚动显现用 `use:reveal`。 |
+| 偏好 | `PreferencesToggle` 默认两态，`mode="tri-state" bind:theme` 加入系统模式。`safeGetStorage`、`safeSetStorage`、`safeRemoveStorage` 在存储受限时返回 `null` 或 `false`。 |
+| 文本与标识 | `boundedHead`、`boundedTail` 限长；`keyLabeler` 区分重名；`idNameOption` 将名称和 ID 转为候选项；`createUuid` 生成 UUID v4。 |
 
 ## 选择器
 
