@@ -81,6 +81,42 @@ export default defineConfig({
 - 单独校验使用 `OtpInput`，支持 `bind:value`、`name`、`length`（默认 6）、`inputMode`、`ariaLabel`、`digitLabel` 和 `onComplete`。默认英文文案可通过各组件的标签属性覆写。
 - 在组件初始化时创建 `AsyncTask`。`run` 防重，失败返回 `undefined`；抛出带 `status: 429` 的对象时优先读 `retryAt`（毫秒时间戳或日期字符串），其次 `retryAfterMs`，默认等待 60 秒。可传 `errorMessage` 映射安全提示，`onConflict` / `onUnauthorized` 处理冲突和未登录。`cancel()` 中止在途请求，`reset()` 同时清空错误和冷却，卸载自动清理。宿主负责响应取消信号及服务端限流。
 
+### 品牌替换
+
+通过 `AuthShell` 的 `brand` 片段替换产品名和图标。`src` 支持相对路径、常规网页图片地址及与二维码相同的图片数据地址；可选 `darkSrc` 随 `.dark` 切换。仅显示文字时传 `hideLogo`。
+
+```svelte
+<script lang="ts">
+  import { AuthShell } from '@dawnroof/ui'
+  import BrandWordmark from '@dawnroof/ui/components/brand-wordmark'
+</script>
+
+<AuthShell>
+  {#snippet brand()}
+    <BrandWordmark name="云台" src="/logo.svg" darkSrc="/logo-dark.svg" />
+  {/snippet}
+</AuthShell>
+```
+
+也可在 `brand` 内改用以下内联图形。单独使用 `BrandMark` 时以 `svg` 片段传入图形，用 `alt` 提供名称、`class` 控制尺寸。
+
+```svelte
+<BrandWordmark name="云台">
+  {#snippet logo()}
+    <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M2 16 12 4l10 12Z" />
+    </svg>
+  {/snippet}
+</BrandWordmark>
+```
+
+`name` 使用 `font-brand`，默认跟随 `--font-sans`。宿主可在全局样式中注册本地字体并覆写：
+
+```css
+@font-face { font-family: 'Cloud'; src: url('/fonts/cloud.woff2') format('woff2'); font-display: swap; }
+:root { --font-brand: 'Cloud', var(--font-sans); }
+```
+
 ## 设置与编辑
 
 | 场景 | 入口与用法 |

@@ -1,5 +1,6 @@
 <script lang="ts">
-import { onMount } from 'svelte'
+import { onMount, type Snippet } from 'svelte'
+import { isSafeBrandSrc } from '../internal/brand-src.js'
 import brandMarkup from '../../assets/logos/stravia-logo.svg?raw'
 
 import { cn } from '../utils/utils.js'
@@ -7,10 +8,16 @@ import { cn } from '../utils/utils.js'
 interface Props {
   class?: string
   label?: string
+  src?: string
+  darkSrc?: string
+  alt?: string
+  svg?: Snippet
   state?: 'static' | 'launch' | 'running' | 'complete'
 }
 
-let { class: className, label = 'Stravia 观策行', state: motionState = 'static' }: Props = $props()
+let { class: className, label, state: motionState = 'static', src, darkSrc, alt, svg }: Props = $props()
+const accessibleName = $derived(alt ?? label ?? (src === undefined && !svg ? 'Stravia 观策行' : ''))
+const darkImage = $derived(isSafeBrandSrc(darkSrc) ? darkSrc : undefined)
 let visible = $state(true)
 
 onMount(() => {
@@ -26,11 +33,21 @@ onMount(() => {
 <span
   class={cn('brand-mark inline-block shrink-0 text-foreground', className)}
   data-state={visible ? motionState : 'static'}
-  role="img"
-  aria-label={label}>
-  <!-- The markup is a checked-in, build-time SVG asset, never user or API content. -->
-  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-  {@html brandMarkup}
+  role={accessibleName ? 'img' : undefined}
+  aria-hidden={!accessibleName || undefined}
+  aria-label={accessibleName || undefined}>
+  {#if svg}
+    {@render svg()}
+  {:else if isSafeBrandSrc(src)}
+    <img {src} alt={alt ?? ''} class={['size-full object-contain', darkImage && 'dark:hidden']} />
+    {#if darkImage}
+      <img src={darkImage} alt={alt ?? ''} class="hidden size-full object-contain dark:block" />
+    {/if}
+  {:else if src === undefined}
+    <!-- The markup is a checked-in, build-time SVG asset, never user or API content. -->
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+    {@html brandMarkup}
+  {/if}
 </span>
 
 <style>

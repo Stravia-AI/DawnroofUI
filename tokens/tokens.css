@@ -13,6 +13,7 @@
 
 @layer base {
   :root {
+    --font-brand: var(--font-sans);
     --radius: 0.5rem;
     --page-inset: 1rem;
     --shell-gutter: 0.5rem;
@@ -237,6 +238,7 @@
 }
 
 @theme inline {
+  --font-brand: var(--font-brand);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
