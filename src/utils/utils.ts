@@ -1,5 +1,9 @@
 import { clsx, type ClassValue } from 'clsx'
-import { twMerge } from 'tailwind-merge'
+import { extendTailwindMerge } from 'tailwind-merge'
+
+const twMerge = extendTailwindMerge({
+  extend: { theme: { shadow: ['card', 'popover'] } },
+})
 
 export type WithElementRef<T, E extends HTMLElement = HTMLElement> = T & { ref?: E | null }
 export type WithoutChild<T> = Omit<T, 'child'>

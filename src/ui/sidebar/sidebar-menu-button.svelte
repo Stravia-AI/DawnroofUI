@@ -58,11 +58,12 @@ const buttonProps = $derived({
 </script>
 
 {#snippet Button({ props }: { props?: Record<string, unknown> })}
-  {@const mergedProps = mergeProps(buttonProps, props)}
+  {@const { type: _triggerType, ...triggerProps } = props ?? {}}
+  {@const mergedProps = mergeProps(buttonProps, triggerProps)}
   {#if child}
     {@render child({ props: mergedProps })}
   {:else}
-    <button type="button" bind:this={ref} {...mergedProps}>
+    <button bind:this={ref} {...mergedProps} type={restProps.type ?? 'button'}>
       {@render children?.()}
     </button>
   {/if}

@@ -34,6 +34,6 @@ let {
     {portalProps}>
     <Dialog.Title class="sr-only">{title}</Dialog.Title>
     <Dialog.Description class="sr-only">{description}</Dialog.Description>
-    <Command {...restProps} bind:value bind:ref {children} />
+    <Command class="bg-transparent" {...restProps} bind:value bind:ref {children} />
   </Dialog.Content>
 </Dialog.Root>
