@@ -1,0 +1,75 @@
+# Dawnroof UI · 檐影
+
+`@dawnroof/ui` 是 Stravia 系列应用的私有 Svelte 5 组件库。直接消费 `.svelte` 和 TypeScript 源码，不需要预构建。宿主负责路由、国际化、持久化和请求生命周期。
+
+## 接入
+
+将本仓库作为本地依赖接入，确保宿主满足 `package.json` 中的 peer 版本，尤其不要重复安装 Svelte 和 Bits UI。宿主需支持 TypeScript、Svelte 和 SVG `?raw` 导入（如 Vite）。
+
+在宿主 `src/app.css` 中导入一次，`@source` 路径相对该 CSS 文件，按实际依赖位置调整：
+
+```css
+@import '@dawnroof/ui/tokens';
+@source '../node_modules/@dawnroof/ui/src';
+```
+
+入口已包含 Tailwind v4、动画、字体、路由页及表格样式。无需再导入 `tailwindcss`。`src/` 下的导入示例：
+
+```svelte
+<script lang="ts">
+  import { Button } from '@dawnroof/ui/ui/button'
+  import PageHeader from '@dawnroof/ui/components/page-header'
+  import { resolvePalette } from '@dawnroof/ui/utils/appearance'
+</script>
+
+<PageHeader title="外观" />
+<Button onclick={() => document.documentElement.dataset.palette = resolvePalette('ink')}>松烟</Button>
+```
+
+- `src/ui/`：44 组原语。`data-table` 使用 TanStack Table，文案从 `labels` 传入。
+- `src/components/`：12 个复合组件。`simple-data-table` 不使用 TanStack，传入 `compact` 后在小于 `@2xl` 的容器内切换为卡片。`preferences-toggle` 由宿主传入当前语言、实际明暗模式和切换函数。
+- `confirm-dialog` 可用 `bind:open` 或 `trigger` 片段（按钮内容）触发；`onConfirm` 返回的 Promise 完成才关闭，失败保留备注。`form-sheet` 不传提交回调与按钮文案时为只读抽屉；`dirty` 由宿主维护，控制抽屉内的放弃确认，路由离开保护仍由宿主负责。
+- `src/utils/`：外观解析、剪贴板及 `cn` 等工具，也由包根入口导出。按钮链接直接使用 `href`，基路径由宿主处理。
+- `tokens/`：主题、字体、布局和首绘脚本；`assets/`：品牌 SVG 及 IBM Plex Sans SC 子集与许可。`cadence.svg` 需以内联 SVG 使用才能继承页面色板。
+
+## Quiet Architecture
+
+将 `data-surface`、`data-palette` 和 `.dark` 放在同一个 `<html>` 元素上，这样弹层也能继承。`slate`（默认）为冷灰青石，`mineral` 为暖宣纸。浅色以向下的轻阴影区分表面，深色以檐缘顶光区分卡片和浮层。
+
+`--primary` 跟随 `--cta`，主按钮使用石墨黑或瓷白；`--brand` 单独控制链接、选中态、焦点环和图表主色。状态色不随色板变化，徽章可用 `-soft`、`-border` 并配合形状、图标和文字表达含义。
+
+| 色板 | `data-palette` | 旧键 |
+| --- | --- | --- |
+| 晨曦（默认） | dawn | steel |
+| 青釉 | glaze | sky |
+| 青瓷 | celadon | teal |
+| 苔绿 | moss | emerald |
+| 破晓 | daybreak | amber |
+| 陶土 | terracotta | coral |
+| 山茶 | camellia | rose |
+| 靛青 | indigo | iris |
+| 松烟 | ink | — |
+
+## Console 首绘与严格 CSP
+
+宿主构建时将 `@dawnroof/ui/tokens/appearance-init.js` 复制为同源静态文件。在允许该同源脚本的 CSP 下，将下列外部脚本放在 `<head>` 的样式表之前，不加 `async` 或 `defer`，无需允许内联脚本。
+
+```html
+<script src="/appearance-init.js" data-storage-prefix="stravia-console"
+  data-default-palette="dawn" data-default-surface="slate"></script>
+```
+
+脚本只读 `stravia-console-theme`、`stravia-console-palette` 和 `stravia-console-surface`。默认前缀为 `dawnroof`。明暗偏好为 `light`、`dark` 或 `system`；存储受限时跟随系统并采用配置的默认色板和表面。首绘后由宿主同步偏好变更。
+
+`app-shell` 与 `window-material` 依赖宿主布局、桌面窗口行为；`proxy-select` 和 `step-up-dialog` 依赖业务数据及认证流程，均暂留宿主。
+
+## 本地校验
+
+```sh
+bun install
+bun run check
+bun test
+python3 scripts/verify-tokens.py
+```
+
+脚本验证 OKLCH 字面量是否落在 sRGB 内，并在背景、卡片、浮层上检查正文与 CTA（至少 7:1）、次要文字、强调及语义色（至少 4.5:1）。透明混合底和实际页面叠色仍需由宿主实测。

@@ -1,0 +1,45 @@
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+
+/* IBM Plex Sans SC Hinted 子集（SIL OFL 1.1；仅含 CJK 与中文标点，按 OFL 要求以 Stravia Sans SC 命名）。 */
+@font-face {
+  font-family: 'Stravia Sans SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/ibm-plex-sans-sc-400.woff2') format('woff2');
+  unicode-range: U+2000-206F, U+2100-214F, U+2190-21FF, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+}
+
+@font-face {
+  font-family: 'Stravia Sans SC';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/ibm-plex-sans-sc-500.woff2') format('woff2');
+  unicode-range: U+2000-206F, U+2100-214F, U+2190-21FF, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+}
+
+@font-face {
+  font-family: 'Stravia Sans SC';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/ibm-plex-sans-sc-600.woff2') format('woff2');
+  unicode-range: U+2000-206F, U+2100-214F, U+2190-21FF, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+}
+
+@theme {
+  --font-sans:
+    'IBM Plex Sans', 'Stravia Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei',
+    system-ui, sans-serif;
+  --font-structural:
+    'IBM Plex Sans', 'Stravia Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei',
+    sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Stravia Sans SC', 'PingFang SC', 'Microsoft YaHei UI', ui-monospace, monospace;
+  --font-technical: var(--font-mono);
+}
