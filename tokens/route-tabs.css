@@ -46,7 +46,22 @@
     font-weight: 500;
   }
   .route-tabs > :is(:hover, [aria-current='page'], [aria-selected='true']) { color: var(--brand); }
-  .route-tabs > :is([aria-current='page'], [aria-selected='true']) { box-shadow: inset 0 -2px var(--brand); }
+  /* 仅绘制底边，避免内阴影在缩放或合成时沿左右边缘留下细线。 */
+  .route-tab-bar:not([data-variant='pill']) > .route-tabs > :is(a, [role='tab']) {
+    position: relative;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .route-tab-bar:not([data-variant='pill']) > .route-tabs > :is([aria-current='page'], [aria-selected='true'])::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--brand);
+    pointer-events: none;
+  }
   [data-variant='pill'] > .route-tabs { gap: .25rem; }
   [data-variant='pill'] > .route-tabs > a { min-height: 2rem; border-radius: var(--radius); padding: 0 .875rem; }
   [data-variant='pill'] > .route-tabs > [data-state='active'] { background: var(--brand-soft); box-shadow: none; }
