@@ -1,0 +1,20 @@
+@import '../tokens/tokens.css';
+@source '../src';
+@source './*.svelte';
+
+:root { --page-inset: clamp(1rem, 2.4vw, 2.5rem); --shell-titlebar-height: 3.25rem; }
+body { margin: 0; font-size: .875rem; }
+button, summary { cursor: pointer; }
+.nav-item {
+  width: 100%; display: flex; gap: .75rem; align-items: center;
+  padding: .65rem .875rem; border-radius: var(--radius); margin-bottom: .25rem;
+}
+.nav-item.compact { justify-content: center; padding-inline: 0; }
+.nav-item:hover, .event:hover { background: var(--brand-soft); }
+.toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.event {
+  display: flex; width: 100%; min-width: 0; align-items: center; gap: 1rem;
+  border-bottom: 1px solid var(--border); padding: .9rem .75rem; text-align: left;
+}
+.event time { font-variant-numeric: tabular-nums; font-size: .8125rem; color: var(--muted-foreground); }
+.event[aria-pressed='true'] { background: var(--brand-soft); color: var(--brand); }
