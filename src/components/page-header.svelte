@@ -4,7 +4,8 @@ import type { Snippet } from 'svelte'
 interface Props {
   title: string
   /** Only for essential risk or data-flow notes the title cannot carry; omitted by default. */
-  description?: string
+  description?: string | Snippet
+  inlineActionsOnMobile?: boolean
   actions?: Snippet
   /** 资源标识与次行技术信息；状态仍与标题同行。 */
   mark?: Snippet
@@ -13,10 +14,10 @@ interface Props {
   meta?: Snippet
 }
 
-let { title, description, actions, mark, meta, details }: Props = $props()
+let { title, inlineActionsOnMobile, description, actions, mark, meta, details }: Props = $props()
 </script>
 
-<header class="route-page-header">
+<header class="route-page-header" data-inline-actions={inlineActionsOnMobile || undefined}>
   <div class="min-w-0" class:route-identity={mark !== undefined}>
     {#if mark}<div class="route-identity-mark">{@render mark()}</div>{/if}
     <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
@@ -27,7 +28,7 @@ let { title, description, actions, mark, meta, details }: Props = $props()
     </div>
     {#if details}<div class="route-identity-details">{@render details()}</div>{/if}
     {#if description}
-      <p class="mt-2 max-w-3xl text-sm leading-[1.5] text-pretty text-muted-foreground">{description}</p>
+      <p class="mt-2 max-w-3xl text-sm leading-[1.5] text-pretty text-muted-foreground">{#if typeof description === 'string'}{description}{:else}{@render description()}{/if}</p>
     {/if}
   </div>
   {#if actions}
@@ -130,12 +131,12 @@ let { title, description, actions, mark, meta, details }: Props = $props()
       padding-top: 0;
     }
 
-    :global(.provider-detail) > .route-page-header {
+    .route-page-header[data-inline-actions] {
       flex-direction: row;
       gap: 0.25rem;
     }
 
-    :global(.provider-detail) > .route-page-header > :last-child:not(:first-child) {
+    .route-page-header[data-inline-actions] > :last-child:not(:first-child) {
       width: auto;
       flex: none;
     }

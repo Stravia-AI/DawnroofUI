@@ -55,6 +55,12 @@ export default defineConfig({
 - `src/utils/`：外观解析、剪贴板及 `cn` 等工具，也由包根入口导出。按钮链接直接使用 `href`，基路径由宿主处理。
 - `tokens/`：主题、字体、布局和首绘脚本；`assets/`：品牌 SVG 及 IBM Plex Sans SC 子集与许可。`cadence.svg` 需以内联 SVG 使用才能继承页面色板。
 
+## 页面布局
+
+`AppShell` 管理主滚动区与侧栏。`RoutePage tabbed` 下直接放置 `PageHeader` 和 `RouteTabs sticky`，由页签向滚动区报告避让高度。`RoutePage variant="standalone"` 自带 main，仅用于壳外。设置页用 `variant="settings"` 或 `.settings-column`，通过 `--settings-row-inset` 统一设置缩进。
+
+`RouteTabs` 的样式独立在 `@dawnroof/ui/tokens/route-tabs.css`，原有 `tokens` 和 `tokens/route-page.css` 入口继续引入。`MetricStrip` 的全局样式由 `tokens` 提供，也可以单独导入 `tokens/metric-strip.css`。`SplitInspector` 跨断点时重建面板内容，请在外层保留编辑状态，并保持组件挂载，通过 `bind:open` 控制开关。
+
 ## 登录与安全绑定
 
 `AuthShell` 默认 `variant="quiet"`。自部署或内部系统推荐 `variant="slit"`，晨光随宿主的 `stage`（`signin`、`recover`、`verify`、`setup`、`done`）开合。对外 SaaS 推荐 `variant="pass"`，以对位十字和撕票缝呈现通行凭条，不附加装饰编号。`brand`、`headerMeta`、`footer` 和表单内容均由宿主提供。

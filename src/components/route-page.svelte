@@ -7,6 +7,8 @@ interface Props extends HTMLAttributes<HTMLElement> {
   variant?: 'workspace' | 'settings' | 'table' | 'canvas' | 'split' | 'reading' | 'standalone'
   /** Constrain the whole list, including its header. Independent of the scrolling variant. */
   resource?: 'entry' | 'list' | 'comparison'
+  tabbed?: boolean
+  gap?: 'default' | 'compact'
   empty?: boolean
   ref?: HTMLElement | null
 }
@@ -14,6 +16,8 @@ interface Props extends HTMLAttributes<HTMLElement> {
 let {
   variant = 'workspace',
   resource,
+  tabbed = false,
+  gap = 'default',
   empty = false,
   ref = $bindable(null),
   class: className,
@@ -27,11 +31,12 @@ let {
   bind:this={ref}
   {@attach resource ? resourceRows : undefined}
   data-variant={variant}
+  data-gap={gap}
   data-resource={resource}
   class={[
-    variant === 'standalone'
-      ? 'flex min-h-full min-w-0 flex-col bg-background p-(--page-inset) sm:p-[calc(2*var(--page-inset))] [&>:only-child]:m-auto'
-      : 'route-page',
+    'route-page',
+    tabbed && 'route-tabbed',
+    variant === 'standalone' && 'min-h-full bg-background p-(--page-inset) sm:p-[calc(2*var(--page-inset))] [&>:only-child]:m-auto',
     empty && 'route-page-empty',
     className,
   ]}

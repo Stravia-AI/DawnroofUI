@@ -106,7 +106,7 @@ function reserveActionSpace(actions: HTMLElement) {
   box-shadow: var(--shadow-md);
 }
 
-:global(.shell-main.shell-scrollbar:has([data-editor-actions])) {
+:global(.shell-main:is(.shell-scrollbar, .dawnroof-scroll):has([data-editor-actions])) {
   padding-bottom: 0;
   scroll-padding-bottom: calc(var(--editor-actions-height) + 0.5rem);
 }

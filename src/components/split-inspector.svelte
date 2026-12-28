@@ -1,0 +1,122 @@
+<script lang="ts">
+import { onDestroy, tick, untrack, type Snippet } from 'svelte'
+import * as Sheet from '../ui/sheet/index.js'
+import { clampWidth, keyboardWidth } from '../utils/inspector.js'
+
+let {
+  open = $bindable(false), width = $bindable(440), minWidth = 360, maxWidth = 760, minMainWidth = 288,
+  label, onwidthcommit, onlayout, returnFocusTo, children, inspector,
+}: {
+  open?: boolean
+  width?: number
+  minWidth?: number
+  maxWidth?: number
+  minMainWidth?: number
+  label: string
+  onwidthcommit?: (widthPx: number) => void
+  onlayout?: (widthPx: number, stacked: boolean) => void
+  returnFocusTo?: HTMLElement | (() => HTMLElement | null)
+  children: Snippet
+  inspector: Snippet
+} = $props()
+
+const panelId = $props.id()
+let containerWidth = $state(0)
+const limit = $derived(Math.min(maxWidth, containerWidth - minMainWidth))
+const stacked = $derived(limit < minWidth)
+const applied = $derived(clampWidth(width, minWidth, limit))
+let drag = $state<{ pointer: number; start: number; initial: number; handle: HTMLElement }>()
+let opener: Element | null
+
+$effect.pre(() => {
+  if (open) opener = document.activeElement
+  else if (opener && !untrack(() => stacked)) void tick().then(restore)
+})
+
+function restore() {
+  const target = (typeof returnFocusTo === 'function' ? returnFocusTo() : returnFocusTo) ?? opener
+  if (!open && target instanceof HTMLElement && target.isConnected) target.focus({ preventScroll: true })
+}
+
+$effect(() => {
+  if (containerWidth) onlayout?.(stacked ? Math.min(containerWidth, maxWidth) : applied, stacked)
+  if (stacked || !open) stopResize(false)
+})
+
+function stopResize(commit = true) {
+  if (!drag) return
+  const { pointer, handle } = drag
+  drag = undefined
+  if (handle.hasPointerCapture(pointer)) handle.releasePointerCapture(pointer)
+  if (commit) onwidthcommit?.(applied)
+}
+onDestroy(() => stopResize(false))
+
+function resize(event: KeyboardEvent) {
+  if (drag) return
+  const next = keyboardWidth(event.key, event.shiftKey, applied, minWidth, limit)
+  if (next == null) return
+  event.preventDefault()
+  if (next !== applied) {
+    width = next
+    onwidthcommit?.(next)
+  }
+}
+</script>
+
+<div bind:clientWidth={containerWidth} class="split-inspector">
+  <div class="min-w-0 flex-1 overflow-auto dawnroof-scroll">{@render children()}</div>
+  {#if containerWidth > 0}
+    {#if stacked}
+      <Sheet.Root bind:open>
+        <Sheet.Content width="{Math.min(containerWidth, maxWidth)}px" closeLabel="关闭"
+          onCloseAutoFocus={(event) => { event.preventDefault(); restore() }}>
+          <Sheet.Title class="p-4 font-semibold">{label}</Sheet.Title>
+          <div class="inspector dawnroof-scroll">{@render inspector()}</div>
+        </Sheet.Content>
+      </Sheet.Root>
+    {:else if open}
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (可调节分隔条按 ARIA Window Splitter 模式接受键盘操作) -->
+      <div class="handle" role="separator" tabindex="0" aria-label={label} aria-orientation="vertical"
+        aria-controls={panelId} aria-valuemin={minWidth} aria-valuemax={limit} aria-valuenow={applied}
+        aria-valuetext="{applied}px" data-dragging={!!drag} onkeydown={resize}
+        onpointerdown={(event) => {
+          if (drag || event.button !== 0) return
+          event.currentTarget.setPointerCapture(event.pointerId)
+          drag = { handle: event.currentTarget, pointer: event.pointerId, start: event.clientX, initial: applied }
+        }}
+        onpointermove={(event) => {
+          if (drag?.pointer === event.pointerId) width = clampWidth(drag.initial + drag.start - event.clientX, minWidth, limit)
+        }}
+        onpointerup={(event) => { if (drag?.pointer === event.pointerId) stopResize() }}
+        onpointercancel={(event) => { if (drag?.pointer === event.pointerId) stopResize(false) }}
+        onlostpointercapture={(event) => { if (drag?.pointer === event.pointerId) stopResize(false) }}></div>
+      <aside id={panelId} aria-label={label} style:width="{applied}px" class="inspector dawnroof-scroll">{@render inspector()}</aside>
+    {/if}
+  {/if}
+</div>
+
+<style>
+.split-inspector { display: flex; min-width: 0; min-height: 0; flex: 1; }
+.inspector { container: inspector / inline-size; min-height: 0; overflow: auto; }
+aside.inspector { flex-shrink: 0; }
+.handle {
+  --hit: 14px;
+  position: relative;
+  z-index: 1;
+  flex: 0 0 var(--hit);
+  margin-inline: calc(var(--hit) / -2);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.handle::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: var(--border);
+}
+.handle:is(:hover, :focus, [data-dragging='true'])::before { width: 2px; background: var(--brand); }
+@media (pointer: coarse) { .handle { --hit: 28px; } }
+</style>

@@ -1,0 +1,48 @@
+@layer components {
+  .dawnroof-metrics { container: metrics / inline-size; min-width: 0; }
+  .dawnroof-metric-strip {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+    border-block: 1px solid var(--border);
+    padding-block: .5rem;
+    row-gap: .25rem;
+  }
+  .dawnroof-metric-strip[data-surface='card'] {
+    border-inline: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: color-mix(in oklch, var(--brand) 4%, var(--card));
+  }
+  .dawnroof-metric-strip > div { display: grid; min-width: 0; row-gap: .25rem; padding: .625rem 1rem; }
+  @supports (grid-template-rows: subgrid) {
+    .dawnroof-metric-strip > div { grid-template-rows: subgrid; grid-row: span 2; }
+    .dawnroof-metric-strip[data-details='true'] > div { grid-row: span 3; }
+  }
+  .dawnroof-metric-strip dt, .dawnroof-metric-strip dd + dd {
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+    font-size: .8125rem;
+    line-height: 1.25rem;
+  }
+  .dawnroof-metric-strip dd + dd { min-height: 1rem; font-size: .75rem; line-height: 1rem; }
+  .dawnroof-metric-strip dt + dd {
+    min-width: 0;
+    overflow-x: auto;
+    font: 500 1.125rem/1.5rem var(--font-technical);
+  }
+  .dawnroof-metric-strip [data-tone='success'] { color: var(--success); }
+  .dawnroof-metric-strip [data-tone='warning'] { color: var(--warning); }
+  .dawnroof-metric-strip [data-tone='error'] { color: var(--destructive); }
+  .dawnroof-metric-strip[data-count='auto'] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+  @container metrics (width >= 19rem) {
+    .dawnroof-metric-strip:is([data-count='2'], [data-count='4'], [data-count='6'], [data-count='8']) { --cols: 2; }
+  }
+  @container metrics (width >= 28rem) {
+    .dawnroof-metric-strip:is([data-count='3'], [data-count='6'], [data-count='9']) { --cols: 3; }
+  }
+  @container metrics (width >= 38rem) {
+    .dawnroof-metric-strip:is([data-count='4'], [data-count='8']) { --cols: 4; }
+  }
+  @container metrics (width >= 58rem) { .dawnroof-metric-strip[data-count='6'] { --cols: 6; } }
+  @container metrics (width >= 80rem) { .dawnroof-metric-strip[data-count='8'] { --cols: 8; } }
+  @container metrics (width >= 90rem) { .dawnroof-metric-strip[data-count='9'] { --cols: 9; } }
+}

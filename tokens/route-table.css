@@ -65,6 +65,11 @@
   }
 
   @media (max-width: 767px) {
+    .route-table-workspace {
+      flex: none;
+      min-height: 0;
+    }
+
     .route-desktop-table {
       display: none;
     }

@@ -47,9 +47,9 @@ function indexHeading(heading: HTMLHeadingElement) {
 </script>
 
 <!-- 顶层区段用标题下的细线分组，嵌套区段沿用外层边界。 -->
-<section {id} data-slot={dataSlot} aria-labelledby={titleId} class="min-w-0 scroll-mt-4 wrap-anywhere">
+<section {id} data-slot={dataSlot} aria-labelledby={titleId} class="min-w-0 wrap-anywhere">
   {#if nested}
-    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-3 pb-1">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-(--settings-row-inset,0px) pt-3 pb-1">
       <div class="flex min-w-0 items-center gap-2">
         <h3 id={titleId} class="text-sm leading-snug font-semibold tracking-normal">{title}</h3>
         {#if badge}<Badge variant="secondary">{badge}</Badge>{/if}
@@ -60,7 +60,7 @@ function indexHeading(heading: HTMLHeadingElement) {
   {:else}
     <div class="mb-1.5 flex min-h-6 flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div class="flex min-w-0 items-center gap-2">
-        <h2 {@attach indexHeading} id={titleId} tabindex="-1" class="text-base font-semibold scroll-mt-4">
+        <h2 {@attach indexHeading} id={titleId} tabindex="-1" class="text-base font-semibold">
           {title}
         </h2>
         {#if badge}<Badge variant="secondary">{badge}</Badge>{/if}

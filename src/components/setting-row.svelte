@@ -92,7 +92,7 @@ const hasControl = $derived(Boolean(children || value !== undefined || onedit))
     '@container/setting-row flex min-h-13 w-full min-w-0 flex-col justify-center py-3 motion-safe:transition-colors motion-safe:duration-[140ms] ease-[cubic-bezier(0.2,0,0,1)]',
     '[[data-slot=form-control-row]+&]:border-t [[data-slot=form-control-row]+&]:border-border/60 [[data-slot=setting-row]+&]:border-t [[data-slot=setting-row]+&]:border-border/60',
     nested && 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-150',
-    'in-data-[slot=settings-section-panel]:px-4 in-data-[slot=settings-section-panel]:min-h-12.5 in-data-[slot=settings-section-panel]:py-2.75 in-data-[slot=settings-section-panel]:hover:bg-muted/35 dark:in-data-[slot=settings-section-panel]:hover:bg-muted/20',
+    'in-data-[slot=settings-section-panel]:px-(--settings-row-inset,0px) in-data-[slot=settings-section-panel]:min-h-12.5 in-data-[slot=settings-section-panel]:py-2.75 in-data-[slot=settings-section-panel]:hover:bg-muted/35 dark:in-data-[slot=settings-section-panel]:hover:bg-muted/20',
     className,
   )}>
   <Item.Root
