@@ -14,9 +14,9 @@ const id = $props.id()
           <label for="{id}-{i}" class="block text-sm font-medium">{item.label}</label>
           {#if item.description}<p id="{id}-{i}-hint" class="text-xs text-muted-foreground">{item.description}</p>{/if}
         </div>
-        <Switch id="{id}-{i}" checked={item.checked} disabled={item.disabled} name={item.name}
+        <Switch id="{id}-{i}" disabled={item.disabled} name={item.name}
           aria-describedby={item.description ? `${id}-${i}-hint` : undefined}
-          onCheckedChange={(checked) => onchange?.(item.id, checked)} />
+          bind:checked={() => item.checked, (checked) => onchange?.(item.id, checked)} />
       </div>
     {/each}
   </div>

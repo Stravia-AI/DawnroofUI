@@ -9,7 +9,7 @@ let {
 const id = $props.id()
 </script>
 
-<section data-slot="settings-tile" data-span={span} class="dawnroof-ledger-surface min-w-0 wrap-anywhere" aria-labelledby={id} aria-busy={saving || undefined}>
+<section data-slot="settings-tile" data-span={span} class="dawnroof-ledger-surface min-w-0 wrap-anywhere @[44rem]/settings-ledger:h-full" aria-labelledby={id} aria-busy={saving || undefined}>
   <div class="mb-3 flex min-h-7 flex-wrap items-center justify-between gap-2">
     <div class="min-w-0">
       <h2 {id} class="text-base font-semibold">{title}</h2>

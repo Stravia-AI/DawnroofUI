@@ -1,4 +1,5 @@
 <script lang="ts">
+import { tick } from 'svelte'
 import Search from '@lucide/svelte/icons/search'
 import X from '@lucide/svelte/icons/x'
 import { Button } from '../ui/button/index.js'
@@ -8,13 +9,16 @@ import { searchSettings } from '../utils/settings-search.js'
 import type { SettingsSearchResult, SettingsWorkbenchProps } from './settings-types.js'
 
 let {
-  sections, active = $bindable(''), query = $bindable(''), results, searchable = true,
+  sections, active = $bindable(''), query = $bindable(''), results, searchable,
   searchPlaceholder = '搜索设置项', clearLabel = '清空搜索', navAriaLabel = '设置分类',
   emptyLabel = '没有匹配的设置项', resultCountLabel = n => `匹配到 ${n} 项`,
   railWidth = '12.5rem', contentMaxWidth = '38rem', onselectresult, renderResult, children,
 }: SettingsWorkbenchProps = $props()
 
 let input = $state<HTMLInputElement | null>(null)
+let panel: HTMLDivElement
+let composing = false
+const showSearch = $derived(searchable ?? results !== undefined)
 const matches = $derived(results && query.trim() ? searchSettings(results, query) : null)
 $effect(() => {
   if (!active && sections.length) active = sections[0].id
@@ -25,22 +29,28 @@ function clear() {
   input?.focus({ preventScroll: true })
 }
 
-function select(item: SettingsSearchResult) {
+async function select(item: SettingsSearchResult) {
   if (onselectresult) return onselectresult(item)
   active = item.sectionId
   query = ''
+  await tick()
+  panel?.focus({ preventScroll: true })
 }
 </script>
 
 <div class="workbench" data-slot="settings-workbench" style:--rail-width={railWidth} style:--panel-width={contentMaxWidth}>
   <div class="layout">
     <div class="min-w-0 space-y-3">
-      {#if searchable}
+      {#if showSearch}
         <div class="relative">
           <Search class="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input bind:ref={input} bind:value={query} placeholder={searchPlaceholder} aria-label={searchPlaceholder}
-            class="h-9 ps-9 pe-9" onkeydown={(event) => {
-              if (event.key === 'Escape' && !consumeCompositionKey(event) && query) {
+            class="h-9 ps-9 pe-9"
+            oncompositionstart={() => composing = true}
+            oncompositionend={() => composing = false}
+            onkeydown={(event) => {
+              if (consumeCompositionKey(event, composing)) return
+              if (event.key === 'Escape' && query) {
                 event.preventDefault()
                 event.stopPropagation()
                 clear()
@@ -62,26 +72,28 @@ function select(item: SettingsSearchResult) {
         {/each}
       </nav>
     </div>
-    <div class="min-w-0" data-slot="settings-workbench-panel">
+    <div bind:this={panel} tabindex="-1" class="min-w-0 outline-none" data-slot="settings-workbench-panel">
       {#if matches}
         <p role="status" class="flex min-h-9 items-center text-sm text-muted-foreground">
           {matches.length ? resultCountLabel(matches.length) : emptyLabel}
         </p>
-        <ul class="divide-y border-t">
-          {#each matches as item (item.id)}
-            <li class="min-w-0 wrap-anywhere">
-              {#if renderResult}
-                {@render renderResult(item)}
-              {:else}
-                <button type="button" class="flex w-full flex-col gap-1 py-3 text-start hover:text-brand" onclick={() => select(item)}>
-                  {#if item.sectionLabel}<span class="text-xs text-muted-foreground">{item.sectionLabel}</span>{/if}
-                  <span class="text-sm font-medium">{item.label}</span>
-                  {#if item.description}<span class="text-xs text-muted-foreground">{item.description}</span>{/if}
-                </button>
-              {/if}
-            </li>
-          {/each}
-        </ul>
+        {#if matches.length}
+          <ul class="divide-y border-t">
+            {#each matches as item (`${item.sectionId}:${item.id}`)}
+              <li class="min-w-0 wrap-anywhere">
+                {#if renderResult}
+                  {@render renderResult(item)}
+                {:else}
+                  <button type="button" class="flex w-full flex-col gap-1 py-3 text-start hover:text-brand" onclick={() => select(item)}>
+                    {#if item.sectionLabel}<span class="text-xs text-muted-foreground">{item.sectionLabel}</span>{/if}
+                    <span class="text-sm font-medium">{item.label}</span>
+                    {#if item.description}<span class="text-xs text-muted-foreground">{item.description}</span>{/if}
+                  </button>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
       {:else}
         {@render children()}
       {/if}

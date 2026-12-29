@@ -29,7 +29,7 @@ let { summary, summaryAriaLabel = '配置摘要', summarySlot, children }: Setti
       {/if}
     </section>
   {/if}
-  <div class="tiles">{@render children()}</div>
+  <div class="tiles items-stretch">{@render children()}</div>
 </div>
 
 <style>
