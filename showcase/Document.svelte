@@ -9,7 +9,16 @@ let { doc, dark, palette, surface }: { doc: Doc; dark: boolean; palette: string;
 const index = $derived(docs.indexOf(doc))
 const previous = $derived(docs.at(index - 1)!)
 const next = $derived(docs[(index + 1) % docs.length])
-const full = $derived(['app-shell', 'auth-shell', 'split-inspector', 'sidebar'].includes(doc.id))
+const full = $derived(doc.full)
+let frame = $state<HTMLIFrameElement>()
+function syncTheme() {
+  const root = frame?.contentDocument?.documentElement
+  if (!root) return
+  root.classList.toggle('dark', dark)
+  root.dataset.palette = palette
+  root.dataset.surface = surface
+}
+$effect(syncTheme)
 let size = $state('desktop')
 const narrow = $derived(size === 'mobile')
 const src = $derived(`?sample=${doc.id}&palette=${palette}&surface=${surface}&dark=${Number(dark)}`)
@@ -32,13 +41,13 @@ const src = $derived(`?sample=${doc.id}&palette=${palette}&surface=${surface}&da
     </div>
     <div class="stage rounded-xl bg-card shadow-card" class:narrow>
       {#if full || narrow}
-        <iframe title={doc.zh} {src} class="block w-full" class:h-96={!full} class:h-125={full}></iframe>
+        <iframe bind:this={frame} title={doc.zh} src="?sample={doc.id}" onload={syncTheme} class="block w-full" class:h-96={!full} class:h-125={full}></iframe>
       {:else}
         <div class="sample"><doc.View /></div>
       {/if}
     </div>
   </section>
-  <section><h2 class="mb-2 font-medium">示例代码</h2><CodeBlock text={doc.code} /></section>
+  <section><h2 class="mb-2 font-medium">示例代码</h2><CodeBlock text={doc.code} language="Svelte" /></section>
   <section>
     <h2 class="mb-2 font-medium">Props 速查</h2>
     <div class="overflow-auto"><table class="w-full text-left text-sm">

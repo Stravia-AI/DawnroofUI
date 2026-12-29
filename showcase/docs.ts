@@ -7,7 +7,8 @@ export const docs = entries.map(entry => {
   const file = `./samples/${entry.id}.svelte`
   const code = sources[file].trim()
   const statement = code.split('\n')[1].trim()
-  return { ...entry, code, statement, View: views[file], href: `#/components/${entry.id}` }
+  const full = ['app-shell', 'auth-shell', 'split-inspector', 'sidebar'].includes(entry.id)
+  return { ...entry, full, code, statement, View: views[file], href: `#/components/${entry.id}` }
 })
 export type Doc = typeof docs[number]
 export const groups = [...new Set(docs.map(doc => doc.group))]

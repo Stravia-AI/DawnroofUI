@@ -4,6 +4,7 @@
 @source './samples';
 
 .sample { padding: clamp(1rem, 3vw, 2rem); min-height: 7rem; display: grid; align-content: center; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+#app:has(> .split-inspector) { display: flex; height: 100dvh; }
 .stage { overflow: auto; }
 .stage.narrow { width: min(390px, 100%); margin-inline: auto; }
 .level[data-level='rail'] { background: var(--rail); }
@@ -12,7 +13,6 @@
 .level[data-level='popover'] { background: var(--popover); }
 @media (width < 48rem) {
   #app .dawnroof-shell > header > button { width: 44px; }
-  pre { min-height: 3.5rem; }
 }
 
 :root { --page-inset: clamp(1rem, 2.4vw, 2.5rem); }

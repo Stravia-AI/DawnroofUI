@@ -23,5 +23,4 @@ export default defineConfig({
       { find: '@dawnroof/ui', replacement: `${import.meta.dirname}/../src` },
     ],
   },
-  preview: { host: '100.64.0.17', port: 45817, strictPort: true },
 })

@@ -28,10 +28,10 @@ const css = `@import '@dawnroof/ui/tokens';
   </section>
   <section class="space-y-4"><h2 class="text-lg font-semibold">接入项目</h2>
     <p>在宿主根目录添加 Git Submodule，并按组件安装所需的 peer 依赖。不要在子模块内单独安装。</p>
-    <CodeBlock text={setup} />
+    <CodeBlock text={setup} language="Shell" />
     <p>在宿主的 Vite 配置中合并重复依赖，确保组件共享同一套上下文。</p>
     <CodeBlock text={`resolve: { dedupe: ['svelte', 'bits-ui', 'mode-watcher', 'svelte-sonner'] }`} />
     <p>在 src/app.css 中引入令牌与扫描路径。入口已包含 Tailwind v4 和字体。</p>
-    <CodeBlock text={css} />
+    <CodeBlock text={css} language="CSS" />
   </section>
 </article>

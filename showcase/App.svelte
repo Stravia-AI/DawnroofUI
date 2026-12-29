@@ -1,4 +1,5 @@
 <script lang="ts">
+import { tick } from 'svelte'
 import { AppShell, PALETTES, SURFACES, resolvePalette, resolveSurface, consumeCompositionKey } from '../src'
 import * as Select from '../src/ui/select'
 import * as Tooltip from '../src/ui/tooltip'
@@ -54,10 +55,24 @@ function navigate() {
 }
 function rank(path: string, search: string, keywords: string[] = []) {
   const query = search.trim().toLowerCase()
+  if (!query) return 1
   const fields = [...keywords, path].map(field => field.toLowerCase())
   if (fields.includes(query)) return 1
   if (fields.some(field => field.startsWith(query))) return 0.8
   return query.split(/\s+/).every(term => fields.some(field => field.includes(term))) ? 0.5 : 0
+}
+let focusContent = false
+function selectPage(href: string) {
+  if (composing) return
+  focusContent = true
+  search = false
+  location.hash = href
+}
+async function afterSearch(open: boolean) {
+  if (open || !focusContent) return
+  focusContent = false
+  await tick()
+  document.getElementById('content')?.focus({ preventScroll: true })
 }
 function shortcut(event: KeyboardEvent) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.repeat && !sample && !consumeCompositionKey(event, composing)) {
@@ -71,7 +86,7 @@ function shortcut(event: KeyboardEvent) {
 <svelte:window onhashchange={navigate} onkeydown={shortcut} oncompositionstart={() => composing = true} oncompositionend={() => composing = false} />
 <Tooltip.Provider>
   {#if sample}
-    {#if ['app-shell', 'auth-shell', 'sidebar'].includes(sample.id)}<sample.View />{:else}<div class="sample"><sample.View /></div>{/if}
+    {#if sample.full}<sample.View />{:else}<div class="sample"><sample.View /></div>{/if}
   {:else if mode === 'standalone'}
     <Nodes bind:mode />
   {:else}
@@ -121,12 +136,12 @@ function shortcut(event: KeyboardEvent) {
     </AppShell>
   {/if}
   {#if !sample}
-    <Command.Dialog bind:open={search} filter={rank} title="搜索组件" description="按分类、名称或导出路径查找" class="top-[15%]!">
+    <Command.Dialog bind:open={search} onOpenChangeComplete={afterSearch} filter={rank} title="搜索组件" description="按分类、名称或导出路径查找" class="top-[15%]!">
       <Command.Input placeholder="搜索组件、分类或导出路径" onkeydown={e => consumeCompositionKey(e, composing)} />
       <Command.List>
         <Command.Empty>没有匹配的页面</Command.Empty>
         {#each pages as item}
-          <Command.Item value={item.href} keywords={[item.zh, item.name, item.group, ...('statement' in item ? [item.statement, item.description, item.keywords ?? ''] : [])]} onSelect={() => { if (!composing) { search = false; location.hash = item.href } }}>
+          <Command.Item value={item.href} keywords={[item.zh, item.name, item.group, ...('statement' in item ? [item.statement, item.description, item.keywords ?? ''] : [])]} onSelect={() => selectPage(item.href)}>
             {item.zh} <span class="text-muted-foreground">{item.name}</span><small class="ml-auto">{item.group}</small>
           </Command.Item>
         {/each}
