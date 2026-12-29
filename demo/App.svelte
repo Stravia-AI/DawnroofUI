@@ -63,7 +63,7 @@ function navigate(index: number) {
       {#snippet headerTrailing()}
         <div class="flex items-center gap-2">
           <Select.Root type="single" bind:value={palette}>
-            <Select.Trigger aria-label="强调色" class="h-11 w-auto gap-2 border-transparent bg-transparent px-2 text-xs shadow-none md:h-6">
+            <Select.Trigger aria-label="强调色" class="h-11 w-auto gap-2 border-transparent bg-transparent px-2 text-xs shadow-none md:h-7">
               <span class="size-3 rounded-full bg-brand"></span>{PALETTES.find(p => p.id === palette)?.labelZh}
             </Select.Trigger>
             <Select.Content>
@@ -72,11 +72,11 @@ function navigate(index: number) {
               {/each}
             </Select.Content>
           </Select.Root>
-          <Button type="button" variant="ghost" size="xs" class="h-11 md:h-6" onclick={() => surface = 1 - surface}>{SURFACES[surface].labelZh}</Button>
-          <Button type="button" variant="ghost" size="icon-xs" class="size-11 md:size-6" aria-label={dark ? '浅色' : '深色'} onclick={() => dark = !dark}>
+          <Button type="button" variant="ghost" size="xs" class="h-11 md:h-7" onclick={() => surface = 1 - surface}>{SURFACES[surface].labelZh}</Button>
+          <Button type="button" variant="ghost" size="icon-xs" class="size-11 md:size-7" aria-label={dark ? '浅色' : '深色'} onclick={() => dark = !dark}>
             {#if dark}<Sun />{:else}<Moon />{/if}
           </Button>
-          <span class="flex h-6 items-center gap-2 border-l px-2 text-xs text-success"><span class="size-2 rounded-full bg-success"></span><span class="hidden min-[360px]:inline">在线</span></span>
+          <span class="flex h-7 items-center gap-2 border-l px-2 text-xs text-success"><span class="size-2 rounded-full bg-success"></span><span class="hidden min-[360px]:inline">在线</span></span>
         </div>
       {/snippet}
       {#if page === 2}<Nodes bind:mode />{:else}<View />{/if}
