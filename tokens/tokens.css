@@ -100,7 +100,7 @@
   :root,
   :root[data-surface='slate'] {
     --background: oklch(0.974 0.004 240);
-    --rail: oklch(0.958 0.005 240);
+    --rail: oklch(0.932 0.008 240);
     --card: #ffffff;
     --popover: #ffffff;
     --border: oklch(0.892 0.008 240);
@@ -113,7 +113,7 @@
   :root.dark,
   :root.dark[data-surface='slate'] {
     --background: oklch(0.180 0.008 240);
-    --rail: oklch(0.205 0.009 240);
+    --rail: oklch(0.155 0.008 240);
     --card: oklch(0.228 0.011 240);
     --popover: oklch(0.258 0.013 240);
     --border: oklch(0.318 0.012 240);
@@ -125,7 +125,7 @@
 
   :root[data-surface='mineral'] {
     --background: oklch(0.970 0.006 86);
-    --rail: oklch(0.949 0.008 86);
+    --rail: oklch(0.924 0.010 84);
     --card: oklch(0.992 0.003 86);
     --popover: oklch(0.992 0.003 86);
     --border: oklch(0.884 0.010 86);
@@ -137,7 +137,7 @@
 
   :root.dark[data-surface='mineral'] {
     --background: oklch(0.184 0.004 80);
-    --rail: oklch(0.208 0.004 80);
+    --rail: oklch(0.158 0.004 80);
     --card: oklch(0.232 0.005 80);
     --popover: oklch(0.262 0.006 80);
     --border: oklch(0.328 0.007 80);
