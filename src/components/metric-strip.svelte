@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { MetricItem } from './layout-types.js'
 import type { Snippet } from 'svelte'
-import { formatMetric, metricBucket } from '../utils/metrics.js'
+import { formatMetric, metricBucket, metricStatus as status } from '../utils/metrics.js'
 
 let { items, ariaLabel, surface = 'card', loading = false, hasDetail, placeholderCount, renderValue, empty }: {
   items: readonly MetricItem[]
@@ -13,7 +13,6 @@ let { items, ariaLabel, surface = 'card', loading = false, hasDetail, placeholde
   renderValue?: Snippet<[MetricItem]>
   empty?: Snippet
 } = $props()
-const status = { success: ['✓', '正常'], warning: ['△', '警告'], error: ['×', '异常'] }
 const count = $derived(loading ? placeholderCount ?? (items.length || 4) : items.length)
 const details = $derived(hasDetail ?? items.some(item => !!item.detail))
 </script>

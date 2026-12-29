@@ -4,9 +4,9 @@ import { resolve } from 'node:path'
 
 const groups = {
   ui: ['scroll-area', 'otp-input'],
-  components: ['app-shell', 'page-header', 'route-page', 'route-tabs', 'split-inspector', 'metric-strip', 'auth-shell', 'authenticator-setup', 'recovery-codes-stub', 'setting-row', 'settings-section', 'form-control-row', 'technical-value', 'request-failure',
+  components: ['settings-workbench', 'settings-ledger', 'settings-tile', 'switch-matrix', 'app-shell', 'page-header', 'route-page', 'route-tabs', 'split-inspector', 'metric-strip', 'auth-shell', 'authenticator-setup', 'recovery-codes-stub', 'setting-row', 'settings-section', 'form-control-row', 'technical-value', 'request-failure',
     'secret-input', 'secret-textarea', 'inline-setting-input', 'safe-markdown', 'form-sheet', 'confirm-dialog', 'preferences-toggle'],
-  utils: ['async-task.svelte', 'storage', 'draft-guard', 'draft-guard.svelte', 'inline-save', 'inline-draft-registry.svelte',
+  utils: ['settings-search', 'async-task.svelte', 'storage', 'draft-guard', 'draft-guard.svelte', 'inline-save', 'inline-draft-registry.svelte',
     'section-index', 'safe-markdown', 'bounded-text', 'key-label', 'uuid', 'reveal', 'search-combobox'],
 }
 

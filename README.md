@@ -129,6 +129,8 @@ export default defineConfig({
 | 场景 | 入口与用法 |
 | --- | --- |
 | 设置页 | `SettingsSection` 自动向 `provideSettingsSections()` 登记顶层标题。`SettingRow` 支持 `auto`、`inline`、`stacked`，全宽表单用 `FormControlRow`。 |
+| 分区设置 | `SettingsWorkbench` 通过 `bind:active` 切换当前分类，提供 `results` 后支持跨分类搜索。用 `renderResult` 直接编辑命中项；自定义 `onselectresult` 时由宿主处理跳转和清空。 |
+| 分格设置 | `SettingsLedger` 展示摘要并排列 `SettingsTile`，宽度达到 44rem 时按 `full/wide/narrow/half` 分配 12/7/5/6 列。`dirty` 触发格内保存和撤销，`SwitchMatrix` 在 26rem 以上可排两列。 |
 | 行内编辑 | `InlineSettingInput` 按 Enter 保存、Escape 还原，失焦不提交。`provideInlineDraftRegistry()` 汇总子行的 `dirty` 和 `busy`，键盘策略见 `inline-save`。 |
 | 放弃确认 | `FormSheet` 传 `guard` 后替代 `dirty`。用 `new DraftGuard({ dirty: () => baseline.dirty, busy: () => saving }, beforeLeave)` 注入可选路由钩子，打开或保存后调用 `DraftBaseline.reset()`。`ConfirmDialog` 的 `note` 可传布尔值或绑定字符串，后者由宿主重置。 |
 | 敏感值与反馈 | `SecretInput`、`SecretTextarea` 的 `resetKey` 变化时重新遮掩；`TechnicalValue` 支持复制反馈，`RequestFailure` 支持重试。提示需 `Tooltip.Provider`。 |

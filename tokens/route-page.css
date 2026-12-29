@@ -109,6 +109,17 @@
   }
   .route-page[data-gap='compact'] { --route-gap: 1.25rem; }
 
+  .dawnroof-ledger-surface {
+    background: var(--card);
+    border-radius: 10px;
+    padding: .875rem;
+    box-shadow: 0 1px 2px rgb(17 20 23 / .04), 0 4px 12px -4px rgb(17 20 23 / .05);
+  }
+  .dark .dawnroof-ledger-surface { box-shadow: inset 0 1px 0 rgb(255 255 255 / .05); }
+  @media (min-width: 40rem) {
+    .dawnroof-ledger-surface { padding: 1rem; }
+  }
+
   .route-section { min-width: 0; }
 
   .route-page-empty > .route-section {

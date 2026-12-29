@@ -1,3 +1,5 @@
+export const metricStatus = { success: ['✓', '正常'], warning: ['△', '警告'], error: ['×', '异常'] } as const
+
 const formatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 20 })
 
 export function formatMetric(value: string | number | null | undefined) {
