@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends RowData">
-import type { ResourceTableLabels } from './resource-types.js'
+import type { ResourceTableLabels } from '../utils/resource-types.js'
 import type { RowData } from '@tanstack/svelte-table'
 import type { Snippet } from 'svelte'
 import ArrowUpDownIcon from '@lucide/svelte/icons/arrow-up-down'
@@ -109,7 +109,7 @@ const responsiveColumns = $derived(columns === 'table' || columns === 'compact')
   {/if}
   {@render children?.()}
 {:else}
-  {#if table && controller && columns}
+  {#if table && controller && columns && hideableColumns.length > 0}
     <div data-layout={columns} class="table-action [&_button]:min-h-8">
       <ColumnMenu {table} label={columnLabel} columnLabel={controller.columnLabel} />
     </div>

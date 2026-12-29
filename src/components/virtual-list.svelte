@@ -7,6 +7,7 @@ import {
   observeElementOffset,
   observeElementRect,
   type VirtualItem,
+  type VirtualizerOptions,
 } from '@tanstack/svelte-virtual'
 import { measureVirtualRow, registerVirtualRow, virtualSegments, type VirtualRow } from '../utils/virtual-list.js'
 
@@ -52,7 +53,9 @@ let {
 // 适配器的 `setOptions` 会立即写滚动条，此时容器还是旧高度，补入历史的锚点写入会被浏览器夹到旧的最大值。
 let virtualItems = $state.raw<VirtualItem[]>([])
 let total = $state(0)
-const virtualizer = new Virtualizer<HTMLElement, HTMLElement>({
+let optionsVersion = $state(0)
+// 只保留调用方显式选项。回传 core 补全的 initialOffset: 0 会覆盖宿主原有的滚动位置。
+const baseOptions: VirtualizerOptions<HTMLElement, HTMLElement> = {
   count: 0,
   getScrollElement: () => null,
   estimateSize: () => 0,
@@ -63,7 +66,8 @@ const virtualizer = new Virtualizer<HTMLElement, HTMLElement>({
   anchorTo: 'end',
   followOnAppend: true,
   onChange: (instance) => publish(instance),
-})
+}
+const virtualizer = new Virtualizer(baseOptions)
 
 function publish(instance: Virtualizer<HTMLElement, HTMLElement>): void {
   virtualItems = instance.getVirtualItems()
@@ -103,7 +107,7 @@ $effect.pre(() => {
   untrack(() => {
     // 每次换成新的闭包，虚拟化器才会按新的键重建行位置缓存。
     virtualizer.setOptions({
-      ...virtualizer.options,
+      ...baseOptions,
       ...options,
       count: snapshot.length,
       getScrollElement: () => element,
@@ -121,12 +125,14 @@ $effect.pre(() => {
         return retained.length ? [...indexes, ...retained].sort((a, b) => a - b) : indexes
       },
     })
+    optionsVersion++
     publish(virtualizer)
   })
 })
 
 // 渲染提交后再让虚拟化器接管滚动容器、改写滚动位置。
 $effect(() => {
+  void optionsVersion
   void virtualItems
   void total
   virtualizer._willUpdate()
@@ -163,6 +169,9 @@ function measure(node: HTMLElement, _index: number) {
   return {
     update() {
       registerVirtualRow(virtualizer, node)
+    },
+    destroy() {
+      virtualizer.measureElement(null)
     },
   }
 }

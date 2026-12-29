@@ -57,15 +57,20 @@ export function startDragAutoscroll(): () => void {
   let carry = 0
 
   const track = (event: MouseEvent) => {
+    const pointer = event instanceof PointerEvent
+    if (pointer && !event.isPrimary) return
     pointerY = event.clientY
-    scroller = scrollableAncestor(event.target)
+    const target = pointer || !(event.target instanceof Element && event.target.isConnected)
+      ? document.elementFromPoint(event.clientX, pointerY)
+      : event.target
+    scroller = scrollableAncestor(target)
   }
 
   const step = (now: number) => {
     // 标签页退到后台后首帧间隔会很大，限幅避免恢复时跳一大段。
     const elapsed = lastFrame === 0 ? 0 : Math.min(now - lastFrame, 50)
     lastFrame = now
-    if (scroller) {
+    if (scroller?.isConnected) {
       const { top, bottom } = scrollportBounds(scroller)
       carry += autoscrollSpeed(pointerY, top, bottom) * elapsed
       const whole = Math.trunc(carry)

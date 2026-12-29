@@ -18,6 +18,7 @@ const defaults = {
 interface Props {
   labels?: Partial<typeof defaults>
   locale?: string
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
   id: string
   /** 本地日期、24 小时时刻或用 T 分隔的本地日期时间；空串表示未设置。 */
   value: string
@@ -35,6 +36,7 @@ let {
   id,
   labels = {},
   locale = 'en-US',
+  weekStartsOn,
   value = $bindable(),
   type = 'datetime',
   seconds = false,
@@ -80,7 +82,17 @@ function setDraft(source: string) {
   if (seconds) clock[2] ??= '00'
 }
 
+const selection = $derived.by(() => {
+  const time = clock.join(':')
+  if (type === 'time') return isLocalTime(time, seconds) ? time : undefined
+  if (!day) return undefined
+  if (type === 'date') return day.toString()
+  const candidate = `${day}T${time}`
+  return Number.isFinite(localTimestamp(candidate, seconds)) ? candidate : undefined
+})
+
 function changeOpen(next: boolean) {
+  if (next === open) return
   if (next) {
     const now = localDateTime(new Date(), seconds)
     if (!value || malformed) setDraft(now)
@@ -104,7 +116,8 @@ function commit(selection: string) {
       {required}
       {disabled}
       bind:ref={input}
-      bind:value={() => value.replace('T', ' '), (next) => (value = String(next).replace(' ', 'T'))}
+      bind:value={() => type === 'datetime' ? value.replace(/^(\d{4}-\d{2}-\d{2})T/, '$1 ') : value,
+        (next) => value = type === 'datetime' ? String(next).replace(/^(\d{4}-\d{2}-\d{2}) /, '$1T') : String(next)}
       placeholder={format}
       autocomplete="off"
       class="tabular-nums"
@@ -137,7 +150,7 @@ function commit(selection: string) {
         type="single"
         bind:value={day}
         {locale}
-        weekStartsOn={locale === 'zh-CN' ? 1 : 0}
+        {weekStartsOn}
         captionLayout="dropdown"
         calendarLabel={label}
         fixedWeeks
@@ -174,10 +187,8 @@ function commit(selection: string) {
       <Button
         size="sm"
         class="ms-auto"
-        onclick={() => {
-          const time = clock.join(':')
-          commit(type === 'time' ? time : type === 'date' ? String(day) : `${String(day)}T${time}`)
-        }}>
+        disabled={selection === undefined}
+        onclick={() => { if (selection !== undefined) commit(selection) }}>
         {text.confirm}
       </Button>
     </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
 import VirtualList from '@dawnroof/ui/components/virtual-list'
+import { onDestroy } from 'svelte'
 import { Button } from '@dawnroof/ui/ui/button'
 import { beginPointerDrag } from '@dawnroof/ui/utils/pointer-drag'
 import { startDragAutoscroll } from '@dawnroof/ui/utils/drag-autoscroll'
@@ -15,9 +16,12 @@ function move(index: number, to: number) {
   items = next
 }
 
+let abort: (() => void) | undefined
+onDestroy(() => abort?.())
+
 function drag(event: PointerEvent, index: number) {
   let stop: () => void
-  beginPointerDrag(event, {
+  const handle = beginPointerDrag(event, {
     source: event.currentTarget as HTMLElement, zoneSelector: '[data-position]',
     onStart: () => { stop = startDragAutoscroll() },
     onCancel: () => stop(),
@@ -27,6 +31,7 @@ function drag(event: PointerEvent, index: number) {
       move(index, Number(zone.getAttribute('data-position')))
     },
   })
+  if (handle) abort = handle
 }
 </script>
 

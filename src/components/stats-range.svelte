@@ -1,6 +1,5 @@
 <script lang="ts">
-import { onMount } from 'svelte'
-import type { ComponentProps } from 'svelte'
+import { onMount, type ComponentProps } from 'svelte'
 import { liveStatsWindow, parseLocalStatsDateTime, type StatsRangeValue } from '../utils/stats-window.js'
 import { localDateTime } from '../utils/local-date-time.js'
 import * as Dialog from '../ui/dialog/index.js'
@@ -36,6 +35,7 @@ const id = $props.id()
 const text = $derived({ ...defaults, ...labels })
 const { live, startMs, endMs } = $derived(range)
 const spanMs = $derived(endMs - startMs)
+const validSpan = $derived(Number.isFinite(spanMs) && spanMs > 0)
 let limit = $state(liveStatsWindow(0).endMs)
 const windowPresets = $derived(presets.map(({ hours, label }) => ({ value: String(hours), label })))
 const hours = $derived(windowPresets.find(p => Number(p.value) * hourMs === spanMs)?.value ?? '')
@@ -54,29 +54,38 @@ const endIssue = $derived.by(() => {
 })
 const validDraftRange = $derived(startIssue == null && endIssue == null)
 function returnLive(span = spanMs): void {
+  if (!Number.isFinite(span) || span <= 0) return
   const bounds = liveStatsWindow(span)
   limit = bounds.endMs
   range = { live: true, ...bounds }
 }
+function syncLimit(): void {
+  if (document.hidden) return
+  limit = liveStatsWindow(0).endMs
+  if (live && validSpan && limit !== endMs) returnLive()
+}
 onMount(() => {
-  const timer = setInterval(() => {
-    if (document.hidden) return
-    limit = liveStatsWindow(0).endMs
-    if (live && limit !== endMs) returnLive()
-  }, 30_000)
-  return () => clearInterval(timer)
+  document.addEventListener('visibilitychange', syncLimit)
+  const timer = setInterval(syncLimit, 30_000)
+  return () => {
+    document.removeEventListener('visibilitychange', syncLimit)
+    clearInterval(timer)
+  }
 })
 function selectPreset(value: string): void {
   const preset = presets.find(p => String(p.hours) === value)
   if (preset && Number.isFinite(preset.hours) && preset.hours > 0) returnLive(preset.hours * hourMs)
 }
 function shiftWindow(direction: -1 | 1): void {
+  syncLimit()
+  if (!validSpan) return
   const start = startMs + direction * spanMs
   const end = start + spanMs
   if (start < 0 || end > limit) return
   range = { live: false, startMs: start, endMs: end }
 }
 function openRange(): void {
+  syncLimit()
   draftStart = localDateTime(startMs)
   draftEnd = localDateTime(endMs)
   rangeOpen = true
@@ -100,15 +109,15 @@ const selectedPresetLabel = $derived(
   {live}
   {labels}
   {formatTime}
-  olderDisabled={startMs < spanMs}
-  newerDisabled={endMs + spanMs > limit}
+  olderDisabled={!validSpan || startMs < spanMs}
+  newerDisabled={!validSpan || endMs + spanMs > limit}
   onpreset={selectPreset}
   onolder={() => shiftWindow(-1)}
   onnewer={() => shiftWindow(1)}
   onrange={openRange}
   trailing={liveAction} />
 {#snippet liveAction()}
-  {#if !live}<Button variant="ghost" size="sm" onclick={() => returnLive()}>{text.returnLive}</Button>{/if}
+  {#if !live}<Button variant="ghost" size="sm" disabled={!validSpan} onclick={() => returnLive()}>{text.returnLive}</Button>{/if}
 {/snippet}
 <Dialog.Root bind:open={rangeOpen}>
   <Dialog.Content closeLabel={text.close}>

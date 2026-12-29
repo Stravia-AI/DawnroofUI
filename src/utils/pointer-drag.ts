@@ -78,6 +78,7 @@ function createPreview(source: HTMLElement, rect: DOMRect): HTMLElement {
 /** 吞掉拖拽结束松手后浏览器可能补发的那次 click，防止误打开抽屉或弹窗。 */
 function swallowNextClick(): void {
   const release = () => {
+    clearTimeout(timer)
     window.removeEventListener('click', swallow, true)
     window.removeEventListener('pointerdown', release, true)
   }
@@ -86,6 +87,7 @@ function swallowNextClick(): void {
     event.preventDefault()
     release()
   }
+  const timer = setTimeout(release, 0)
   window.addEventListener('click', swallow, true)
   window.addEventListener('pointerdown', release, true)
 }
@@ -93,11 +95,12 @@ function swallowNextClick(): void {
 /**
  * 在拖拽手柄或可拖元素的 `pointerdown` 中调用。
  * 忽略右键/中键、非主指针以及已在进行的拖拽；结束后自动清理所有监听与预览。
+ * 返回可在卸载时调用的中止函数；忽略的手势不返回句柄。
  */
-export function beginPointerDrag(event: PointerEvent, options: PointerDragOptions): void {
+export function beginPointerDrag(event: PointerEvent, options: PointerDragOptions): (() => void) | undefined {
   if (!event.isPrimary || active) return
   if (event.pointerType === 'mouse' && event.button !== 0) return
-  active = true
+  let stopped = false
 
   const { source, zoneSelector } = options
   const pointerId = event.pointerId
@@ -121,6 +124,7 @@ export function beginPointerDrag(event: PointerEvent, options: PointerDragOption
   }
 
   const stop = () => {
+    stopped = true
     window.removeEventListener('pointermove', move)
     window.removeEventListener('pointerup', up)
     window.removeEventListener('blur', abort)
@@ -137,27 +141,40 @@ export function beginPointerDrag(event: PointerEvent, options: PointerDragOption
 
   const move = (moveEvent: PointerEvent) => {
     if (moveEvent.pointerId !== pointerId) return
+    if (moveEvent.pointerType === 'mouse' && (moveEvent.buttons & 1) === 0) return abort()
     pointer = { x: moveEvent.clientX, y: moveEvent.clientY }
-    if (!preview) {
-      if (Math.hypot(pointer.x - origin.x, pointer.y - origin.y) < POINTER_DRAG_SLOP_PX) return
-      previousUserSelect = document.body.style.userSelect
-      document.body.style.userSelect = 'none'
-      window.getSelection()?.removeAllRanges()
-      preview = createPreview(source, sourceRect)
-      document.body.append(preview)
-      options.onStart()
+    if (!preview && Math.hypot(pointer.x - origin.x, pointer.y - origin.y) < POINTER_DRAG_SLOP_PX) return
+    let moved = false
+    try {
+      if (!preview) {
+        previousUserSelect = document.body.style.userSelect
+        preview = createPreview(source, sourceRect)
+        document.body.style.userSelect = 'none'
+        window.getSelection()?.removeAllRanges()
+        document.body.append(preview)
+        options.onStart()
+        if (stopped) return
+      }
+      preview.style.transform = `translate3d(${pointer.x - grab.x}px, ${pointer.y - grab.y}px, 0)`
+      highlight()
+      moved = true
+    } finally {
+      if (!moved) abort()
     }
-    preview.style.transform = `translate3d(${pointer.x - grab.x}px, ${pointer.y - grab.y}px, 0)`
-    highlight()
   }
 
   const up = (upEvent: PointerEvent) => {
     if (upEvent.pointerId !== pointerId) return
     pointer = { x: upEvent.clientX, y: upEvent.clientY }
-    const dragged = preview !== undefined
-    const zone = dragged ? zoneAt(pointer) : null
-    stop()
-    if (!dragged) return
+    let zone: Element | null | undefined
+    try {
+      if (!preview) return
+      zone = zoneAt(pointer)
+    } finally {
+      // 命中检测抛错时也要通知调用方停止自动滚动。
+      if (zone === undefined) abort()
+      else stop()
+    }
     swallowNextClick()
     void options.onDrop(zone)
   }
@@ -168,6 +185,7 @@ export function beginPointerDrag(event: PointerEvent, options: PointerDragOption
   }
 
   const abort = () => {
+    if (stopped) return
     const dragged = preview !== undefined
     stop()
     if (dragged) options.onCancel()
@@ -180,6 +198,7 @@ export function beginPointerDrag(event: PointerEvent, options: PointerDragOption
     abort()
   }
 
+  active = true
   window.addEventListener('blur', abort)
   window.addEventListener('pointermove', move)
   window.addEventListener('pointerup', up)
@@ -187,4 +206,5 @@ export function beginPointerDrag(event: PointerEvent, options: PointerDragOption
   window.addEventListener('keydown', onKeyDown, true)
   // 指针悬停触发自动滚动时，指针下的落点元素也在持续变化。
   document.addEventListener('scroll', highlight, { capture: true, passive: true })
+  return abort
 }

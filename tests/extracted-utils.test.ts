@@ -44,9 +44,24 @@ test('本地时间拒绝日期溢出、部分输入；秒级允许省略秒', ()
   expect(localDateTime(null)).toBe('')
 })
 
+test('日期时间确认拒绝纽约春季跳过的本地时刻，统计窗口也拒绝秋季重复时刻', () => {
+  const tz = process.env.TZ
+  try {
+    process.env.TZ = 'America/New_York'
+    expect(localTimestamp('2026-03-08T02:30')).toBeNaN()
+    expect(localTimestamp('2026-03-08T03:30')).toBeFinite()
+    expect(parseLocalStatsDateTime('2026-11-01T01:30')).toBeNull()
+  } finally {
+    if (tz === undefined) delete process.env.TZ
+    else process.env.TZ = tz
+  }
+})
+
 test('实时窗口包含当前刻钟，自定义范围必须在刻钟边界', () => {
   const q = STATS_QUARTER_MS
   expect(liveStatsWindow(4 * q, 8 * q)).toEqual({ startMs: 5 * q, endMs: 9 * q })
+  expect(parseLocalStatsDateTime(localDateTime(0))).toBe(0)
+  expect(parseLocalStatsDateTime(localDateTime(-q))).toBeNull()
   expect(parseLocalStatsDateTime('2025-01-01T10:14')).toBeNull()
   expect(parseLocalStatsDateTime('2025-01-01T10:15')).toBe(localTimestamp('2025-01-01T10:15'))
   const start = Date.now()
@@ -72,6 +87,17 @@ test('查询同步保留路径、无关参数与片段，不重复导航，路�
   expect(url.search).toBe('?tab=a&page=3')
 })
 
+test('相同参数与删除不存在的键不触发重编码，重复键仍需合并，忽略继承的默认值', async () => {
+  const current = new URL('https://example.test/?q=a%20b&sort=asc')
+  let calls = 0
+  await syncQueryParams(current, { sort: 'asc', page: null }, () => { calls++ })
+  expect(calls).toBe(0)
+  const defaults = Object.create({ sort: 'desc' })
+  expect(withQueryParams(current, { sort: 'desc' }, defaults).searchParams.get('sort')).toBe('desc')
+  current.searchParams.append('sort', 'desc')
+  expect(withQueryParams(current, { sort: 'asc' }).searchParams.getAll('sort')).toEqual(['asc'])
+})
+
 test('视图存储拒绝坏数据和旧版本，列白名单过滤失效项', () => {
   let raw = '{'
   const store = { getItem: () => raw, setItem: (_: string, value: string) => { raw = value }, removeItem: () => {} }
@@ -84,6 +110,7 @@ test('视图存储拒绝坏数据和旧版本，列白名单过滤失效项', ()
   expect(parseSortingState([{ id: 'new', desc: 0 }])).toBeUndefined()
   expect(parseColumnFiltersState([{ id: 'x', value: 2 }])).toEqual([{ id: 'x', value: 2 }])
   expect(parseColumnFiltersState([{ id: 'x' }])).toBeUndefined()
+  expect(parseColumnFiltersState([Object.assign(Object.create({ value: 2 }), { id: 'x' })])).toBeUndefined()
   expect(() => writeViewState('x', 1, { ...store, setItem: () => { throw Error('quota') } })).not.toThrow()
 })
 

@@ -1,4 +1,5 @@
-import type { ColumnFiltersState, SortingState } from '@tanstack/svelte-table'
+type SortingState = { id: string; desc: boolean }[]
+type ColumnFiltersState = { id: string; value: unknown }[]
 
 const VIEW_STATE_VERSION = 1
 
@@ -56,7 +57,7 @@ export function parseColumnFiltersState(
   if (!Array.isArray(value)) return undefined
   const result: ColumnFiltersState = []
   for (const entry of value) {
-    if (!isPlainObject(entry) || typeof entry.id !== 'string' || !('value' in entry)) return undefined
+    if (!isPlainObject(entry) || typeof entry.id !== 'string' || !Object.hasOwn(entry, 'value')) return undefined
     if (allowedIds && !allowedIds.includes(entry.id)) continue
     result.push({ id: entry.id, value: entry.value })
   }

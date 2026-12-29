@@ -20,7 +20,7 @@ export function liveStatsWindow(spanMs: number, now = Date.now()): StatsWindow {
 /** Reject normalization (DST gaps / invalid dates), and every repeated local wall time. */
 export function parseLocalStatsDateTime(value: string): number | null {
   const candidate = localTimestamp(value)
-  if (!Number.isFinite(candidate) || candidate <= 0 || candidate % STATS_QUARTER_MS !== 0) return null
+  if (!Number.isFinite(candidate) || candidate < 0 || candidate % STATS_QUARTER_MS !== 0) return null
   // Search absolute instants around the candidate rather than assuming DST changes by one hour.
   // Local offsets can change by half an hour (or a day) and are not fixed over historical ranges.
   for (let delta = -26 * 60; delta <= 26 * 60; delta += 15) {

@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends RowData">
-import type { ResourceFilterGroup, ResourceTableLabels } from './resource-types.js'
+import type { ResourceFilterGroup, ResourceTableLabels } from '../utils/resource-types.js'
 import type { RowData } from '@tanstack/svelte-table'
 import type { Snippet } from 'svelte'
 import SearchIcon from '@lucide/svelte/icons/search'
@@ -51,13 +51,13 @@ let width = $state(0)
 let input = $state<HTMLInputElement | null>(null)
 let open = $state(false)
 let composing = false
-const narrow = $derived(width < 600)
+const narrow = $derived(width > 0 && width < 600)
 const Root = $derived(narrow ? Sheet.Root : Popover.Root)
 const Trigger = $derived(narrow ? Sheet.Trigger : Popover.Trigger)
 const selected = $derived(groups.reduce((n, group) => n + valuesFor(group.id).length, 0))
 
 function valuesFor(id: string): string[] {
-  return Object.hasOwn(filters, id) ? filters[id] : []
+  return Object.hasOwn(filters, id) && Array.isArray(filters[id]) ? filters[id] : []
 }
 
 function setGroup(id: string, values: string[]) {
@@ -117,7 +117,7 @@ function focusShortcut(event: KeyboardEvent) {
       </h2>{/if}
     <div class="ms-auto flex items-center gap-2">
       {#if narrow && table}
-        <ResourceTableActions controller={table} {labels} {columns} />
+        <ResourceTableActions controller={table} {labels} {columns} unified={unifiedView} />
       {/if}
       <Button size="icon" variant="ghost" aria-label={labels.close ?? 'Close'} onclick={() => (open = false)}>
         <XIcon />
@@ -267,13 +267,12 @@ function focusShortcut(event: KeyboardEvent) {
   {#if selected}
     <div class="flex w-full flex-wrap gap-1.5">
       {#each groups as group (group.id)}
-        {#each group.options as option (option.value)}
-          {#if valuesFor(group.id).includes(option.value)}
-            <Button size="xs" variant="outline" class="h-auto max-w-full whitespace-normal wrap-anywhere"
-              onclick={() => setGroup(group.id, filters[group.id].filter(v => v !== option.value))}>
-              {group.label}: {option.label}<XIcon data-icon="inline-end" />
-            </Button>
-          {/if}
+        {#each valuesFor(group.id) as value}
+          {@const option = group.options.find(item => item.value === value)}
+          <Button size="xs" variant="outline" class="h-auto max-w-full whitespace-normal wrap-anywhere"
+            onclick={() => setGroup(group.id, valuesFor(group.id).filter(v => v !== value))}>
+            {group.label}: {option?.label ?? value}<XIcon data-icon="inline-end" />
+          </Button>
         {/each}
       {/each}
     </div>

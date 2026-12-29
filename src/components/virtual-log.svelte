@@ -69,9 +69,9 @@ let hasNewActivity = $state(false)
 let activityCursor = untrack(() => olderCursor)
 let previousActivityKey = untrack(() => activityKey)
 
-// Tab 隐藏时视口尺寸归零、滚动位置丢失；重新显示时按隐藏前到底部的距离还原阅读位置。
-let visibleHeight = 0
-let distance = 0
+// 隐藏时不更新 previousTop，避免后台追加把阅读位置推向底部。
+let height = $state(0)
+let previousHeight = 0
 
 function atEnd(element: HTMLElement): boolean {
   return element.scrollHeight - element.clientHeight - element.scrollTop <= END_SLACK
@@ -91,46 +91,40 @@ function unpin(): void {
 }
 
 // 首次定位完成前收到的目标：改为停在目标行，而不是默认的最新内容。
-let positioned = false
 let pendingReveal: string | undefined
 
 /** 滚到指定行并停止贴底，让读者停在该处；列表尚未首次定位时登记目标，定位时采用。 */
 export function reveal(key: string): boolean {
-  if (!positioned) {
+  if (!initialized || !viewport?.clientHeight) {
     pendingReveal = key
     return true
   }
   if (!list?.scrollToKey(key, 'center')) return false
   pinned = false
+  previousTop = viewport.scrollTop
   return true
 }
 
-// 首次有内容时停在最新：最新行的高度在测量中收敛，滚动命令会随之重新定位。
-// 等一个 tick：列表在滚动容器挂载后才拿到它，命令发给尚未接管容器的虚拟化器会被丢弃。
+// 等列表接管非零高度的容器后再定位。定长滑窗可能只更新末尾占位行之前的数据，需同时观察活动标识。
 $effect(() => {
-  if (initialized || !viewport || !list || rows.length === 0) return
-  initialized = true
-  untrack(
-    () =>
-      void tick().then(() => {
-        positioned = true
-        const target = pendingReveal
-        pendingReveal = undefined
-        if ((target === undefined || !reveal(target)) && pinned) list?.scrollToEnd()
-        previousTop = viewport?.scrollTop ?? 0
-        void loadOlder()
-      }),
-  )
-})
-
-// 贴底时内容变化继续留在底部。虚拟化器自带的跟随只认「最后一行换了」，而新内容常插在末尾的时间行之前。
-$effect(() => {
-  void rows.length
-  untrack(() => {
-    if (!initialized || !pinned || !viewport || viewport.clientHeight === 0) return
-    void tick().then(() => {
-      if (pinned) list?.scrollToEnd()
-    })
+  const restored = previousHeight === 0
+  previousHeight = height
+  void activityKey
+  if (!height || !viewport || !list || !rows.length) return
+  void tick().then(() => {
+    if (!viewport?.clientHeight || !list) return
+    const first = !initialized
+    initialized = true
+    const target = pendingReveal
+    pendingReveal = undefined
+    if (target === undefined || !reveal(target)) {
+      if (pinned) list.scrollToEnd()
+      else if (restored) list.scrollToOffset(previousTop)
+    }
+    if (first || restored) {
+      previousTop = viewport.scrollTop
+      void loadOlder()
+    }
   })
 })
 
@@ -195,7 +189,6 @@ function onscroll(): void {
     }
   } else if (top < previousTop) pinned = false
   previousTop = top
-  distance = viewport.scrollHeight - top
   void loadOlder()
 }
 
@@ -220,22 +213,6 @@ function onkeydown(event: KeyboardEvent): void {
 function oninspect(event: MouseEvent): void {
   if (event.target instanceof Element && event.target.closest('[aria-expanded]')) unpin()
 }
-
-$effect(() => {
-  const element = viewport
-  if (!element) return
-  visibleHeight = element.clientHeight
-  const observer = new ResizeObserver(() => {
-    const height = element.clientHeight
-    if (visibleHeight === 0 && height > 0 && initialized) {
-      if (pinned) list?.scrollToEnd()
-      else list?.scrollToOffset(Math.max(element.scrollHeight - distance, 0))
-    } else if (height > 0) distance = element.scrollHeight - element.scrollTop
-    visibleHeight = height
-  })
-  observer.observe(element)
-  return () => observer.disconnect()
-})
 </script>
 
 {#snippet loader()}
@@ -253,6 +230,7 @@ $effect(() => {
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div
     bind:this={viewport}
+    bind:clientHeight={height}
     class="log-viewport"
     data-log-viewport
     role="log"

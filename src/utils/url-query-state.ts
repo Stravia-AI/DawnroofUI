@@ -25,10 +25,12 @@ export function withQueryParams(
 ): URL {
   const next = new URL(current.href)
   for (const [key, value] of Object.entries(updates)) {
-    const defaultValue = defaults?.[key]
-    if (value == null || value === '' || (defaultValue !== undefined && value === defaultValue)) {
-      next.searchParams.delete(key)
-    } else {
+    const defaultValue = defaults && Object.hasOwn(defaults, key) ? defaults[key] : undefined
+    // 即使值相同，写入也会重新编码其他参数（如 %20 变为 +）。
+    const existing = next.searchParams.getAll(key)
+    if (value == null || value === '' || value === defaultValue) {
+      if (existing.length) next.searchParams.delete(key)
+    } else if (existing.length !== 1 || existing[0] !== value) {
       next.searchParams.set(key, value)
     }
   }

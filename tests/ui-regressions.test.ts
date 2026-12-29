@@ -34,6 +34,38 @@ test('复合组件 SSR 传递标签、选择状态与辅助语义，虚拟日志
   expect(html).not.toContain('记录 1')
 }, 30000)
 
+test('工具栏首帧呈现桌面布局，保留可移除的下线条件并忽略无效筛选值', async () => {
+  const { default: Toolbar } = await import('../src/components/resource-toolbar.svelte')
+  const html = render(Toolbar, { props: {
+    groups: [{ id: 'id', label: '地区', options: [] }, { id: 'sparse', label: '状态', options: [] }],
+    filters: { id: ['已下线'], sparse: undefined } as unknown as Record<string, string[]>,
+  } }).body
+  expect(html).toContain('<kbd')
+  expect(html).toContain('已下线')
+  const { default: Actions } = await import('../src/components/resource-table-actions.svelte')
+  const controller = { getTable: () => ({ getAllLeafColumns: () => [{ getCanHide: () => false, getCanSort: () => false }] }) }
+  for (const unified of [false, true]) {
+    const output = render(Actions, { props: { controller: controller as never, columns: 'grid', unified } }).body
+    expect(output).not.toContain('<button')
+  }
+})
+
+test('零长或倒序时间范围不能翻页，非日期时间字段保留原输入', async () => {
+  const { default: StatsRange } = await import('../src/components/stats-range.svelte')
+  for (const startMs of [1, 2]) {
+    const html = render(StatsRange, { props: { range: { startMs, endMs: 1, live: false } } }).body
+    for (const label of ['Previous', 'Next']) {
+      const button = html.match(new RegExp(`<button[^>]*aria-label="${label}"[^>]*>`))?.[0]
+      expect(button).toContain('disabled')
+    }
+  }
+  const { default: Picker } = await import('../src/components/date-time-picker.svelte')
+  for (const type of ['time', 'date', 'datetime'] as const) {
+    const html = render(Picker, { props: { type, value: 'T12:34', id: 'probe' } }).body
+    expect(html).toContain('value="T12:34"')
+  }
+})
+
 test('Calendar 依语言排列年月，保留完整中文星期', async () => {
   const { default: Calendar } = await import('../src/ui/calendar/calendar.svelte')
   const props = { type: 'single', placeholder: new CalendarDate(2026, 12, 1) } as const
@@ -60,6 +92,20 @@ test('CountryFlag 单维缩放保留比例，未知代码和空值分别显示�
   expect(flag('zz')).toContain('ZZ')
   expect(flag(null)).toContain('aspect-square')
   expect(flag(null)).toContain('<svg')
+})
+
+test('虚拟列表不回传 core 默认选项，选项更新驱动提交且卸载行清理测量缓存', () => {
+  const list = source('components/virtual-list')
+  expect(list).not.toContain('...virtualizer.options')
+  expect(list).toMatch(/optionsVersion\+\+[\s\S]*void optionsVersion[\s\S]*virtualizer\._willUpdate\(\)/)
+  expect(list).toMatch(/destroy\(\)\s*\{\s*virtualizer\.measureElement\(null\)/)
+})
+
+test('虚拟日志的定位同时观察可见高度和活动信号，恢复使用原滚动位置', () => {
+  const log = source('components/virtual-log')
+  expect(log).toContain('bind:clientHeight={height}')
+  expect(log).toMatch(/void activityKey\s+if \(!height[^\n]+return/)
+  expect(log).toContain('list.scrollToOffset(previousTop)')
 })
 
 test('Select.Item 传递展示标签', () => {
