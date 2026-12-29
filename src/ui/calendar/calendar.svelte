@@ -59,7 +59,8 @@ const monthFormat = $derived.by(() => {
   {weekdayFormat}
   {disableDaysOutsideMonth}
   class={cn(
-    'p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] group/calendar bg-background in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent',
+    'w-fit bg-transparent p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] group/calendar',
+    weekdayFormat === 'long' && '[--cell-size:--spacing(11)]',
     className,
   )}
   {locale}
@@ -91,7 +92,7 @@ const monthFormat = $derived.by(() => {
               <CalendarGridRow class="select-none">
                 {#each weekdays as weekday, i (i)}
                   <CalendarHeadCell>
-                    {weekday.slice(0, 2)}
+                    {weekday}
                   </CalendarHeadCell>
                 {/each}
               </CalendarGridRow>

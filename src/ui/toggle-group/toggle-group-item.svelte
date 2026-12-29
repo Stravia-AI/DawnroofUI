@@ -14,16 +14,18 @@ let {
 }: ToggleGroupPrimitive.ItemProps & ToggleVariants = $props()
 
 const ctx = getToggleGroupCtx()
+const resolvedVariant = $derived(variant ?? ctx.variant)
+const resolvedSize = $derived(size ?? ctx.size)
 </script>
 
 <ToggleGroupPrimitive.Item
   bind:ref
   data-slot="toggle-group-item"
-  data-variant={ctx.variant || variant}
-  data-size={ctx.size || size}
+  data-variant={resolvedVariant}
+  data-size={resolvedSize}
   data-spacing={ctx.spacing}
   class={cn(
-    toggleVariants({ variant: ctx.variant || variant, size: ctx.size || size }),
+    toggleVariants({ variant: resolvedVariant, size: resolvedSize }),
     'shrink-0 focus:z-10 focus-visible:z-10',
     ctx.spacing === 0 && [
       'rounded-none px-2 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5',

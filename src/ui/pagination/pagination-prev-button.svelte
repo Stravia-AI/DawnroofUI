@@ -4,17 +4,17 @@ import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left'
 import { cn } from '../../utils/utils.js'
 import { buttonVariants } from '../button/index.js'
 
-let { ref = $bindable(null), class: className, children, ...restProps }: PaginationPrimitive.PrevButtonProps = $props()
+let { label = 'Previous', ariaLabel = label, ref = $bindable(null), class: className, children, ...restProps }: PaginationPrimitive.PrevButtonProps & { label?: string; ariaLabel?: string } = $props()
 </script>
 
 {#snippet Fallback()}
-  <ChevronLeftIcon class={cn('size-4', className)} />
-  <span>Previous</span>
+  <ChevronLeftIcon class="size-4" />
+  <span>{label}</span>
 {/snippet}
 
 <PaginationPrimitive.PrevButton
   bind:ref
-  aria-label="Go to previous page"
+  aria-label={ariaLabel}
   class={cn(buttonVariants({ variant: 'ghost' }), 'pl-1.5!', className)}
   {...restProps}>
   {#if children}

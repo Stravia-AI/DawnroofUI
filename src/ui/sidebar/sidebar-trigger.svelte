@@ -4,7 +4,7 @@ import { Button, type ButtonProps } from '../button/index.js'
 import { cn } from '../../utils/utils.js'
 import { useSidebar } from './context.svelte.js'
 
-let { ref = $bindable(null), class: className, onclick, ...restProps }: ButtonProps = $props()
+let { label = 'Toggle Sidebar', ref = $bindable(null), class: className, onclick, ...restProps }: ButtonProps & { label?: string } = $props()
 
 const sidebar = useSidebar()
 </script>
@@ -23,5 +23,5 @@ const sidebar = useSidebar()
   }}
   {...restProps}>
   <PanelLeftIcon />
-  <span class="sr-only">Toggle Sidebar</span>
+  <span class="sr-only">{label}</span>
 </Button>

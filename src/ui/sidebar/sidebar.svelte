@@ -88,7 +88,7 @@ const sidebar = useSidebar()
     <div
       data-slot="sidebar-container"
       class={cn(
-        'absolute top-[var(--sidebar-top,0px)] bottom-0 z-10 hidden w-(--sidebar-width) transition-[left,right,width] duration-200 ease-[cubic-bezier(0.2,0,0,1)] md:flex',
+        'absolute top-[var(--sidebar-top,0px)] bottom-0 z-10 hidden w-(--sidebar-width) transition-[inset-inline,width] duration-200 ease-[cubic-bezier(0.2,0,0,1)] md:flex',
         side === 'left'
           ? 'start-0 group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]'
           : 'end-0 group-data-[collapsible=offcanvas]:end-[calc(var(--sidebar-width)*-1)]',

@@ -1,9 +1,11 @@
 <script lang="ts">
+import { cn } from '../../utils/utils.js'
 import { flushSync } from 'svelte'
 import { consumeCompositionKey } from '../../utils/composition-key.js'
 import { backspaceIndex, cellIndex, cleanCode } from './code.js'
 
 interface Props {
+  class?: string
   length?: number
   value?: string
   disabled?: boolean
@@ -17,6 +19,7 @@ interface Props {
 }
 
 let {
+  class: className,
   length = 6, value = $bindable(''), disabled, invalid, autofocus, name,
   ariaLabel = 'Verification code', inputMode = 'numeric', onComplete,
   digitLabel = (position, total) => `Character ${position} of ${total}`,
@@ -89,9 +92,9 @@ function keydown(event: KeyboardEvent, index: number) {
 }
 </script>
 
-<div role="group" aria-label={ariaLabel} dir="ltr" class="flex gap-2" data-complete={cells.every(Boolean) || undefined}>
+<div role="group" aria-label={ariaLabel} dir="ltr" class={cn('flex max-w-xs gap-2', className)} data-complete={cells.every(Boolean) || undefined}>
   {#each cells as char, i (i)}
-    <div class="cell min-w-0 flex-1" data-filled={!!char || undefined}>
+    <div class="cell min-w-0 max-w-12 flex-1" data-filled={!!char || undefined}>
       <!-- svelte-ignore a11y_autofocus (宿主显式选择后仅聚焦首格) -->
       <input bind:this={inputs[i]} value={char} {disabled} autofocus={autofocus && i === 0}
         class="h-14 w-full min-w-0 rounded-lg border border-input bg-card text-center font-mono text-2xl tabular-nums shadow-card outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-50 aria-invalid:border-destructive"
@@ -118,7 +121,7 @@ function keydown(event: KeyboardEvent, index: number) {
   display: block;
   height: 2px;
   margin: 6px 16% 0;
-  background: var(--border);
+  background: transparent;
 }
 [data-filled]::after { background: var(--brand); }
 [data-complete] .cell::after {

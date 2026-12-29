@@ -6,6 +6,8 @@ import type { Command as CommandPrimitive, Dialog as DialogPrimitive } from 'bit
 import type { Snippet } from 'svelte'
 
 let {
+  onOpenChange,
+  onOpenChangeComplete,
   open = $bindable(false),
   ref = $bindable(null),
   value = $bindable(''),
@@ -27,7 +29,7 @@ let {
   } = $props()
 </script>
 
-<Dialog.Root bind:open {...restProps}>
+<Dialog.Root bind:open {onOpenChange} {onOpenChangeComplete}>
   <Dialog.Content
     class={cn('rounded-xl! top-1/3 translate-y-0 overflow-hidden p-0', className)}
     {showCloseButton}

@@ -4,19 +4,27 @@ import type { Snippet } from 'svelte'
 let { children, 'data-slot': slot }: { children: Snippet; 'data-slot'?: string } = $props()
 let stuck = $state(false)
 
-// Tab 聚焦由壳层 main 滚动。按钮换行、字号和安全区都会改变操作栏实际遮挡的高度。
-function reserveActionSpace(actions: HTMLElement) {
+function findScrollHost(actions: HTMLElement) {
   const main = actions.closest<HTMLElement>('.shell-main')
-  if (!main) return
-  const scrollHost = main
+  if (main) return main
+  for (let node = actions.parentElement; node; node = node.parentElement) {
+    if (['auto', 'scroll'].includes(getComputedStyle(node).overflowY)) return node
+  }
+  return document.documentElement
+}
+
+function reserveActionSpace(actions: HTMLElement) {
+  const scrollHost = findScrollHost(actions)
+  const scrollTarget = scrollHost === document.documentElement ? document : scrollHost
   const parent = actions.parentElement
 
   // 项目功能分区可同时有未保存的操作栏。收起其中一栏时，另一栏仍需保留滚动空间。
   function updateHeight(removed?: HTMLElement) {
     let height = 0
     for (const bar of scrollHost.querySelectorAll<HTMLElement>('[data-editor-actions]')) {
-      if (bar !== removed) height = Math.max(height, bar.offsetHeight)
+      if (bar !== removed && findScrollHost(bar) === scrollHost) height = Math.max(height, bar.offsetHeight)
     }
+    scrollHost.toggleAttribute('data-editor-scroll', height > 0)
     if (height) scrollHost.style.setProperty('--editor-actions-height', `${height}px`)
     else scrollHost.style.removeProperty('--editor-actions-height')
   }
@@ -26,6 +34,10 @@ function reserveActionSpace(actions: HTMLElement) {
     frame = 0
     if (!parent) {
       stuck = false
+      return
+    }
+    if (parent === scrollHost) {
+      stuck = scrollHost.scrollHeight - scrollHost.scrollTop - scrollHost.clientHeight > 1
       return
     }
     const style = getComputedStyle(parent)
@@ -50,13 +62,13 @@ function reserveActionSpace(actions: HTMLElement) {
   observer.observe(actions, { box: 'border-box' })
   observer.observe(scrollHost)
   if (parent) observer.observe(parent)
-  scrollHost.addEventListener('scroll', scheduleStuckCheck, { passive: true })
+  scrollTarget.addEventListener('scroll', scheduleStuckCheck, { passive: true })
   updateHeight()
   updateStuck()
 
   return () => {
     if (frame) cancelAnimationFrame(frame)
-    scrollHost.removeEventListener('scroll', scheduleStuckCheck)
+    scrollTarget.removeEventListener('scroll', scheduleStuckCheck)
     observer.disconnect()
     updateHeight(actions)
   }
@@ -108,6 +120,9 @@ function reserveActionSpace(actions: HTMLElement) {
 
 :global(.shell-main:is(.shell-scrollbar, .dawnroof-scroll):has([data-editor-actions])) {
   padding-bottom: 0;
+}
+
+:global([data-editor-scroll]) {
   scroll-padding-bottom: calc(var(--editor-actions-height) + 0.5rem);
 }
 </style>

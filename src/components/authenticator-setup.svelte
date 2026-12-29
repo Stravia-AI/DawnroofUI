@@ -1,4 +1,5 @@
 <script lang="ts">
+import { cn } from '../utils/utils.js'
 import type { ComponentProps, Snippet } from 'svelte'
 import CopyAction from '../internal/copy-action.svelte'
 import { isQrDataUrl } from '../internal/qr-data-url.js'
@@ -9,6 +10,7 @@ import RequestFailure from './request-failure.svelte'
 import SecretInput from './secret-input.svelte'
 
 interface Props {
+  class?: string
   qrDataUrl?: string
   qr?: Snippet
   qrAlt?: string
@@ -38,6 +40,7 @@ interface Props {
 let {
   qrDataUrl, qr, qrAlt = 'Scan with your authenticator app', secret, secretLabel = 'Setup key',
   showLabel, hideLabel, copyLabel = 'Copy key', copiedLabel, copyErrorLabel, onCopied, onCopyError,
+  class: className,
   code = $bindable(''), codeLabel = 'Verification code', digitLabel, submitLabel = 'Verify',
   autoSubmit = true, submitting = false, disabled, error, onSubmit,
   recoveryCodes, recoveryProps, confirmed = $bindable(false),
@@ -48,7 +51,7 @@ const canSubmit = (next: string) => !locked && /^\d{6}$/.test(next)
 const ready = $derived(canSubmit(code))
 </script>
 
-<div class="grid min-w-0 gap-5">
+<div class={cn('grid min-w-0 max-w-sm gap-5', className)}>
   {#if recoveryCodes?.length}
     <RecoveryCodesStub {...recoveryProps} codes={recoveryCodes} bind:confirmed />
   {:else}

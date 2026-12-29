@@ -4,17 +4,17 @@ import ChevronRightIcon from '@lucide/svelte/icons/chevron-right'
 import { cn } from '../../utils/utils.js'
 import { buttonVariants } from '../button/index.js'
 
-let { ref = $bindable(null), class: className, children, ...restProps }: PaginationPrimitive.NextButtonProps = $props()
+let { label = 'Next', ariaLabel = label, ref = $bindable(null), class: className, children, ...restProps }: PaginationPrimitive.NextButtonProps & { label?: string; ariaLabel?: string } = $props()
 </script>
 
 {#snippet Fallback()}
-  <span>Next</span>
-  <ChevronRightIcon class={cn('size-4', className)} />
+  <span>{label}</span>
+  <ChevronRightIcon class="size-4" />
 {/snippet}
 
 <PaginationPrimitive.NextButton
   bind:ref
-  aria-label="Go to next page"
+  aria-label={ariaLabel}
   class={cn(buttonVariants({ variant: 'ghost' }), 'pr-1.5!', className)}
   {...restProps}>
   {#if children}

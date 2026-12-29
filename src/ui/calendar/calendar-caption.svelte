@@ -26,6 +26,13 @@ let {
   monthIndex: number
 } = $props()
 
+const date = $derived(month.toDate(getLocalTimeZone()))
+const formatter = $derived(new DateFormatter(locale, {
+  year: typeof yearFormat === 'function' ? 'numeric' : yearFormat,
+  month: typeof monthFormat === 'function' ? 'long' : monthFormat,
+}))
+const yearFirst = $derived(formatter.formatToParts(date).find(part => part.type === 'year' || part.type === 'month')?.type === 'year')
+
 function formatYear(date: DateValue) {
   const dateObj = date.toDate(getLocalTimeZone())
   if (typeof yearFormat === 'function') return yearFormat(dateObj.getFullYear())
@@ -52,23 +59,22 @@ function formatMonth(date: DateValue) {
     }} />
 {/snippet}
 
-{#snippet YearSelect()}
-  <CalendarYearSelect {years} {yearFormat} value={month.year} />
+{#snippet Year()}
+  {#if captionLayout === 'dropdown' || captionLayout === 'dropdown-years'}
+    <CalendarYearSelect {years} {yearFormat} value={month.year} />
+  {:else}
+    {formatYear(month)}
+  {/if}
 {/snippet}
 
-{#if captionLayout === 'dropdown'}
-  {@render MonthSelect()}
-  {@render YearSelect()}
-{:else if captionLayout === 'dropdown-months'}
-  {@render MonthSelect()}
-  {#if placeholder}
-    {formatYear(placeholder)}
-  {/if}
-{:else if captionLayout === 'dropdown-years'}
-  {#if placeholder}
-    {formatMonth(placeholder)}
-  {/if}
-  {@render YearSelect()}
+{#if captionLayout === 'label' && typeof monthFormat !== 'function' && typeof yearFormat !== 'function'}
+  {formatter.format(date)}
 {:else}
-  {formatMonth(month)} {formatYear(month)}
+  {#if yearFirst}{@render Year()}{/if}
+  {#if captionLayout === 'dropdown' || captionLayout === 'dropdown-months'}
+    {@render MonthSelect()}
+  {:else}
+    {formatMonth(month)}
+  {/if}
+  {#if !yearFirst}{@render Year()}{/if}
 {/if}

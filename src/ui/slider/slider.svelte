@@ -16,7 +16,8 @@ let {
   id,
   'aria-label': ariaLabel,
   'aria-valuetext': ariaValueText,
-}: {
+  ...restProps
+}: Omit<Extract<SliderPrimitive.RootProps, { type: 'single' }>, 'type' | 'children' | 'child' | 'ref'> & {
   ref?: HTMLElement | null
   value?: number
   orientation?: 'horizontal' | 'vertical'
@@ -34,6 +35,7 @@ let {
   'aria-valuetext'?: string
 } = $props()
 const large = $derived(size === 'lg')
+const resolvedOrientation = $derived(large ? 'horizontal' : orientation)
 </script>
 
 <SliderPrimitive.Root
@@ -45,7 +47,8 @@ const large = $derived(size === 'lg')
   {step}
   {disabled}
   {id}
-  orientation={large ? 'horizontal' : orientation}
+  {...restProps}
+  orientation={resolvedOrientation}
   data-slot="slider"
   data-size={size}
   class={cn(
@@ -56,7 +59,7 @@ const large = $derived(size === 'lg')
   {#snippet children({ thumbItems, tickItems })}
     <span
       data-slot="slider-track"
-      data-orientation={orientation}
+      data-orientation={resolvedOrientation}
       class={cn(
         'relative grow overflow-hidden rounded-full',
         large

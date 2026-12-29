@@ -5,10 +5,11 @@ import type { HTMLAttributes } from 'svelte/elements'
 
 let {
   ref = $bindable(null),
+  label = 'Toggle Sidebar',
   class: className,
   children,
   ...restProps
-}: WithElementRef<HTMLAttributes<HTMLButtonElement>> = $props()
+}: WithElementRef<HTMLAttributes<HTMLButtonElement>> & { label?: string } = $props()
 
 const sidebar = useSidebar()
 </script>
@@ -17,10 +18,11 @@ const sidebar = useSidebar()
   bind:this={ref}
   data-sidebar="rail"
   data-slot="sidebar-rail"
-  aria-label="Toggle Sidebar"
+  type="button"
+  aria-label={label}
   tabindex={-1}
   onclick={sidebar.toggle}
-  title="Toggle Sidebar"
+  title={label}
   class={cn(
     'absolute inset-y-0 z-20 hidden w-0.5 bg-sidebar-border transition-colors ease-linear group-data-[side=left]:right-0 group-data-[side=right]:left-0 hover:bg-sidebar-foreground/50 sm:flex',
     'in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize',

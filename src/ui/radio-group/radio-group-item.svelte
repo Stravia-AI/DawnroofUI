@@ -1,13 +1,15 @@
 <script lang="ts">
 import { RadioGroup as RadioGroupPrimitive } from 'bits-ui'
+import { getVariant } from './radio-group.svelte'
 import CircleIcon from '@lucide/svelte/icons/circle'
 import { cn } from '../../utils/utils.js'
 import { tabsTriggerVariants } from '../tabs/variants.js'
 
-let { ref = $bindable(null), class: className, children, ...restProps }: RadioGroupPrimitive.ItemProps = $props()
+let { ref = $bindable(null), class: className, children: content, ...restProps }: RadioGroupPrimitive.ItemProps = $props()
+const variant = getVariant()
 </script>
 
-{#if children}
+{#if variant() === 'segmented'}
   <RadioGroupPrimitive.Item
     bind:ref
     data-slot="segmented-control-item"
@@ -16,7 +18,7 @@ let { ref = $bindable(null), class: className, children, ...restProps }: RadioGr
       'min-h-6.5 px-2.5 py-0 aria-checked:border-border/70 aria-checked:bg-card aria-checked:text-foreground aria-checked:shadow-xs dark:aria-checked:border-border/90',
       className,
     )}
-    {children}
+    children={content}
     {...restProps} />
 {:else}
   <RadioGroupPrimitive.Item
@@ -27,13 +29,14 @@ let { ref = $bindable(null), class: className, children, ...restProps }: RadioGr
       className,
     )}
     {...restProps}>
-    {#snippet children({ checked })}
+    {#snippet children(state)}
       <div data-slot="radio-group-indicator" class="flex size-4 items-center justify-center">
-        {#if checked}
+        {#if state.checked}
           <CircleIcon
             class="bg-brand-foreground absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full" />
         {/if}
       </div>
+      {#if content}<span class="sr-only">{@render content(state)}</span>{/if}
     {/snippet}
   </RadioGroupPrimitive.Item>
 {/if}

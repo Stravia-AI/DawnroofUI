@@ -6,13 +6,11 @@ import type { HTMLAttributes } from 'svelte/elements'
 let {
   ref = $bindable(null),
   class: className,
+  width = '70%',
   showIcon = false,
   children,
   ...restProps
-}: WithElementRef<HTMLAttributes<HTMLElement>> & { showIcon?: boolean } = $props()
-
-// Random width between 50% and 90%
-const width = `${Math.floor(Math.random() * 40) + 50}%`
+}: WithElementRef<HTMLAttributes<HTMLElement>> & { showIcon?: boolean; width?: string } = $props()
 </script>
 
 <div

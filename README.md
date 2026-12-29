@@ -42,7 +42,7 @@ export default defineConfig({
 <Button onclick={() => document.documentElement.dataset.palette = resolvePalette('ink')}>松烟</Button>
 ```
 
-使用 `Tooltip`、`Field.Help` 或带 `hint` 的 `Field.Label` 时，需在应用根部用 `<Tooltip.Provider>` 包裹子树。`Field.Label` 的 `hintLabel` 可设置帮助按钮的无障碍名称。
+使用 `Tooltip`、`Field.Help`、带 `hint` 的 `Field.Label`、使用帮助提示的 `SettingRow` / `FormControlRow`，或默认 `wrap={false}` 的 `TechnicalValue` 时，需在应用根部用 `<Tooltip.Provider>` 包裹子树。`Field.Label` 的 `hintLabel` 可设置帮助按钮的无障碍名称。
 
 ```svelte
 <script lang="ts">

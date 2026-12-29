@@ -70,6 +70,7 @@ const normalized = $derived.by(() => {
   return /^[a-z]{2}$/.test(value) ? value : null
 })
 const hasSvgFlag = $derived(normalized !== null && KNOWN_FLAGS.has(normalized))
+const width = $derived(/(?:^|\s)h-/.test(className ?? '') ? 'w-auto' : 'w-4')
 const upperCode = $derived(normalized ? normalized.toUpperCase() : '')
 </script>
 
@@ -78,7 +79,8 @@ const upperCode = $derived(normalized ? normalized.toUpperCase() : '')
     role="img"
     aria-label={upperCode}
     class={cn(
-      'relative inline-flex h-3 w-4 shrink-0 overflow-hidden rounded-[2px] align-middle',
+      width,
+      'relative inline-flex aspect-[4/3] self-center shrink-0 overflow-hidden rounded-[2px] align-middle',
       'after:pointer-events-none after:absolute after:inset-0 after:rounded-[2px] after:ring-1 after:ring-inset after:ring-black/10 dark:after:ring-white/15',
       className,
     )}>
@@ -452,11 +454,12 @@ const upperCode = $derived(normalized ? normalized.toUpperCase() : '')
     role="img"
     aria-label={upperCode}
     class={cn(
-      'inline-flex h-3.5 min-w-5 shrink-0 items-center justify-center rounded-[2px] border border-border bg-muted px-1 font-technical text-[9px] leading-none font-medium text-muted-foreground uppercase',
+      width,
+      'inline-flex aspect-[4/3] self-center shrink-0 items-center justify-center rounded-[2px] bg-muted font-technical leading-none font-medium text-muted-foreground ring-1 ring-border ring-inset [container-type:inline-size]',
       className,
     )}>
-    {upperCode}
+    <span class="text-[50cqw]">{upperCode}</span>
   </span>
 {:else}
-  <GlobeIcon class={cn('size-3.5 shrink-0 text-muted-foreground', className)} aria-hidden="true" />
+  <GlobeIcon class={cn(width, 'h-auto aspect-square self-center shrink-0 text-muted-foreground', className)} aria-hidden="true" />
 {/if}
