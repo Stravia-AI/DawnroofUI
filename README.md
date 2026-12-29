@@ -20,7 +20,7 @@ export default defineConfig({
 })
 ```
 
-可选 peer 按组件安装：`data-table` 需要 `@tanstack/svelte-table`，`calendar` 需要 `@internationalized/date`，`sonner` 需要 `mode-watcher` 和 `svelte-sonner`。
+可选 peer 按组件安装：`data-table`、`resource-toolbar` 和 `resource-table-actions` 需要 `@tanstack/svelte-table`，`calendar`、`date-time-picker` 和 `stats-range` 需要 `@internationalized/date`，`virtual-list` 和 `virtual-log` 需要 `@tanstack/svelte-virtual`，`sonner` 需要 `mode-watcher` 和 `svelte-sonner`。未安装全部可选依赖时，请从 `@dawnroof/ui/components/*`、`@dawnroof/ui/ui/*` 或 `@dawnroof/ui/utils/*` 子路径按需导入。
 
 在宿主 `src/app.css` 中导入一次，`@source` 路径相对该 CSS 文件，按实际依赖位置调整。仅使用令牌时省略 `@source`：
 

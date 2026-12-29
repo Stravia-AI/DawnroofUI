@@ -40,6 +40,7 @@
     "@internationalized/date": "^3.12.4",
     "@lucide/svelte": "^1.90.0",
     "@tanstack/svelte-table": "^9.3.2",
+    "@tanstack/svelte-virtual": "^3.14.5",
     "mode-watcher": "^1.1.0",
     "svelte-sonner": "^1.2.3",
     "tailwindcss": "^4.3.5",
@@ -48,12 +49,14 @@
   "peerDependenciesMeta": {
     "@internationalized/date": { "optional": true },
     "@tanstack/svelte-table": { "optional": true },
+    "@tanstack/svelte-virtual": { "optional": true },
     "mode-watcher": { "optional": true },
     "svelte-sonner": { "optional": true }
   },
   "devDependencies": {
     "@internationalized/date": "^3.12.4",
     "@tanstack/svelte-table": "^9.3.2",
+    "@tanstack/svelte-virtual": "^3.14.5",
     "mode-watcher": "^1.1.0",
     "svelte-sonner": "^1.2.3",
     "@types/bun": "^1.4.5",

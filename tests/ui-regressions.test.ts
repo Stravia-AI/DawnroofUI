@@ -23,6 +23,17 @@ plugin({
   },
 })
 
+test('复合组件 SSR 传递标签、选择状态与辅助语义，虚拟日志不预渲染所有行', async () => {
+  const { default: Components } = await import('./extracted-components.svelte')
+  const html = render(Components).body.replaceAll('<!---->', '')
+  for (const part of ['选时', '12:34:56', '上一段', '选区间', '清空搜索', '北区', '自定义操作',
+    'data-shape="diamond"', 'bg-warning-soft', 'sr-only', '等待', 'role="log"', '未读记录', 'virtual-list']) {
+    expect(html, part).toContain(part)
+  }
+  expect(html).not.toContain('aria-invalid="true"')
+  expect(html).not.toContain('记录 1')
+}, 30000)
+
 test('Calendar 依语言排列年月，保留完整中文星期', async () => {
   const { default: Calendar } = await import('../src/ui/calendar/calendar.svelte')
   const props = { type: 'single', placeholder: new CalendarDate(2026, 12, 1) } as const

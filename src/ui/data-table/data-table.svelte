@@ -24,6 +24,7 @@ import DownloadIcon from '@lucide/svelte/icons/download'
 import FunnelXIcon from '@lucide/svelte/icons/funnel-x'
 import SearchIcon from '@lucide/svelte/icons/search'
 
+import { getDataTableLabels } from '../../utils/data-table-labels.js'
 import { cn } from '../../utils/utils.js'
 import { Button } from '../button/index.js'
 import * as Empty from '../empty/index.js'
@@ -43,7 +44,6 @@ import { isInteractiveTarget } from './row-interaction.js'
 import {
   dataTableColumnWidthDeclarations,
   dataTableFeatures,
-  defaultDataTableLabels,
   type DataTable,
   type DataTableCell,
   type DataTableCellEditEvent,
@@ -320,7 +320,7 @@ let virtualViewportHeight = $state(0)
 let openFilterColumnId = $state<string>()
 let filterDraft = $state<DataTableFilterGroup>()
 const scrollHeight = $derived(scrollHeightProp ?? (workbench ? '100%' : undefined))
-const resolvedLabels = $derived({ ...defaultDataTableLabels, ...labels })
+const resolvedLabels = $derived(getDataTableLabels(labels))
 
 function currentState(): DataTableState {
   return {

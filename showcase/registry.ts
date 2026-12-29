@@ -234,7 +234,70 @@ export const entries: Entry[] = [
     props: [
       ['label', 'string', '必填', '状态文字'],
       ['tone', "'neutral'|'healthy'|'warning'|'error'", 'neutral', '状态语义'],
+      ['shape', "'dot'|'bar'|'diamond'|'hollow'", '随语义', '覆盖默认字形'],
+      ['pill', 'boolean', 'false', '显示浅底与柔和边框'],
       ['compact', 'boolean', 'false', '紧凑排版'],
+    ],
+  },
+  {
+    id: 'virtual-list', name: 'VirtualList', zh: '虚拟列表', group: '业务复合组件',
+    description: '仅挂载可视区附近的行，按稳定键定位、测量和分组。需要 @tanstack/svelte-virtual。',
+    props: [
+      ['items', 'readonly T[]', '必填', '行数据'], ['itemKey', '(item) => string', '必填', '唯一稳定键'],
+      ['scroller', 'HTMLElement', '必填', '外层滚动容器'], ['estimateSize', '(item, index) => number', '必填', '预计行高'],
+      ['row', 'Snippet', '必填', '行内容'], ['endThreshold', 'number', '2', '贴底容差，负数禁用'],
+    ],
+  },
+  {
+    id: 'virtual-log', name: 'VirtualLog', zh: '虚拟日志', group: '业务复合组件',
+    description: '默认跟随最新记录，上翻时保留阅读位置。外层须限定高度，需要 @tanstack/svelte-virtual。',
+    props: [
+      ['rows / rowKey', 'readonly T[] / function', '必填', '记录与唯一键'], ['label', 'string', '必填', '日志名称'],
+      ['row / estimateSize', 'Snippet / function', '必填', '行内容与预计高度'], ['activityKey', 'unknown', '—', '新活动标识'],
+      ['olderCursor / onolder', 'number|null / function', '—', '历史游标和异步加载回调'], ['labels', 'object', '英文', '加载、重试和跳转文案'],
+    ],
+  },
+  {
+    id: 'date-time-picker', name: 'DateTimePicker', zh: '日期时间选择', group: '业务复合组件',
+    description: '支持键入和弹层选择本地日期与时间，确认后才提交弹层草稿。需要 @internationalized/date。',
+    props: [
+      ['id', 'string', '必填', '输入框标识'], ['value', 'string', '必填', '双向绑定，日期时间用 T 分隔'],
+      ['type', "'date'|'time'|'datetime'", 'datetime', '输入类型'], ['seconds', 'boolean', 'false', '显示秒'],
+      ['minuteStep', '1 | 15', '1', '选择器分钟步长'], ['locale / labels', 'string / object', 'en-US / 英文', '日历语言与文案'],
+    ],
+  },
+  {
+    id: 'time-window-controls', name: 'TimeWindowControls', zh: '时间窗口控制', group: '业务复合组件',
+    description: '组合预设、前后翻页和时间范围按钮，由调用方决定如何更新窗口。',
+    props: [
+      ['presets', '{ value, label }[]', '必填', '时间选项'], ['value / selectedLabel', 'string', '必填', '当前值和显示名称'],
+      ['startMs / endMs', 'number', '必填', '起止时间戳（毫秒）'], ['live', 'boolean', '必填', '显示实时状态'],
+      ['onpreset / onolder / onnewer / onrange', 'function', '必填', '预设、移动与编辑回调'], ['labels', 'object', '英文', '按钮与实时文案'],
+    ],
+  },
+  {
+    id: 'stats-range', name: 'StatsRange', zh: '统计时间范围', group: '业务复合组件',
+    description: '按刻钟对齐实时区间，支持切换预设、翻页和自定义范围。需要 @internationalized/date。',
+    props: [
+      ['range', '{ startMs, endMs, live }', '必填', '双向绑定窗口'], ['presets', '{ hours, label }[]', '6 小时至 1 年', '预设时长与名称'],
+      ['labels', 'object', '英文', '包含窗口、弹窗与 picker 文案'],
+    ],
+  },
+  {
+    id: 'resource-toolbar', name: 'ResourceToolbar', zh: '资源工具栏', group: '业务复合组件',
+    description: '按 / 聚焦搜索，以按钮组或可搜索的多选框筛选。窄屏改用底部面板。',
+    props: [
+      ['query', 'string', '空串', '双向绑定关键词'], ['filters', 'Record<string, string[]>', '{}', '双向绑定各组已选值'],
+      ['groups', 'ResourceFilterGroup[]', '[]', '筛选条件'], ['table', 'DataTableController', '—', '关联表格实例'],
+      ['labels', 'object', '英文', '搜索、筛选和表格操作文案'],
+    ],
+  },
+  {
+    id: 'resource-table-actions', name: 'ResourceTableActions', zh: '表格操作菜单', group: '业务复合组件',
+    description: '复用 DataTable 实例的排序与列可见性，支持独立菜单或合并为视图菜单。',
+    props: [
+      ['controller', 'DataTableController | undefined', '必填', '表格实例'], ['columns', "'table'|'grid'|'compact'", '—', '列菜单布局'],
+      ['unified', 'boolean', 'false', '合并菜单'], ['labels', 'ResourceTableLabels', '英文', '排序、视图和列名文案'],
     ],
   },
   {
