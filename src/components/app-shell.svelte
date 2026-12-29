@@ -103,8 +103,9 @@ header, .brand {
   min-width: 0;
   align-items: center;
   gap: var(--shell-gutter);
+  padding-block: 0;
   padding-inline: var(--shell-gutter);
-  min-height: var(--shell-titlebar-height);
+  min-height: max(var(--shell-titlebar-height), var(--shell-target, 2.75rem));
 }
 header button { width: var(--shell-target); height: var(--shell-target); flex: none; }
 .shell-sidebar { display: none; }
@@ -147,7 +148,7 @@ nav[data-compact='true'] :global([aria-current='page']::before) { content: none;
   min-height: 100%;
   padding: var(--page-inset);
 }
-@media (width < 30rem) { .dawnroof-shell { --shell-target: 2rem; } }
+@media (width < 30rem) { header button { width: 2rem; } }
 @media (min-width: 48rem) {
   .dawnroof-shell {
     --shell-target: 2rem;
