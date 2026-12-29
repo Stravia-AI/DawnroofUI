@@ -1,10 +1,9 @@
 <script lang="ts">
 import ChevronRight from '@lucide/svelte/icons/chevron-right'
 import {
-  FormControlRow, PageHeader, RoutePage, RouteTabs, SettingRow, SettingsSection, TechnicalValue, provideSettingsSections,
+  PageHeader, RoutePage, SettingRow, SettingsSection, TechnicalValue,
   SettingsWorkbench, SettingsLedger, SettingsTile, SwitchMatrix, type SettingsSearchResult,
 } from '../src'
-import EditorActions from '../src/components/editor-actions.svelte'
 import { Button } from '../src/ui/button'
 import * as Collapsible from '../src/ui/collapsible'
 import { SegmentedControl } from '../src/ui/segmented-control'
@@ -15,15 +14,8 @@ import { Textarea } from '../src/ui/textarea'
 const modes = [
   { value: 'ledger', label: '檐影分格 Ledger' },
   { value: 'workbench', label: '搜索分区聚焦' },
-  { value: 'split', label: '双栏卡片' },
-  { value: 'card', label: '分组卡片' },
-  { value: 'single', label: '单列精修' },
 ] as const
 let mode = $state<(typeof modes)[number]['value']>('ledger')
-const legacy = $derived(mode !== 'ledger' && mode !== 'workbench')
-const sections = provideSettingsSections()
-const categories = $derived(Array.from(sections, ([id, section]) => ({ id, label: section.title, href: `#${id}` })))
-let current = $state('layout')
 let inset = $state(false)
 let reveal = $state(false)
 let locationVisible = $state(true)
@@ -72,44 +64,12 @@ function changeAlert(id: string, checked: boolean) {
   const item = alerts.find(item => item.id === id)
   if (item) item.checked = checked
 }
-
-// 锚点跳转只改变主区一次；滚动监听只读位置，不反向调用跳转。
-let jumping = false
-function jump(id: string) {
-  const heading = sections.get(id)?.heading
-  if (!heading) return
-  current = id
-  jumping = true
-  heading.focus({ preventScroll: true })
-  heading.closest('section')?.scrollIntoView({ block: 'start', behavior: 'instant' })
-  requestAnimationFrame(() => { jumping = false })
-}
-
-function trackSections(column: HTMLElement) {
-  const main = column.closest('main')!
-  function sync() {
-    if (jumping) return
-    // 在短页尾部让判定线逐渐靠近视口中部，避免末尾区段无法滚到吸顶栏下方。
-    const remaining = main.scrollHeight - main.clientHeight - main.scrollTop
-    const line = main.getBoundingClientRect().top + Math.max(64, main.clientHeight * 0.4 - remaining)
-    let active = 'layout'
-    for (const [id, { heading }] of sections) {
-      if (heading.getBoundingClientRect().top > line) break
-      active = id
-    }
-    current = active
-  }
-  main.addEventListener('scroll', sync, { passive: true })
-  return () => main.removeEventListener('scroll', sync)
-}
 </script>
 
 {#snippet layoutRows()}
-  {#if mode === 'single' || mode === 'workbench'}
-    <SettingRow title="行内缩进" description="为嵌套标题和设置行两侧增加一个字号的留白。">
-      <Switch aria-label="行内缩进" bind:checked={inset} />
-    </SettingRow>
-  {/if}
+  <SettingRow title="行内缩进" description="为嵌套标题和设置行两侧增加一个字号的留白。">
+    <Switch aria-label="行内缩进" bind:checked={inset} />
+  </SettingRow>
   <SettingRow title="模拟粗指针热区透视" hint="虚线为触摸时的点击范围，控件本身尺寸不变。" hintLabel="热区说明">
     <Switch aria-label="模拟粗指针热区透视" bind:checked={reveal} />
   </SettingRow>
@@ -119,7 +79,7 @@ function trackSections(column: HTMLElement) {
 {/snippet}
 
 {#snippet recordRows()}
-  <SettingRow title="保存时长" layout={legacy ? 'auto' : 'inline'}>
+  <SettingRow title="保存时长" layout="inline">
     <Select.Root type="single" bind:value={period}>
       <Select.Trigger aria-label="保存时长" class="min-w-36">{period}</Select.Trigger>
       <Select.Content>{#each ['7 天', '14 天', '30 天'] as value}<Select.Item {value} label={value}>{value}</Select.Item>{/each}</Select.Content>
@@ -141,16 +101,13 @@ function trackSections(column: HTMLElement) {
 {/snippet}
 
 {#snippet handover()}
-  <Textarea id="handover" aria-label="交接说明" bind:value={draft} onfocus={() => current = 'notes'} class="min-h-24 resize-none" placeholder="下一班需要关注哪些节点？" />
+  <Textarea id="handover" aria-label="交接说明" bind:value={draft} class="min-h-24 resize-none" placeholder="下一班需要关注哪些节点？" />
 {/snippet}
 
-<RoutePage variant="settings" tabbed={legacy} style={mode === 'single' || mode === 'card' ? undefined : '--route-column-width: 68rem'}>
+<RoutePage variant="settings" style="--route-column-width: 68rem">
   <PageHeader title="系统设置">
     {#snippet actions()}
-      <div class="modes min-w-0 overflow-x-auto">
-        <SegmentedControl ariaLabel="设置布局" options={modes} value={mode} class="w-max max-w-none flex-nowrap"
-          onValueChange={(value) => { mode = value; current = 'layout' }} />
-      </div>
+      <SegmentedControl ariaLabel="设置布局" options={modes} value={mode} onValueChange={(value) => mode = value} />
     {/snippet}
   </PageHeader>
   {#if mode === 'ledger'}
@@ -168,7 +125,7 @@ function trackSections(column: HTMLElement) {
       <SettingsTile title="日志采集" span="narrow">{@render recordRows()}</SettingsTile>
       <SettingsTile title="值班交接" {...edits}>{@render handover()}</SettingsTile>
     </SettingsLedger>
-  {:else if mode === 'workbench'}
+  {:else}
     <SettingsWorkbench sections={navigation} bind:active bind:query {results}>
       {#snippet renderResult(item)}
         {@const alert = alerts.find(option => option.id === item.id)}
@@ -200,81 +157,14 @@ function trackSections(column: HTMLElement) {
         </SettingsSection>
       {/if}
     </SettingsWorkbench>
-  {:else}
-    <RouteTabs sticky items={categories} {current} ariaLabel="设置分类" onnavigate={(item, event) => {
-      event.preventDefault()
-      jump(item.id)
-    }} />
-    <div class="settings-column" data-mode={mode} class:reveal class:clean={!edits.dirty} {@attach trackSections}
-      style:--settings-row-inset={mode !== 'single' || inset ? '1rem' : '0px'}>
-      <SettingsSection id="layout" title="界面布局">
-        {#snippet action()}<p class="summary">开关即时生效</p>{/snippet}
-        {@render layoutRows()}
-      </SettingsSection>
-      <SettingsSection id="record" title="日志采集">
-        {#snippet action()}<p class="summary">到期后自动清理历史日志</p>{/snippet}
-        {@render recordRows()}
-      </SettingsSection>
-      <SettingsSection id="alerts" title="异常通知">
-        {#snippet action()}<p class="summary">选择需要通知值班人员的事件</p>{/snippet}
-        {#each alerts as alert (alert.id)}
-          <SettingRow title={alert.label}><Switch aria-label={alert.label} bind:checked={alert.checked} /></SettingRow>
-        {/each}
-      </SettingsSection>
-      <SettingsSection id="notes" title="值班交接">
-        {#snippet action()}<p class="summary">保存后更新交接记录</p>{/snippet}
-        <FormControlRow label="交接说明" labelFor="handover">{@render handover()}</FormControlRow>
-      </SettingsSection>
-    </div>
-    {#if edits.dirty}
-      <EditorActions>
-        <span role="status" class="mr-auto text-sm text-muted-foreground">交接说明未保存</span>
-        <Button type="button" variant="ghost" onclick={edits.onundo}>撤销</Button>
-        <Button type="button" onclick={edits.onsave}>保存</Button>
-      </EditorActions>
-    {/if}
   {/if}
 </RoutePage>
 
 <style>
-.modes { scrollbar-width: none; overscroll-behavior-x: contain; }
-.modes::-webkit-scrollbar { display: none; }
-/* 首次输入前留出操作栏的位置，避免吸底后挡住文本框末行。 */
-.clean { margin-bottom: 4rem; }
 .summary { font-size: .75rem; line-height: 1.5; color: var(--muted-foreground); }
 .settings-column :global(h3) { font-size: .75rem; font-weight: 500; color: var(--muted-foreground); }
 .settings-column :global(#display) { margin-top: .5rem; }
 .settings-column :global([data-slot='field-hint']:not(:hover)) { color: var(--muted-foreground); }
-.settings-column:is([data-mode='card'], [data-mode='split']) { gap: 2rem; }
-.settings-column:is([data-mode='card'], [data-mode='split']) > :global(section) {
-  border-radius: var(--radius-xl);
-  background: var(--card);
-  box-shadow: var(--elevation-card);
-}
-.settings-column:is([data-mode='card'], [data-mode='split']) > :global(section > div:first-child) {
-  padding: 1rem 1rem .75rem;
-  margin-bottom: 0;
-}
-@media (min-width: 48rem) {
-  .settings-column[data-mode='split'] > :global(section) {
-    display: grid;
-    grid-template-columns: 32% minmax(0, 1fr);
-    background: none;
-    box-shadow: none;
-  }
-  .settings-column[data-mode='split'] > :global(section > div:first-child) {
-    align-self: start;
-    align-items: flex-start;
-    flex-direction: column;
-    padding: .75rem 1.5rem 0 0;
-  }
-  .settings-column[data-mode='split'] :global([data-slot='settings-section-panel']) {
-    border: 0;
-    border-radius: var(--radius-xl);
-    background: var(--card);
-    box-shadow: var(--elevation-card);
-  }
-}
 .reveal :global(.dawnroof-hit)::after {
   content: ''; position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
   width: 44px; height: 44px; border: 1px dashed var(--brand); background: var(--brand-soft);
