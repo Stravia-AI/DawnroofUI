@@ -18,7 +18,10 @@ export default defineConfig({
   }] } },
   resolve: {
     dedupe: ['svelte', 'bits-ui', 'mode-watcher', 'svelte-sonner'],
-    alias: { '@dawnroof/ui': new URL('../src', import.meta.url).pathname },
+    alias: [
+      { find: /^@dawnroof\/ui\/components\/(.+)$/, replacement: `${import.meta.dirname}/../src/components/$1.svelte` },
+      { find: '@dawnroof/ui', replacement: `${import.meta.dirname}/../src` },
+    ],
   },
   preview: { host: '100.64.0.17', port: 45817, strictPort: true },
 })
