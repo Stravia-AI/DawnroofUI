@@ -65,7 +65,7 @@ function shortcut(event: KeyboardEvent) {
     <div class="ml-auto min-w-0">{@render headerTrailing?.()}</div>
   </header>
   <div class="shell-sidebar">{@render navigation(collapsed)}</div>
-  <div class="shell-frame md:rounded-xl md:shadow-card">
+  <div class="shell-frame md:rounded-xl">
     <main id={mainId} tabindex="-1" class="shell-main dawnroof-scroll">
       <div class="shell-content">{@render children()}</div>
     </main>
@@ -159,7 +159,12 @@ nav[data-compact='true'] :global([aria-current='page']::before) { content: none;
   .shell-frame {
     margin-inline-end: var(--shell-gutter);
     margin-bottom: var(--shell-gutter);
-    border: 1px solid var(--shell-main-border);
+    border: 0;
+    box-shadow: 0 1px 2px rgb(17 20 23 / 0.04), 0 6px 20px -6px rgb(17 20 23 / 0.07);
+  }
+  :global(.dark) .shell-frame {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.055),
+      0 1px 2px rgb(0 0 0 / 0.25), 0 8px 24px -8px rgb(0 0 0 / 0.45);
   }
 }
 </style>
