@@ -3,7 +3,7 @@ import * as Command from '@dawnroof/ui/ui/command'
 let result = $state('')
 </script>
 
-<Command.Root>
+<Command.Root class="border shadow-card rounded-lg">
   <Command.Input placeholder="搜索操作" />
   <Command.List>
     <Command.Empty>没有匹配的操作</Command.Empty>

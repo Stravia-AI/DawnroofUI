@@ -5,10 +5,8 @@ let { children, 'data-slot': slot }: { children: Snippet; 'data-slot'?: string }
 let stuck = $state(false)
 
 function findScrollHost(actions: HTMLElement) {
-  const main = actions.closest<HTMLElement>('.shell-main')
-  if (main) return main
   for (let node = actions.parentElement; node; node = node.parentElement) {
-    if (['auto', 'scroll'].includes(getComputedStyle(node).overflowY)) return node
+    if (node.matches('.shell-main') || ['auto', 'scroll'].includes(getComputedStyle(node).overflowY)) return node
   }
   return document.documentElement
 }
@@ -118,7 +116,7 @@ function reserveActionSpace(actions: HTMLElement) {
   box-shadow: var(--shadow-md);
 }
 
-:global(.shell-main:is(.shell-scrollbar, .dawnroof-scroll):has([data-editor-actions])) {
+:global(.shell-main:is(.shell-scrollbar, .dawnroof-scroll)[data-editor-scroll]) {
   padding-bottom: 0;
 }
 

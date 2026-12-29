@@ -5,4 +5,4 @@ import { Button } from '@dawnroof/ui/ui/button'
 </script>
 
 <Toaster />
-<Button onclick={() => toast.success('设置已保存')}>测试通知</Button>
+<Button class="w-fit" onclick={() => toast.success('设置已保存')}>测试通知</Button>

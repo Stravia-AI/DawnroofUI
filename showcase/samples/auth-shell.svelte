@@ -2,7 +2,7 @@
 import { AuthShell } from '@dawnroof/ui'
 import { SegmentedControl } from '@dawnroof/ui/ui/segmented-control'
 import { Button } from '@dawnroof/ui/ui/button'
-const options = [{ value: 'quiet', label: 'quiet' }, { value: 'slit', label: 'slit' }, { value: 'pass', label: 'pass' }] as const
+const options = [{ value: 'quiet', label: '静谧' }, { value: 'slit', label: '天光' }, { value: 'pass', label: '票根' }] as const
 let variant = $state<'quiet' | 'slit' | 'pass'>('pass')
 let selected = $state(false)
 </script>

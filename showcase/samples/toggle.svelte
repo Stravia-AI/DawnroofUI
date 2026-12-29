@@ -3,4 +3,4 @@ import { Toggle } from '@dawnroof/ui/ui/toggle'
 let pressed = $state(false)
 </script>
 
-<Toggle variant="outline" bind:pressed>置顶：{pressed ? '是' : '否'}</Toggle>
+<Toggle class="w-fit" variant="outline" bind:pressed>置顶：{pressed ? '是' : '否'}</Toggle>

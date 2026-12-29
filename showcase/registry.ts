@@ -150,6 +150,7 @@ export const entries: Entry[] = [
     id: 'authenticator-setup', name: 'AuthenticatorSetup', zh: '验证器设置', group: '品牌与认证',
     description: '输入六位数字，观察自动提交与错误反馈。',
     props: [
+      ['class', 'string', '—', '外层样式，默认最大宽度 max-w-sm'],
       ['secret', 'string', '必填', '设置文本'],
       ['autoSubmit', 'boolean', 'true', '填满后提交'],
       ['onSubmit', '(code:string)=>unknown', '必填', '提交回调'],
@@ -203,7 +204,7 @@ export const entries: Entry[] = [
   },
   {
     id: 'technical-value', name: 'TechnicalValue', zh: '技术文本', group: '业务复合组件',
-    description: '界面只显示简写，复制时保留完整内容。',
+    description: '界面只显示简写，复制时保留完整内容。默认不换行时需外层 Tooltip.Provider。',
     props: [
       ['value', 'string', '必填', '原始值'],
       ['display', 'string', 'value', '显示文本'],
@@ -378,7 +379,7 @@ export const entries: Entry[] = [
   },
   {
     id: 'field', name: 'Field', zh: '字段', group: '基础原语 · 操作与输入',
-    description: '组织标签、输入与错误反馈。',
+    description: '组织标签、输入与错误反馈。使用 Field.Help 时需外层 Tooltip.Provider。',
     props: [
       ['orientation', 'FieldOrientation', 'vertical', '布局方向'],
       ['size', 'FieldSize', '—', '字段尺寸'],
@@ -388,6 +389,7 @@ export const entries: Entry[] = [
     id: 'otp-input', name: 'OtpInput', zh: '验证码输入', group: '基础原语 · 操作与输入',
     description: '按位输入数字，粘贴时自动分配。', keywords: 'OTP 一次性',
     props: [
+      ['class', 'string', '—', '输入组样式，默认最大宽度 max-w-xs'],
       ['length', 'number', '6', '字符数'],
       ['value', 'string', '空字符串', '输入内容'],
       ['invalid', 'boolean', '—', '无效状态'],
@@ -426,6 +428,8 @@ export const entries: Entry[] = [
       ['value', 'number', '0', '当前值'],
       ['min', 'number', '0', '下界'],
       ['max', 'number', '100', '上界'],
+      ['onValueChange', '(value: number) => void', '—', '数值变化回调'],
+      ['onValueCommit', '(value: number) => void', '—', '确认数值回调'],
       ['step', 'number', '1', '步长'],
     ],
   },
@@ -514,6 +518,7 @@ export const entries: Entry[] = [
     id: 'sonner', name: 'Toaster', zh: '轻提示', group: '基础原语 · 弹层与浮窗',
     description: '在页面顶部反馈操作结果。', keywords: 'Sonner toast',
     props: [
+      ['theme', "SonnerProps['theme']", '跟随根元素 dark 类', '显式传入时优先使用'],
       ['position', "SonnerProps['position']", 'top-center', '提示位置'],
     ],
   },
@@ -637,6 +642,9 @@ export const entries: Entry[] = [
       ['count', 'number', '0', '总条目数'],
       ['perPage', 'number', '10', '每页条数'],
       ['page', 'number', '1', '当前页'],
+      ['label', 'string', 'Previous / Next', 'PrevButton、NextButton 按钮文本'],
+      ['ariaLabel', 'string', 'label', 'PrevButton、NextButton 无障碍名称'],
+      ['label', 'string', '—', 'Ellipsis 读屏提示'],
     ],
   },
   {
@@ -667,6 +675,8 @@ export const entries: Entry[] = [
     id: 'sidebar', name: 'Sidebar', zh: '侧栏', group: '基础原语 · 导航与容器',
     description: '在独立视口中查看侧栏伸缩行为。',
     props: [
+      ['label', 'string', 'Toggle Sidebar', 'Trigger 与 Rail 的无障碍名称'],
+      ['width', 'string', '70%', 'MenuSkeleton 文本宽度上限'],
       ['title', 'string', '必填', '侧栏名称'],
       ['side', "'left'|'right'", 'left', '放置方向'],
       ['collapsible', "'offcanvas'|'icon'|'none'", 'offcanvas', '收起方式'],
