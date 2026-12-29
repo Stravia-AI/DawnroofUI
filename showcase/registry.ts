@@ -159,7 +159,7 @@ export const entries: Entry[] = [
     id: 'recovery-codes-stub', name: 'RecoveryCodesStub', zh: '恢复码存根', group: '品牌与认证',
     description: '对比短码与长码的排版，并确认保存。',
     props: [
-      ['codes', 'readonly\xa0string[]', '必填', '码列表'],
+      ['codes', 'readonly string[]', '必填', '码列表'],
       ['confirmed', 'boolean', 'false', '确认状态'],
       ['copyLabel', 'string', 'Copy\xa0all', '复制按钮文本'],
     ],
@@ -180,6 +180,504 @@ export const entries: Entry[] = [
       ['name', 'string', '—', '品牌名称'],
       ['logo', 'Snippet', '—', '图形槽'],
       ['hideLogo', 'boolean', '—', '隐藏图形'],
+    ],
+  },
+  {
+    id: 'search-combobox', name: 'SearchCombobox', zh: '可搜索选择框', group: '业务复合组件',
+    description: '按名称或关键词筛选，支持单选和多选。输入法组词时不提交。', keywords: '搜索 下拉 筛选',
+    props: [
+      ['options', 'readonly\xa0SearchComboboxOption[]', '必填', '选项'],
+      ['value', 'string', '空字符串', '单选值'],
+      ['multiple', 'boolean', 'false', '允许多选'],
+      ['values', 'string[]', '[]', '多选值'],
+    ],
+  },
+  {
+    id: 'inline-setting-input', name: 'InlineSettingInput', zh: '行内编辑', group: '业务复合组件',
+    description: '输入新名称后按 Enter 保存，按 Escape 取消。',
+    props: [
+      ['value', 'string', '必填', '当前文本'],
+      ['onSave', '(next:string)=>void|string|Promise<void|string>', '必填', '保存回调'],
+      ['saveLabel', 'string', 'Save', '保存文案'],
+    ],
+  },
+  {
+    id: 'technical-value', name: 'TechnicalValue', zh: '技术文本', group: '业务复合组件',
+    description: '界面只显示简写，复制时保留完整内容。',
+    props: [
+      ['value', 'string', '必填', '原始值'],
+      ['display', 'string', 'value', '显示文本'],
+      ['copyable', 'boolean', 'false', '启用复制'],
+    ],
+  },
+  {
+    id: 'safe-markdown', name: 'SafeMarkdown', zh: '安全排版', group: '业务复合组件',
+    description: '以结构化文本呈现 Markdown，空内容显示占位。',
+    props: [
+      ['markdown', 'string', '必填', '源文本'],
+      ['emptyLabel', 'string', 'No\xa0content', '空态文案'],
+    ],
+  },
+  {
+    id: 'request-failure', name: 'RequestFailure', zh: '请求失败', group: '业务复合组件',
+    description: '保留失败原因并提供原地重试入口。',
+    props: [
+      ['message', 'string', '必填', '错误说明'],
+      ['retry', '()=>unknown', '—', '重试回调'],
+      ['retrying', 'boolean', 'false', '正在重试'],
+    ],
+  },
+  {
+    id: 'status-indicator', name: 'StatusIndicator', zh: '状态指示', group: '业务复合组件',
+    description: '用图形和文字同时提示状态，避免只依赖颜色。',
+    props: [
+      ['label', 'string', '必填', '状态文字'],
+      ['tone', "'neutral'|'healthy'|'warning'|'error'", 'neutral', '状态语义'],
+      ['compact', 'boolean', 'false', '紧凑排版'],
+    ],
+  },
+  {
+    id: 'country-flag', name: 'CountryFlag', zh: '地区旗帜', group: '业务复合组件',
+    description: '根据地区代码显示旗帜，未知代码使用回退展示。',
+    props: [
+      ['code', 'string|null|undefined', '必填', '地区代码'],
+      ['class', 'string', '—', '附加样式'],
+    ],
+  },
+  {
+    id: 'simple-data-table', name: 'SimpleDataTable', zh: '简洁数据表', group: '业务复合组件',
+    description: '使用行片段渲染列表，窄屏改用简短描述。',
+    props: [
+      ['label', 'string', '必填', '表格名称'],
+      ['key', '(item:T)=>string', '必填', '行标识'],
+      ['row', 'Snippet<[T]>', '必填', '数据行'],
+      ['emptyLabel', 'string', 'No\xa0results', '空态提示'],
+    ],
+  },
+  {
+    id: 'preferences-toggle', name: 'PreferencesToggle', zh: '偏好切换', group: '业务复合组件',
+    description: '在局部示例中切换语言和主题偏好。',
+    props: [
+      ['locale', 'string', '必填', '当前语言'],
+      ['onToggleLocale', '()=>void', '必填', '切换语言'],
+      ['mode', "'binary'|'tri-state'", 'binary', '主题切换模式'],
+    ],
+  },
+  {
+    id: 'secret-input', name: 'SecretInput', zh: '隐私输入', group: '业务复合组件',
+    description: '切换文本可见性，重置标识变更时恢复遮挡。',
+    props: [
+      ['resetKey', 'unknown', '—', '重置显示状态'],
+      ['showLabel', 'string', '—', '展开标签'],
+      ['hideLabel', 'string', '—', '收起标签'],
+    ],
+  },
+  {
+    id: 'secret-textarea', name: 'SecretTextarea', zh: '多行隐私输入', group: '业务复合组件',
+    description: '切换文本可见性，重置标识变更时恢复遮挡。',
+    props: [
+      ['resetKey', 'unknown', '—', '重置显示状态'],
+      ['showLabel', 'string', '—', '展开标签'],
+      ['hideLabel', 'string', '—', '收起标签'],
+    ],
+  },
+  {
+    id: 'form-section', name: 'FormSection', zh: '表单分组', group: '业务复合组件',
+    description: '用标题为一组表单控件命名。',
+    props: [
+      ['title', 'string', '必填', '标题'],
+      ['children', 'Snippet', '必填', '主体内容'],
+    ],
+  },
+  {
+    id: 'form-sheet', name: 'FormSheet', zh: '表单侧栏', group: '业务复合组件',
+    description: '编辑草稿后尝试关闭侧栏，查看放弃修改提示。',
+    props: [
+      ['open', 'boolean', '必填', '显示侧栏'],
+      ['title', 'string', '必填', '侧栏标题'],
+      ['dirty', 'boolean', 'false', '有未保存修改'],
+      ['children', 'Snippet', '必填', '主体内容'],
+    ],
+  },
+  {
+    id: 'confirm-dialog', name: 'ConfirmDialog', zh: '确认对话框', group: '业务复合组件',
+    description: '在执行操作前说明影响并等待确认。',
+    props: [
+      ['open', 'boolean', 'false', '打开状态'],
+      ['title', 'string', '必填', '标题'],
+      ['description', 'string', '必填', '操作影响'],
+      ['busy', 'boolean', 'false', '等待处理'],
+    ],
+  },
+  {
+    id: 'button', name: 'Button', zh: '按钮', group: '基础原语 · 操作与输入',
+    description: '用主按钮提交修改，用轮廓与弱化按钮承载次要操作。', keywords: '操作 提交 CTA',
+    props: [
+      ['variant', 'ButtonVariant', 'default', '视觉层级'],
+      ['size', 'ButtonSize', 'default', '按钮尺寸'],
+      ['disabled', 'boolean', '—', '禁止交互'],
+      ['href', 'string', 'undefined', '链接目标'],
+    ],
+  },
+  {
+    id: 'button-group', name: 'ButtonGroup', zh: '按钮组', group: '基础原语 · 操作与输入',
+    description: '将相关操作合并为一组。',
+    props: [
+      ['orientation', "'horizontal'|'vertical'", 'horizontal', '排列方向'],
+      ['children', 'Snippet', '—', '组内操作'],
+    ],
+  },
+  {
+    id: 'checkbox', name: 'Checkbox', zh: '复选框', group: '基础原语 · 操作与输入',
+    description: '展示选中、部分选中与禁用状态。',
+    props: [
+      ['checked', 'boolean', 'false', '选中状态'],
+      ['indeterminate', 'boolean', 'false', '部分选中'],
+    ],
+  },
+  {
+    id: 'switch', name: 'Switch', zh: '开关', group: '基础原语 · 操作与输入',
+    description: '即时切换一个独立选项。',
+    props: [
+      ['checked', 'boolean', 'false', '选中状态'],
+      ['size', "'sm'|'default'", 'default', '控件大小'],
+    ],
+  },
+  {
+    id: 'input', name: 'Input', zh: '输入框', group: '基础原语 · 操作与输入',
+    description: '单行录入，支持错误提示与禁用状态。',
+    props: [
+      ['type', 'HTMLInputTypeAttribute', '—', '输入类型'],
+      ['value', 'unknown', '—', '绑定内容'],
+      ['disabled', 'boolean', '—', '透传禁用状态'],
+    ],
+  },
+  {
+    id: 'textarea', name: 'Textarea', zh: '多行文本框', group: '基础原语 · 操作与输入',
+    description: '编辑备注并实时统计字符数。',
+    props: [
+      ['value', "HTMLTextareaAttributes['value']", '—', '绑定内容'],
+      ['class', 'string', '—', '外观样式'],
+    ],
+  },
+  {
+    id: 'input-group', name: 'InputGroup', zh: '组合输入', group: '基础原语 · 操作与输入',
+    description: '将单位固定在输入框尾部。',
+    props: [
+      ['class', 'string', '—', '自定义样式'],
+      ['children', 'Snippet', '—', '子内容'],
+    ],
+  },
+  {
+    id: 'label', name: 'Label', zh: '标签', group: '基础原语 · 操作与输入',
+    description: '点击文字即可聚焦关联字段。',
+    props: [
+      ['for', 'string', '—', '目标控件标识'],
+      ['class', 'string', '—', '自定义样式'],
+    ],
+  },
+  {
+    id: 'field', name: 'Field', zh: '字段', group: '基础原语 · 操作与输入',
+    description: '组织标签、输入与错误反馈。',
+    props: [
+      ['orientation', 'FieldOrientation', 'vertical', '布局方向'],
+      ['size', 'FieldSize', '—', '字段尺寸'],
+    ],
+  },
+  {
+    id: 'otp-input', name: 'OtpInput', zh: '验证码输入', group: '基础原语 · 操作与输入',
+    description: '按位输入数字，粘贴时自动分配。', keywords: 'OTP 一次性',
+    props: [
+      ['length', 'number', '6', '字符数'],
+      ['value', 'string', '空字符串', '输入内容'],
+      ['invalid', 'boolean', '—', '无效状态'],
+    ],
+  },
+  {
+    id: 'radio-group', name: 'RadioGroup', zh: '单选组', group: '基础原语 · 操作与输入',
+    description: '用方向键在互斥选项间移动。',
+    props: [
+      ['value', 'string', '空字符串', '当前选中值'],
+      ['variant', "'default'|'segmented'", 'default', '布局样式'],
+    ],
+  },
+  {
+    id: 'segmented-control', name: 'SegmentedControl', zh: '分段控件', group: '基础原语 · 操作与输入',
+    description: '在少量可见选项之间切换，选中值由外部控制。',
+    props: [
+      ['value', 'T', '必填', '当前选项'],
+      ['options', 'readonly\xa0SegmentedControlOption<T>[]', '必填', '可选项'],
+      ['onValueChange', '(value:T)=>void', '必填', '更新回调'],
+    ],
+  },
+  {
+    id: 'select', name: 'Select', zh: '选择器', group: '基础原语 · 操作与输入',
+    description: '通过键盘或指针从下拉列表选择站点。', keywords: '下拉',
+    props: [
+      ['open', 'boolean', 'false', '打开状态'],
+      ['type', "'single'|'multiple'", '必填', '选择模式'],
+      ['value', 'string|string[]', '—', '选中值'],
+    ],
+  },
+  {
+    id: 'slider', name: 'Slider', zh: '滑杆', group: '基础原语 · 操作与输入',
+    description: '细调数值或按步长选择离散档位。',
+    props: [
+      ['value', 'number', '0', '当前值'],
+      ['min', 'number', '0', '下界'],
+      ['max', 'number', '100', '上界'],
+      ['step', 'number', '1', '步长'],
+    ],
+  },
+  {
+    id: 'toggle', name: 'Toggle', zh: '切换按钮', group: '基础原语 · 操作与输入',
+    description: '再次按下按钮即可取消激活。',
+    props: [
+      ['pressed', 'boolean', 'false', '按下状态'],
+      ['variant', 'ToggleVariant', 'default', '按钮外观'],
+    ],
+  },
+  {
+    id: 'toggle-group', name: 'ToggleGroup', zh: '切换组', group: '基础原语 · 操作与输入',
+    description: '并排切换多个可组合的格式选项。',
+    props: [
+      ['type', "'single'|'multiple'", '必填', '选择模式'],
+      ['spacing', 'number', '0', '间距'],
+      ['value', 'string|string[]', '—', '当前选择'],
+    ],
+  },
+  {
+    id: 'calendar', name: 'Calendar', zh: '日历', group: '基础原语 · 操作与输入',
+    description: '选择单个日期，使用方向键移动焦点。',
+    props: [
+      ['locale', 'string', 'en-US', '日期语言'],
+      ['weekdayFormat', "Intl.DateTimeFormatOptions['weekday']", 'short', '星期格式'],
+    ],
+  },
+  {
+    id: 'dialog', name: 'Dialog', zh: '对话框', group: '基础原语 · 弹层与浮窗',
+    description: '点击触发器打开对话框，按 Escape 返回。',
+    props: [
+      ['open', 'boolean', 'false', '打开状态'],
+      ['onOpenChange', '(open:boolean)=>void', '—', '状态变更回调'],
+    ],
+  },
+  {
+    id: 'sheet', name: 'Sheet', zh: '侧滑面板', group: '基础原语 · 弹层与浮窗',
+    description: '点击触发器打开侧滑面板，按 Escape 返回。',
+    props: [
+      ['open', 'boolean', 'false', '打开状态'],
+      ['onOpenChange', '(open:boolean)=>void', '—', '状态变更回调'],
+    ],
+  },
+  {
+    id: 'alert-dialog', name: 'AlertDialog', zh: '警示对话框', group: '基础原语 · 弹层与浮窗',
+    description: '点击触发器打开警示对话框，按 Escape 返回。',
+    props: [
+      ['open', 'boolean', 'false', '打开状态'],
+      ['onOpenChange', '(open:boolean)=>void', '—', '状态变更回调'],
+    ],
+  },
+  {
+    id: 'command', name: 'Command', zh: '命令面板', group: '基础原语 · 弹层与浮窗',
+    description: '按关键词过滤操作，再按方向键选择、回车执行。', keywords: '搜索 快捷键',
+    props: [
+      ['value', 'string', '空字符串', '当前选中值'],
+      ['api', 'CommandRootApi|null', 'null', '命令控制接口'],
+    ],
+  },
+  {
+    id: 'dropdown-menu', name: 'DropdownMenu', zh: '下拉菜单', group: '基础原语 · 弹层与浮窗',
+    description: '将次要操作收纳到菜单，选择后更新当前视图。',
+    props: [
+      ['open', 'boolean', 'false', '打开状态'],
+      ['onOpenChange', '(open:boolean)=>void', '—', '菜单显隐回调'],
+    ],
+  },
+  {
+    id: 'popover', name: 'Popover', zh: '浮层', group: '基础原语 · 弹层与浮窗',
+    description: '贴近触发点展开简短的补充说明。',
+    props: [
+      ['open', 'boolean', 'false', '打开状态'],
+      ['onOpenChange', '(open:boolean)=>void', '—', '显隐回调'],
+    ],
+  },
+  {
+    id: 'tooltip', name: 'Tooltip', zh: '工具提示', group: '基础原语 · 弹层与浮窗',
+    description: '悬停或键盘聚焦触发器时显示说明。',
+    props: [
+      ['open', 'boolean', 'false', '打开状态'],
+      ['onOpenChange', '(open:boolean)=>void', '—', '显隐回调'],
+    ],
+  },
+  {
+    id: 'sonner', name: 'Toaster', zh: '轻提示', group: '基础原语 · 弹层与浮窗',
+    description: '在页面顶部反馈操作结果。', keywords: 'Sonner toast',
+    props: [
+      ['position', "SonnerProps['position']", 'top-center', '提示位置'],
+    ],
+  },
+  {
+    id: 'alert', name: 'Alert', zh: '提示条', group: '基础原语 · 数据与反馈',
+    description: '用标题和说明解释当前状态。',
+    props: [
+      ['variant', 'AlertVariant', 'default', '提示语义'],
+      ['class', 'string', '—', '外观样式'],
+    ],
+  },
+  {
+    id: 'badge', name: 'Badge', zh: '徽章', group: '基础原语 · 数据与反馈',
+    description: '用紧凑的文字标明状态或分类。',
+    props: [
+      ['variant', 'BadgeVariant', 'default', '状态语义'],
+      ['size', 'BadgeSize', 'default', '徽章尺寸'],
+    ],
+  },
+  {
+    id: 'empty', name: 'Empty', zh: '空状态', group: '基础原语 · 数据与反馈',
+    description: '没有匹配结果时提示下一步操作。',
+    props: [
+      ['class', 'string', '—', '自定义样式'],
+      ['children', 'Snippet', '—', '子内容'],
+    ],
+  },
+  {
+    id: 'marker', name: 'Marker', zh: '标记', group: '基础原语 · 数据与反馈',
+    description: '用图标标注一条辅助说明。',
+    props: [
+      ['variant', 'MarkerVariant', 'default', '标记样式'],
+      ['class', 'string', '—', '自定义样式'],
+    ],
+  },
+  {
+    id: 'progress', name: 'Progress', zh: '进度条', group: '基础原语 · 数据与反馈',
+    description: '通过数值与上限表明完成比例。',
+    props: [
+      ['max', 'number', '100', '上限'],
+      ['value', 'number|null', '—', '当前进度'],
+    ],
+  },
+  {
+    id: 'skeleton', name: 'Skeleton', zh: '骨架屏', group: '基础原语 · 数据与反馈',
+    description: '为加载中的内容预留与最终布局相近的空间。',
+    props: [
+      ['class', 'string', '—', '尺寸和外观'],
+      ['ref', 'HTMLDivElement|null', 'null', '元素引用'],
+    ],
+  },
+  {
+    id: 'spinner', name: 'Spinner', zh: '加载指示', group: '基础原语 · 数据与反馈',
+    description: '为读屏用户提供明确的加载说明。',
+    props: [
+      ['label', 'string', 'Loading', '加载说明'],
+      ['role', 'AriaRole', 'status', '无障碍角色'],
+    ],
+  },
+  {
+    id: 'table', name: 'Table', zh: '基础表格', group: '基础原语 · 数据与反馈',
+    description: '用表头和数据行展示静态记录。',
+    props: [
+      ['class', 'string', '—', '自定义样式'],
+      ['children', 'Snippet', '—', '子内容'],
+    ],
+  },
+  {
+    id: 'data-table', name: 'DataTable', zh: '数据表格', group: '基础原语 · 数据与反馈',
+    description: '用列定义映射记录，点击列标题更改排序。', keywords: 'TanStack',
+    props: [
+      ['data', 'TData[]', '必填', '数据记录'],
+      ['columns', 'DataTableColumn<TData>[]', '必填', '列定义'],
+      ['stripedRows', 'boolean', 'false', '交替行底色'],
+    ],
+  },
+  {
+    id: 'accordion', name: 'Accordion', zh: '手风琴', group: '基础原语 · 导航与容器',
+    description: '展开一项说明时收起其他项。',
+    props: [
+      ['type', "'single'|'multiple'", '必填', '展开模式'],
+      ['value', 'string|string[]', '—', '展开项'],
+    ],
+  },
+  {
+    id: 'breadcrumb', name: 'Breadcrumb', zh: '面包屑', group: '基础原语 · 导航与容器',
+    description: '显示当前层级与返回上级的路径。',
+    props: [
+      ['class', 'string', '—', '自定义样式'],
+      ['children', 'Snippet', '—', '子内容'],
+    ],
+  },
+  {
+    id: 'card', name: 'Card', zh: '卡片', group: '基础原语 · 导航与容器',
+    description: '将一组关联内容放在同一表面。',
+    props: [
+      ['size', "'default'|'sm'", 'default', '内部间距'],
+      ['children', 'Snippet', '—', '卡片内容'],
+    ],
+  },
+  {
+    id: 'collapsible', name: 'Collapsible', zh: '折叠区', group: '基础原语 · 导航与容器',
+    description: '按需展开次要信息。',
+    props: [
+      ['open', 'boolean', 'false', '打开状态'],
+      ['onOpenChange', '(open:boolean)=>void', '—', '显隐回调'],
+    ],
+  },
+  {
+    id: 'item', name: 'Item', zh: '列表项', group: '基础原语 · 导航与容器',
+    description: '将标题与补充信息配对显示。',
+    props: [
+      ['variant', 'ItemVariant', '—', '条目外观'],
+      ['size', 'ItemSize', '—', '条目尺寸'],
+    ],
+  },
+  {
+    id: 'pagination', name: 'Pagination', zh: '分页', group: '基础原语 · 导航与容器',
+    description: '切换页码并自动禁用越界操作。',
+    props: [
+      ['count', 'number', '0', '总条目数'],
+      ['perPage', 'number', '10', '每页条数'],
+      ['page', 'number', '1', '当前页'],
+    ],
+  },
+  {
+    id: 'scroll-area', name: 'ScrollArea', zh: '滚动区域', group: '基础原语 · 导航与容器',
+    description: '将长列表限制在固定高度内。',
+    props: [
+      ['orientation', "'vertical'|'horizontal'|'both'", 'vertical', '滚动方向'],
+      ['scrollbarYClasses', 'string', '空字符串', '纵向滚动条样式'],
+    ],
+  },
+  {
+    id: 'scroll-area-scrollbar', name: 'ScrollAreaScrollbar', zh: '滚动条', group: '基础原语 · 导航与容器',
+    description: '在 Bits UI 滚动容器内单独控制滚动条方向。',
+    props: [
+      ['orientation', "'vertical'|'horizontal'", 'vertical', '滚动方向'],
+      ['class', 'string', '—', '外观样式'],
+    ],
+  },
+  {
+    id: 'separator', name: 'Separator', zh: '分隔线', group: '基础原语 · 导航与容器',
+    description: '在相邻区域之间建立轻量视觉分隔。',
+    props: [
+      ['orientation', "'horizontal'|'vertical'", 'horizontal', '分隔方向'],
+      ['class', 'string', '—', '样式'],
+    ],
+  },
+  {
+    id: 'sidebar', name: 'Sidebar', zh: '侧栏', group: '基础原语 · 导航与容器',
+    description: '在独立视口中查看侧栏伸缩行为。',
+    props: [
+      ['title', 'string', '必填', '侧栏名称'],
+      ['side', "'left'|'right'", 'left', '放置方向'],
+      ['collapsible', "'offcanvas'|'icon'|'none'", 'offcanvas', '收起方式'],
+    ],
+  },
+  {
+    id: 'tabs', name: 'Tabs', zh: '选项卡', group: '基础原语 · 导航与容器',
+    description: '在不改变地址的情况下切换局部内容。',
+    props: [
+      ['value', 'string', '空字符串', '当前选中值'],
+      ['orientation', "'horizontal'|'vertical'", 'horizontal', '方向键导航方向'],
     ],
   },
 ]

@@ -53,8 +53,8 @@ export default defineConfig({
 <Tooltip.Provider>{@render children()}</Tooltip.Provider>
 ```
 
-- `src/ui/`：43 组原语。`data-table` 使用 TanStack Table，文案从 `labels` 传入。
-- `src/components/`：22 个复合组件。`simple-data-table` 不使用 TanStack，传入 `compact` 后在小于 `@2xl` 的容器内切换为卡片。`preferences-toggle` 由宿主传入当前语言、实际明暗模式和切换函数。
+- `src/ui/`：44 组原语。`data-table` 使用 TanStack Table，文案从 `labels` 传入。
+- `src/components/`：33 个复合组件。`simple-data-table` 不使用 TanStack，传入 `compact` 后在小于 `@2xl` 的容器内切换为卡片。`preferences-toggle` 由宿主传入当前语言、实际明暗模式和切换函数。
 - `confirm-dialog` 可用 `bind:open` 或 `trigger` 片段（按钮内容）触发；`onConfirm` 返回的 Promise 完成才关闭，失败保留备注。`form-sheet` 不传提交回调与按钮文案时为只读抽屉；`dirty` 由宿主维护，控制抽屉内的放弃确认，路由离开保护仍由宿主负责。
 - `src/utils/`：外观解析、剪贴板及 `cn` 等工具，也由包根入口导出。按钮链接直接使用 `href`，基路径由宿主处理。
 - `tokens/`：主题、字体、布局和首绘脚本；`assets/`：品牌 SVG 及 IBM Plex Sans SC 子集与许可。`cadence.svg` 需以内联 SVG 使用才能继承页面色板。

@@ -52,6 +52,13 @@ function navigate() {
     document.getElementById('content')?.scrollTo(0, 0)
   }
 }
+function rank(path: string, search: string, keywords: string[] = []) {
+  const query = search.trim().toLowerCase()
+  const fields = [...keywords, path].map(field => field.toLowerCase())
+  if (fields.includes(query)) return 1
+  if (fields.some(field => field.startsWith(query))) return 0.8
+  return query.split(/\s+/).every(term => fields.some(field => field.includes(term))) ? 0.5 : 0
+}
 function shortcut(event: KeyboardEvent) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.repeat && !sample && !consumeCompositionKey(event, composing)) {
     event.preventDefault()
@@ -114,7 +121,7 @@ function shortcut(event: KeyboardEvent) {
     </AppShell>
   {/if}
   {#if !sample}
-    <Command.Dialog bind:open={search} title="搜索组件" description="按分类、名称或导出路径查找" class="top-[15%]!">
+    <Command.Dialog bind:open={search} filter={rank} title="搜索组件" description="按分类、名称或导出路径查找" class="top-[15%]!">
       <Command.Input placeholder="搜索组件、分类或导出路径" onkeydown={e => consumeCompositionKey(e, composing)} />
       <Command.List>
         <Command.Empty>没有匹配的页面</Command.Empty>

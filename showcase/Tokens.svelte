@@ -1,7 +1,6 @@
 <script lang="ts">
 import { PALETTES, SURFACES } from '../src'
 import { Button } from '../src/ui/button'
-import { onMount } from 'svelte'
 let { palette = $bindable(), surface = $bindable(), dark }: { palette: string; surface: string; dark: boolean } = $props()
 const levels = ['rail', 'background', 'card', 'popover']
 let root: HTMLElement

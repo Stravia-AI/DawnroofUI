@@ -20,7 +20,7 @@ async function copy(trigger: HTMLElement) {
   timer = setTimeout(() => status = '', 2200)
 }
 </script>
-<div class="relative rounded-lg bg-muted text-xs">
-  <button type="button" class="absolute top-1 right-1 flex items-center gap-1 rounded-md bg-background px-2 py-1.5 hover:text-brand min-h-11 md:min-h-7" onclick={e => copy(e.currentTarget)} aria-live="polite"><Copy class="size-3.5" />{status || label}</button>
-  <pre class="dawnroof-scroll max-h-52 overflow-auto py-3 pl-4 pr-24 leading-5"><code bind:this={block}>{text}</code></pre>
+<div class="flex items-start rounded-lg bg-muted text-xs">
+  <button type="button" class="order-last m-1 flex shrink-0 items-center gap-1 rounded-md bg-background px-2 py-1.5 hover:text-brand min-h-11 md:min-h-7" onclick={e => copy(e.currentTarget)} aria-live="polite"><Copy class="size-3.5" />{status || label}</button>
+  <pre class="dawnroof-scroll max-h-52 min-w-0 flex-1 overflow-auto py-3 pl-4 pr-2 leading-5"><code bind:this={block}>{text}</code></pre>
 </div>
