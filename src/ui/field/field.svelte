@@ -10,7 +10,7 @@ export const fieldVariants = tv({
     orientation: {
       vertical: 'flex-col',
       horizontal:
-        'flex-row items-center [flex-wrap:inherit] [justify-content:inherit] has-[>[data-slot=field-content]]:items-start [&>[data-slot=field-label]]:flex-auto has-[>[data-slot=field-content]]:[&>:is([role=checkbox],[role=radio])]:mt-px',
+        'flex-row items-center [flex-wrap:inherit] [justify-content:inherit] has-[>[data-slot=field-content]]:items-start [&>:is([data-slot=field-label],[data-slot=field-title])]:flex-auto has-[>[data-slot=field-content]]:[&>:is([role=checkbox],[role=radio])]:mt-px',
       responsive:
         'flex-col @lg/field:grid @lg/field:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @lg/field:items-center @lg/field:[&>:is([data-slot=field-description],[data-slot=field-error])]:col-start-2',
     },
@@ -56,7 +56,7 @@ let {
   /* size 应覆盖 Select 等控件默认的 max-w-full，不限制名称、说明与错误。 */
   [data-size]
     > [data-slot='field-layout']
-    > :global(:not([data-slot='field-label'], [data-slot='field-description'], [data-slot='field-error'])) {
+    > :global(:not([data-slot='field-label'], [data-slot='field-title'], [data-slot='field-description'], [data-slot='field-error'])) {
     max-width: min(100%, var(--field-control-width));
   }
 }

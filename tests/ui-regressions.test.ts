@@ -11,9 +11,13 @@ const source = (path: string) => readFileSync(new URL(`../src/${path}.svelte`, i
 plugin({
   name: 'svelte-ssr',
   setup(build) {
-    build.onLoad({ filter: /\.svelte(\.js)?$/ }, async ({ path }) => {
-      const compiler = path.endsWith('.js') ? compileModule : compile
-      const result = compiler(await Bun.file(path).text(), { filename: path, generate: 'server' })
+    const ts = new Bun.Transpiler({ loader: 'ts' })
+    build.onLoad({ filter: /\.svelte(\.[jt]s)?$/ }, async ({ path }) => {
+      const text = await Bun.file(path).text()
+      const options = { filename: path, generate: 'server' } as const
+      const result = path.endsWith('.svelte')
+        ? compile(text, { ...options, css: 'injected' })
+        : compileModule(path.endsWith('.ts') ? ts.transformSync(text) : text, options)
       return { contents: result.js.code, loader: 'ts' }
     })
   },
@@ -26,6 +30,11 @@ test('Calendar 依语言排列年月，保留完整中文星期', async () => {
   expect(zh).toContain('>2026年12月<')
   for (const day of '日一二三四五六') expect(zh).toContain(`星期${day}`)
   expect(render(Calendar, { props: { ...props, locale: 'en-US' } }).body).toContain('>December 2026<')
+  for (const captionLayout of ['dropdown-months', 'dropdown-years'] as const) {
+    const html = render(Calendar, { props: { ...props, locale: 'zh-CN', numberOfMonths: 2, captionLayout } }).body
+    const labels = captionLayout === 'dropdown-months' ? ['2026年', '2027年'] : ['12月', '1月']
+    for (const label of labels) expect(html).toContain(`>${label}<`)
+  }
 }, 30000)
 
 test('CountryFlag 单维缩放保留比例，未知代码和空值分别显示徽章和地球', async () => {
@@ -42,10 +51,42 @@ test('CountryFlag 单维缩放保留比例，未知代码和空值分别显示�
   expect(flag(null)).toContain('<svg')
 })
 
-test('Select.Item 传递展示标签，ToggleGroup.Item 优先使用自身设置', () => {
+test('Select.Item 传递展示标签', () => {
   expect(source('ui/select/select-item')).toMatch(/<SelectPrimitive\.Item\s+bind:ref\s+\{value\}\s+\{label\}/)
-  const toggle = source('ui/toggle-group/toggle-group-item')
-  for (const key of ['variant', 'size']) expect(toggle).toContain(`${key} ?? ctx.${key}`)
+})
+
+async function fixture() {
+  const { default: Fixture } = await import('./ui-regressions.svelte')
+  const { body, head } = render(Fixture)
+  return { body: body.replaceAll('<!---->', ''), head }
+}
+
+test('ToggleGroup.Item 优先使用自身的样式和尺寸', async () => {
+  expect((await fixture()).body).toContain('data-slot="toggle-group-item" data-variant="outline" data-size="sm"')
+})
+
+test('横向 Field 的数字控件限宽不影响 Field.Title', async () => {
+  const { body, head } = await fixture()
+  expect(body).toContain('data-slot="field" data-orientation="horizontal" data-size="number"')
+  expect(body).toContain('--field-control-width: 7rem')
+  expect(body).toContain('data-slot="field-title"')
+  expect(body).toContain(':is([data-slot=field-label],[data-slot=field-title])]:flex-auto')
+  expect(head).toMatch(/:not\([^)]*field-title[^)]*\)[^{]*\{\s*max-width:/)
+})
+
+test('RadioGroup 默认项隐藏辅助文字，分段项直接展示内容', async () => {
+  const { body } = await fixture()
+  expect(body).toContain('data-slot="radio-group" data-variant="default"')
+  expect(body).toContain('data-slot="radio-group-indicator"')
+  expect(body).toContain('<span class="sr-only">普通单选</span>')
+  expect(body).toContain('data-slot="segmented-control" data-variant="segmented"')
+  expect(body).toMatch(/data-slot="segmented-control-item"[^>]*>分段选项<\/button>/)
+})
+
+test('大号 Slider 即使指定 vertical 也保持根节点与轨道均为横向', async () => {
+  const { body } = await fixture()
+  expect(body).toMatch(/data-slot="slider" data-size="lg"[^>]*data-orientation="horizontal"/)
+  expect(body).toContain('data-slot="slider-track" data-orientation="horizontal"')
 })
 
 test('分隔线和弹出层使用 Bits UI 实际输出的属性和变量', () => {
@@ -61,25 +102,35 @@ test('Command.Dialog 只将打开状态回调传给 Dialog，其他属性交给 
   expect(dialog).toMatch(/<Command [^>]*\{\.\.\.restProps\}/)
 })
 
-test('Toaster 不强制安装可选依赖，显式主题优先', () => {
+test('Toaster 在 SSR 下支持默认和显式主题，透传通知区域标签', async () => {
+  const { default: Toaster } = await import('../src/ui/sonner/sonner.svelte')
+  for (const theme of [undefined, 'dark'] as const) {
+    const { body } = render(Toaster, { props: { theme, containerAriaLabel: '通知' } })
+    expect(body).toContain('aria-label="通知 ')
+    expect(body).toContain('aria-live="polite"')
+  }
+  // Sonner 在 SSR 时不输出主题，监听器也只在客户端执行。
   const toaster = source('ui/sonner/sonner')
   expect(toaster).not.toContain('mode-watcher')
   expect(toaster).toContain('theme={theme ?? appearance}')
   expect(toaster).toContain('observer.disconnect()')
 })
 
-test('Sidebar.Rail 不触发表单提交，骨架宽度不依赖随机数', () => {
-  expect(source('ui/sidebar/sidebar-rail')).toContain('type="button"')
-  const skeleton = source('ui/sidebar/sidebar-menu-skeleton')
-  expect(skeleton).not.toContain('Math.random')
-  expect(skeleton).toContain("width = '70%'")
+test('Sidebar 只裁切横向溢出，Rail 不提交表单，骨架支持默认和自定义宽度', async () => {
+  const { body } = await fixture()
+  expect(body).toMatch(/data-slot="sidebar-wrapper"[^>]*overflow-x-clip/)
+  expect(body).toMatch(/<button [^>]*data-slot="sidebar-rail"[^>]*type="button"/)
+  expect(body).toContain('--skeleton-width: 70%')
+  expect(body).toContain('--skeleton-width: 55%')
 })
 
-test('分页按钮支持文本和无障碍标签，容器样式不影响箭头', () => {
-  for (const side of ['prev', 'next']) {
-    const button = source(`ui/pagination/pagination-${side}-button`)
-    expect(button).toContain('aria-label={ariaLabel}')
-    expect(button).toContain('<span>{label}</span>')
-    expect(button).toMatch(/<Chevron(Left|Right)Icon class="size-4"/)
+test('分页按钮支持文本和无障碍标签，容器样式不影响箭头', async () => {
+  const { body } = await fixture()
+  for (const [side, label] of [['prev', '上'], ['next', '下']]) {
+    const button = body.split(`aria-label="前往${label}一页"`)[1]?.split('</button>')[0]
+    expect(button).toContain(`<span>${label}页</span>`)
+    expect(button).toContain(`${side}-probe`)
+    expect(button).toMatch(/<svg [^>]*class="[^"]*size-4"/)
+    expect(button).not.toMatch(/<svg [^>]*-probe/)
   }
 })

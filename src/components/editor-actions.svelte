@@ -6,6 +6,8 @@ let stuck = $state(false)
 
 function findScrollHost(actions: HTMLElement) {
   for (let node = actions.parentElement; node; node = node.parentElement) {
+    // 根元素未限制溢出时，body 的滚动由视口接管。
+    if (node === document.body && getComputedStyle(document.documentElement).overflowY === 'visible') break
     if (node.matches('.shell-main') || ['auto', 'scroll'].includes(getComputedStyle(node).overflowY)) return node
   }
   return document.documentElement
@@ -60,12 +62,14 @@ function reserveActionSpace(actions: HTMLElement) {
   observer.observe(actions, { box: 'border-box' })
   observer.observe(scrollHost)
   if (parent) observer.observe(parent)
+  if (scrollTarget === document) window.addEventListener('resize', scheduleStuckCheck)
   scrollTarget.addEventListener('scroll', scheduleStuckCheck, { passive: true })
   updateHeight()
   updateStuck()
 
   return () => {
     if (frame) cancelAnimationFrame(frame)
+    if (scrollTarget === document) window.removeEventListener('resize', scheduleStuckCheck)
     scrollTarget.removeEventListener('scroll', scheduleStuckCheck)
     observer.disconnect()
     updateHeight(actions)
