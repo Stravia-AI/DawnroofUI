@@ -1,5 +1,5 @@
 <script lang="ts">
-import { PageHeader, RoutePage, RouteTabs, SettingRow, SettingsSection, TechnicalValue } from '../src'
+import { FormControlRow, PageHeader, RoutePage, RouteTabs, SettingRow, SettingsSection, TechnicalValue } from '../src'
 import { Switch } from '../src/ui/switch'
 import * as Select from '../src/ui/select'
 import { Textarea } from '../src/ui/textarea'
@@ -33,7 +33,7 @@ const options = ['告警合并', '上游超时', '线路中断', '缓存失效',
         <Switch aria-label="模拟粗指针热区透视" bind:checked={reveal} />
       </SettingRow>
       <SettingsSection id="display" title="列表显示">
-        <SettingRow title="显示节点位置"><Switch aria-label="显示节点位置" checked /></SettingRow>
+        <SettingRow title="显示节点位置"><Switch name="showLocation" aria-label="显示节点位置" checked /></SettingRow>
       </SettingsSection>
     </SettingsSection>
     <SettingsSection id="record" title="日志采集">
@@ -52,7 +52,9 @@ const options = ['告警合并', '上游超时', '线路中断', '缓存失效',
       {/each}
     </SettingsSection>
     <SettingsSection id="notes" title="值班交接">
-      <label class="mt-4 block space-y-3">交接说明<Textarea class="min-h-32" placeholder="下一班需要关注哪些节点？" /></label>
+      <FormControlRow label="交接说明" labelFor="handover">
+        <Textarea id="handover" class="min-h-32" placeholder="下一班需要关注哪些节点？" />
+      </FormControlRow>
     </SettingsSection>
   </div>
 </RoutePage>

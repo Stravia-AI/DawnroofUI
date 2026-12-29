@@ -24,7 +24,7 @@ let { label, labelFor, hint, hintLabel, headerAction, children, below }: Props =
 <!-- 表单控件行：label 在上、控件占满所在列，同列各行共用同一条左右边缘；位于 SettingsSection 面板内时自动对齐内边距与 1px 分隔线。 -->
 <div
   data-slot="form-control-row"
-  class="flex min-w-0 flex-col gap-1.5 in-data-[slot=settings-section-panel]:px-4 in-data-[slot=settings-section-panel]:py-2.5 [[data-slot=form-control-row]+&]:border-t [[data-slot=form-control-row]+&]:border-border/60 [[data-slot=setting-row]+&]:border-t [[data-slot=setting-row]+&]:border-border/60">
+  class="flex min-w-0 flex-col gap-1.5 in-data-[slot=settings-section-panel]:px-(--settings-row-inset,0px) in-data-[slot=settings-section-panel]:py-2.5 [[data-slot=form-control-row]+&]:border-t [[data-slot=form-control-row]+&]:border-border/60 [[data-slot=setting-row]+&]:border-t [[data-slot=setting-row]+&]:border-border/60">
   <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
     <Field.FieldLabel for={labelFor} {hint} {hintLabel}>{label}</Field.FieldLabel>
     {#if headerAction}

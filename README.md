@@ -191,7 +191,7 @@ export default defineConfig({
 
 脚本只读 `stravia-console-theme`、`stravia-console-palette` 和 `stravia-console-surface`。默认前缀为 `dawnroof`。明暗偏好为 `light`、`dark` 或 `system`；存储受限时跟随系统并采用配置的默认色板和表面。首绘后由宿主同步偏好变更。
 
-`app-shell` 与 `window-material` 依赖宿主布局、桌面窗口行为；`proxy-select` 和 `step-up-dialog` 依赖业务数据及认证流程，均暂留宿主。
+`window-material` 依赖桌面窗口行为；`proxy-select` 和 `step-up-dialog` 依赖业务数据及认证流程，均暂留宿主。
 
 ## 本地校验
 

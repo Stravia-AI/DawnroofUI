@@ -58,7 +58,7 @@ function shortcut(event: KeyboardEvent) {
   <a class="skip-to-content sr-only focus:not-sr-only" href="#{mainId}">{skipToContentLabel}</a>
   <header>
     <button type="button" bind:this={toggleButton} aria-label={navLabel} aria-expanded={desktop.current ? !collapsed : drawerOpen}
-      class="grid place-items-center rounded-md hover:bg-accent" onclick={toggle}>
+      class="dawnroof-hit relative grid place-items-center rounded-md hover:bg-accent" onclick={toggle}>
       <PanelLeft class="size-4" />
     </button>
     {@render headerLeading?.()}
@@ -114,7 +114,8 @@ header button { width: var(--shell-target); height: var(--shell-target); flex: n
   flex-direction: column;
   min-height: 0;
   flex: 1;
-  padding: max(3.25rem, env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: calc(max(0.5rem, env(safe-area-inset-top)) + 2.75rem)
+    env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 nav { flex: 1; overflow: auto; padding: var(--shell-gutter) .375rem; }
 nav :global(:is(a, button)) { min-height: var(--shell-target, 2.75rem); }

@@ -23,14 +23,13 @@ function edges() {
 
 $effect(() => {
   const selected = items.findIndex(item => item.id === current)
-  // 已可见时不要滚动祖先，否则吸顶栏会吃掉刚完成的锚点避让。
+  // 只滚动页签自身，避免联动主区、破坏吸顶锚点避让。
   const link = nav.children[selected]
   if (link && nav.scrollWidth > nav.clientWidth) {
     const box = link.getBoundingClientRect()
     const viewport = nav.getBoundingClientRect()
-    if (box.left < viewport.left || box.right > viewport.right) {
-      link.scrollIntoView({ inline: 'nearest', block: 'nearest' })
-    }
+    if (box.left < viewport.left) nav.scrollLeft += box.left - viewport.left
+    else if (box.right > viewport.right) nav.scrollLeft += box.right - viewport.right
   }
   edges()
 })

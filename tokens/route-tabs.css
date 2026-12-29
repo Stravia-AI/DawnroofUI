@@ -33,6 +33,7 @@
     overscroll-behavior-x: contain;
     mask-image: linear-gradient(to right, var(--edge-left, black), black 24px, black calc(100% - 24px), var(--edge-right, black));
   }
+  .route-tab-bar .route-tabs::-webkit-scrollbar { display: none; }
   .route-tabs[data-left='true'] { --edge-left: transparent; }
   .route-tabs[data-right='true'] { --edge-right: transparent; }
   .route-tabs > :is(a, [role='tab']) {

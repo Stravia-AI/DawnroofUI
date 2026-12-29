@@ -5,7 +5,7 @@ import { clampWidth, keyboardWidth } from '../utils/inspector.js'
 
 let {
   open = $bindable(false), width = $bindable(440), minWidth = 360, maxWidth = 760, minMainWidth = 288,
-  label, onwidthcommit, onlayout, returnFocusTo, children, inspector,
+  label, closeLabel = '关闭', onwidthcommit, onlayout, returnFocusTo, children, inspector,
 }: {
   open?: boolean
   width?: number
@@ -13,6 +13,7 @@ let {
   maxWidth?: number
   minMainWidth?: number
   label: string
+  closeLabel?: string
   onwidthcommit?: (widthPx: number) => void
   onlayout?: (widthPx: number, stacked: boolean) => void
   returnFocusTo?: HTMLElement | (() => HTMLElement | null)
@@ -27,10 +28,15 @@ const stacked = $derived(limit < minWidth)
 const applied = $derived(clampWidth(width, minWidth, limit))
 let drag = $state<{ pointer: number; start: number; initial: number; handle: HTMLElement }>()
 let opener: Element | null
+let panel = $state<HTMLElement>()
+let handle = $state<HTMLDivElement>()
 
 $effect.pre(() => {
-  if (open) opener = document.activeElement
-  else if (opener && !untrack(() => stacked)) void tick().then(restore)
+  const active = document.activeElement
+  if (open) opener = active
+  else if (untrack(() => !stacked && (panel?.contains(active) || handle?.contains(active)))) {
+    void tick().then(restore)
+  }
 })
 
 function restore() {
@@ -45,10 +51,10 @@ $effect(() => {
 
 function stopResize(commit = true) {
   if (!drag) return
-  const { pointer, handle } = drag
+  const { pointer, handle, initial } = drag
   drag = undefined
   if (handle.hasPointerCapture(pointer)) handle.releasePointerCapture(pointer)
-  if (commit) onwidthcommit?.(applied)
+  if (commit && applied !== initial) onwidthcommit?.(applied)
 }
 onDestroy(() => stopResize(false))
 
@@ -69,7 +75,7 @@ function resize(event: KeyboardEvent) {
   {#if containerWidth > 0}
     {#if stacked}
       <Sheet.Root bind:open>
-        <Sheet.Content width="{Math.min(containerWidth, maxWidth)}px" closeLabel="关闭"
+        <Sheet.Content width="{Math.min(containerWidth, maxWidth)}px" {closeLabel}
           onCloseAutoFocus={(event) => { event.preventDefault(); restore() }}>
           <Sheet.Title class="p-4 font-semibold">{label}</Sheet.Title>
           <div class="inspector dawnroof-scroll">{@render inspector()}</div>
@@ -77,7 +83,7 @@ function resize(event: KeyboardEvent) {
       </Sheet.Root>
     {:else if open}
       <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (可调节分隔条按 ARIA Window Splitter 模式接受键盘操作) -->
-      <div class="handle" role="separator" tabindex="0" aria-label={label} aria-orientation="vertical"
+      <div bind:this={handle} class="handle" role="separator" tabindex="0" aria-label={label} aria-orientation="vertical"
         aria-controls={panelId} aria-valuemin={minWidth} aria-valuemax={limit} aria-valuenow={applied}
         aria-valuetext="{applied}px" data-dragging={!!drag} onkeydown={resize}
         onpointerdown={(event) => {
@@ -91,7 +97,7 @@ function resize(event: KeyboardEvent) {
         onpointerup={(event) => { if (drag?.pointer === event.pointerId) stopResize() }}
         onpointercancel={(event) => { if (drag?.pointer === event.pointerId) stopResize(false) }}
         onlostpointercapture={(event) => { if (drag?.pointer === event.pointerId) stopResize(false) }}></div>
-      <aside id={panelId} aria-label={label} style:width="{applied}px" class="inspector dawnroof-scroll">{@render inspector()}</aside>
+      <aside bind:this={panel} id={panelId} aria-label={label} style:width="{applied}px" class="inspector dawnroof-scroll">{@render inspector()}</aside>
     {/if}
   {/if}
 </div>

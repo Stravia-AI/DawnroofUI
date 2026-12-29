@@ -171,8 +171,11 @@ const hasControl = $derived(Boolean(children || value !== undefined || onedit))
 
 <style>
 @container setting-row (width < 32rem) {
-  /* 仅让单个开关同行，不影响输入框、组合操作和显式堆叠。 */
-  [data-layout='auto'] > :global([data-slot='item']:has(> [data-slot='setting-row-control'] > [data-slot='switch']:only-child)) {
+  /* 带 name 的独立开关还会生成一个隐藏的表单字段。 */
+  [data-layout='auto'] > :global([data-slot='item']:has(
+    > [data-slot='setting-row-control'] > [data-slot='switch']:only-child,
+    > [data-slot='setting-row-control'] > [data-slot='switch']:first-child + input[type='checkbox'][aria-hidden='true']:last-child
+  )) {
     flex-direction: row;
     align-items: flex-start;
     gap: 1.5rem;
