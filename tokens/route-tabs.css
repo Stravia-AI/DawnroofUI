@@ -16,6 +16,8 @@
     padding-inline: max(0px, (100% - var(--page-heading-max-width)) / 2);
     border-bottom: 1px solid var(--border);
   }
+  /* 设置页的直接子项已限宽居中，不再按整页宽度重复计算页签内距。 */
+  .route-page[data-variant='settings'] > .route-tab-bar { padding-inline: 0; }
   .route-tab-bar[data-sticky='true'] { position: sticky; top: 0; z-index: 10; }
   .route-tab-bar[data-stuck='true'] { background: var(--background); }
   .route-tab-bar[data-variant='pill'] { border: none; padding-block: .25rem; }

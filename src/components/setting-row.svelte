@@ -25,7 +25,7 @@ export interface SettingRowProps {
   /** 控件语义宽度（number、setting、datetime）。并排时控件列取该宽度并贴右缘；上下排布时控件占满整行。自由文本控件不设宽度，改用 `layout="stacked"`。 */
   controlSize?: FieldControlSize
   /**
-   * `auto`（默认）：行宽低于 32rem 时标题在上、控件占满宽度，否则左右并排；
+   * `auto`（默认）：行宽低于 32rem 时仅独立开关与标题同行，其他控件占满下一行；
    * `inline`：任何宽度都左右排布，用于开关与只读值；
    * `stacked`：任何宽度都标题在上、控件占满整行，用于名称、地址、密钥等自由文本。
    */
@@ -79,7 +79,7 @@ const hasControl = $derived(Boolean(children || value !== undefined || onedit))
 </script>
 
 <!--
-  设置行：左侧标题（可选一行必要说明与问号提示），右侧控件或只读值；行宽低于 32rem 时标题在上、控件占满宽度（layout="inline" 例外），
+  设置行：左侧标题（可选一行必要说明与问号提示），右侧控件或只读值；窄屏默认堆叠，独立开关与 layout="inline" 例外，
   自由文本控件用 layout="stacked" 始终上下排布。行之间 1px 分隔线，首行之上不画线；宽度由所在设置列决定。
 -->
 <div
@@ -168,3 +168,19 @@ const hasControl = $derived(Boolean(children || value !== undefined || onedit))
     {/if}
   </Item.Root>
 </div>
+
+<style>
+@container setting-row (width < 32rem) {
+  /* 仅让单个开关同行，不影响输入框、组合操作和显式堆叠。 */
+  [data-layout='auto'] > :global([data-slot='item']:has(> [data-slot='setting-row-control'] > [data-slot='switch']:only-child)) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1.5rem;
+
+    & > :global([data-slot='setting-row-control']) {
+      width: auto;
+      flex-shrink: 0;
+    }
+  }
+}
+</style>
