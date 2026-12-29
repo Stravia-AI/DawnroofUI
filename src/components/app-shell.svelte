@@ -65,9 +65,11 @@ function shortcut(event: KeyboardEvent) {
     <div class="ml-auto min-w-0">{@render headerTrailing?.()}</div>
   </header>
   <div class="shell-sidebar">{@render navigation(collapsed)}</div>
-  <main id={mainId} tabindex="-1" class="shell-main dawnroof-scroll">
-    <div class="shell-content">{@render children()}</div>
-  </main>
+  <div class="shell-frame md:rounded-xl md:shadow-card">
+    <main id={mainId} tabindex="-1" class="shell-main dawnroof-scroll">
+      <div class="shell-content">{@render children()}</div>
+    </main>
+  </div>
 </div>
 
 <Sheet.Root bind:open={drawerOpen}>
@@ -120,12 +122,19 @@ nav :global([aria-current='page']) {
   color: var(--sidebar-accent-foreground);
 }
 nav[data-compact='true'] :global([aria-current='page']::before) { content: none; }
-.shell-main {
+/* 外框裁切滚动条和吸顶内容，原生 main 仍是唯一的主滚动区。 */
+.shell-frame {
   min-width: 0;
-  overflow: auto;
-  scroll-padding-block-start: calc(var(--sticky-tabs-height, 0px) + 1rem);
+  min-height: 0;
+  overflow: hidden;
   background: var(--background);
-  border: 1px solid var(--shell-main-border);
+  border-top: 1px solid var(--shell-main-border);
+}
+.shell-main {
+  height: 100%;
+  overflow: auto;
+  outline-offset: -2px;
+  scroll-padding-block-start: calc(var(--sticky-tabs-height, 0px) + 1rem);
 }
 .shell-content {
   container: shell-content / inline-size;
@@ -147,6 +156,10 @@ nav[data-compact='true'] :global([aria-current='page']::before) { content: none;
   .dawnroof-shell[data-collapsed='true'] { grid-template-columns: var(--sidebar-width-icon) minmax(0, 1fr); }
   header { grid-column: 2; }
   .shell-sidebar { display: flex; flex-direction: column; grid-area: 1 / 1 / 3 / 2; }
-  .shell-main { border-radius: var(--radius) 0 0 0; }
+  .shell-frame {
+    margin-inline-end: var(--shell-gutter);
+    margin-bottom: var(--shell-gutter);
+    border: 1px solid var(--shell-main-border);
+  }
 }
 </style>
