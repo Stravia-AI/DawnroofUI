@@ -2,6 +2,10 @@
 
 `@dawnroof/ui` 是 Stravia 系列应用的私有 Svelte 5 组件库。直接消费 `.svelte` 和 TypeScript 源码，不需要预构建。宿主负责路由、国际化、持久化和请求生命周期。
 
+## 组件预览
+
+独立克隆本仓库后，在根目录运行 `bun install --frozen-lockfile`，再进入 `showcase/` 运行 `bun install --frozen-lockfile` 和 `bun run build`。用静态服务器托管 `showcase/dist/`，通过 `#/`、`#/tokens`、`#/components/button` 等地址访问，无需配置路由回退。不要在宿主的子模块中执行上述安装步骤。
+
 ## 接入
 
 将本仓库作为本地依赖接入，确保宿主满足 `package.json` 中的 peer 版本，尤其不要重复安装 Svelte 和 Bits UI。宿主需支持 TypeScript、Svelte 和 SVG `?raw` 导入（如 Vite）。

@@ -53,9 +53,9 @@ const samples = $derived(Array.from({ length: 96 }, (_, i) => {
   </div>
   <figure>
     <figcaption class="toolbar mb-4"><h2 class="route-section-title mr-auto">{categories[Number(current)].label}</h2><span class="text-xs text-muted-foreground">近 24 小时，每 15 分钟采样</span></figcaption>
-    <div class="plot" aria-hidden="true">
-      {#each samples as sample}<span style:height="{sample}%"></span>{/each}
-    </div>
+    <svg viewBox="0 0 96 100" preserveAspectRatio="none" class="plot w-full" aria-hidden="true">
+      {#each samples as sample, i}<rect x={i} y={100-sample} width="0.75" height={sample} />{/each}
+    </svg>
     <div class="mt-2 flex justify-between text-xs text-muted-foreground tabular-nums">
       {#each ['昨日 15:00', '21:00', '03:00', '09:00', '今日 15:00'] as time}<span>{time}</span>{/each}
     </div>
@@ -73,6 +73,6 @@ const samples = $derived(Array.from({ length: 96 }, (_, i) => {
   display: flex; align-items: end; height: clamp(8rem, 20dvh, 14rem); gap: clamp(1px, .2vw, 3px);
   background: repeating-linear-gradient(to top, var(--border) 0 1px, transparent 1px 25%);
 }
-.plot span { flex: 1; background: var(--brand-mid); border-top: 3px solid var(--brand); }
-.plot span:hover { background: var(--brand); }
+.plot rect { fill: var(--brand-mid); }
+.plot rect:hover { fill: var(--brand); }
 </style>

@@ -1,0 +1,8 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["svelte", "vite/client", "bun"],
+    "paths": { "@dawnroof/ui": ["../src/index.ts"], "@dawnroof/ui/*": ["../src/*"] }
+  },
+  "include": ["./*.svelte", "./*.ts", "./samples/*.svelte"]
+}

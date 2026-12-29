@@ -104,7 +104,7 @@ function changeAlert(id: string, checked: boolean) {
   <Textarea id="handover" aria-label="交接说明" bind:value={draft} class="min-h-24 resize-none" placeholder="下一班需要关注哪些节点？" />
 {/snippet}
 
-<RoutePage variant="settings" style="--route-column-width: 68rem">
+<RoutePage variant="settings" class="settings-preview">
   <PageHeader title="系统设置">
     {#snippet actions()}
       <SegmentedControl ariaLabel="设置布局" options={modes} value={mode} onValueChange={(value) => mode = value} />
@@ -138,7 +138,7 @@ function changeAlert(id: string, checked: boolean) {
         </SettingRow>
       {/snippet}
       {#if active === 'layout'}
-        <div class="settings-column" class:reveal style:--settings-row-inset={inset ? '1rem' : '0px'}>
+        <div class="settings-column" class:reveal class:inset>
           <SettingsSection id="layout" title={category.label}>
             {#snippet action()}<p class="summary">开关即时生效</p>{/snippet}
             {@render layoutRows()}
@@ -161,6 +161,9 @@ function changeAlert(id: string, checked: boolean) {
 </RoutePage>
 
 <style>
+:global(.settings-preview) { --route-column-width: 68rem; }
+.settings-column { --settings-row-inset: 0px; }
+.settings-column.inset { --settings-row-inset: 1rem; }
 .summary { font-size: .75rem; line-height: 1.5; color: var(--muted-foreground); }
 .settings-column :global(h3) { font-size: .75rem; font-weight: 500; color: var(--muted-foreground); }
 .settings-column :global(#display) { margin-top: .5rem; }
