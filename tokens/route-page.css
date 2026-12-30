@@ -24,13 +24,14 @@
     }
   }
   @media (width < 48rem), (height < 36rem) {
-    .route-page[data-variant='canvas'] {
+    .route-page[data-variant='canvas']:not([data-embedded]) {
       flex: 1 0 auto;
       min-height: max(20rem, 65dvh);
     }
   }
 
-  .route-page[data-embedded][data-variant='canvas'] { min-height: 0; flex-basis: auto; }
+  .route-page[data-embedded][data-variant='canvas'] { min-height: 0; }
+  .route-page[data-external][data-variant='canvas'] { flex-basis: auto; }
 
   @container shell-content (min-width: 68rem) {
     .route-page[data-variant='split'] {

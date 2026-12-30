@@ -16,7 +16,7 @@ const shell = resolveShellContext(() => embedded)
 <header class="flex shrink-0 items-center gap-2 border-b px-3 tabular-nums" style:padding-top={shell.embedded ? undefined : 'env(safe-area-inset-top)'}>
   {@render leading?.()}
   <div class="flex min-h-14 min-w-0 flex-1 flex-col justify-center py-1">
-    {#if titleSlot}{@render titleSlot()}{:else}<h1 class="truncate font-semibold">{title}</h1>{/if}
+    {#if titleSlot}{@render titleSlot()}{:else if title}<h1 class="truncate font-semibold">{title}</h1>{/if}
     {#if subtitle}<p class="truncate text-xs text-muted-foreground">{subtitle}</p>{/if}
   </div>
   {@render trailing?.()}

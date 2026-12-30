@@ -18,12 +18,16 @@ let {
   children: Snippet
 } = $props()
 const shell = resolveShellContext(() => embedded)
+let headerHeight = $state(0)
+const external = $derived(shell.embedded && !!shell.scrollRoot)
 </script>
 
-<div class={['top-nav-shell min-h-0 min-w-0 bg-background tabular-nums', shell.embedded ? 'h-full' : 'standalone h-dvh',
-  !shell.scrollRoot && 'shell-main dawnroof-scroll overflow-auto']}>
+<div style:--shell-sticky-offset="{sticky && !shell.embedded ? headerHeight : 0}px"
+  class={['top-nav-shell min-w-0 bg-background tabular-nums',
+    external ? 'min-h-full' : shell.embedded ? 'h-full min-h-0' : 'standalone h-dvh min-h-0',
+    !external && 'shell-main dawnroof-scroll overflow-auto']}>
   {#if !shell.embedded}
-    <header class={sticky ? 'sticky top-0 z-10' : undefined}>
+    <header bind:offsetHeight={headerHeight} class={sticky ? 'sticky top-0 z-20' : undefined}>
       <div class="inner flex min-h-14 items-center gap-x-5">
         {@render brand?.()}
         {#if nav}<nav aria-label={navLabel}>{@render nav()}</nav>{/if}
@@ -41,11 +45,19 @@ const shell = resolveShellContext(() => embedded)
 </div>
 
 <style>
-.top-nav-shell { container: top-nav / inline-size; }
-.standalone { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.top-nav-shell {
+  container: top-nav / inline-size;
+  scroll-padding-block-start: calc(var(--shell-sticky-offset) + var(--sticky-tabs-height, 0px));
+}
+.standalone { padding-bottom: env(safe-area-inset-bottom); }
+.standalone .inner {
+  padding-left: max(var(--page-inset), env(safe-area-inset-left));
+  padding-right: max(var(--page-inset), env(safe-area-inset-right));
+}
 .inner { max-width: var(--shell-content-max-width, 70rem); margin-inline: auto; padding-inline: var(--page-inset); }
 .shell-content { container: shell-content / inline-size; }
 header {
+  padding-top: env(safe-area-inset-top);
   background: var(--shell-topbar-bg, var(--shell-chrome-bg));
   color: var(--shell-topbar-fg, var(--foreground));
   border-bottom: 1px solid var(--shell-topbar-border, var(--border));

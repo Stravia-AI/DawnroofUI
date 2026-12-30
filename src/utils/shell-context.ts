@@ -7,13 +7,14 @@ export interface ShellContextValue {
   host: ShellMode
   ownsMain: boolean
   ownsShortcuts: boolean
+  scopeOverlays: boolean
   portalTarget?: HTMLElement | null
   scrollRoot?: HTMLElement | null
 }
 
 const key = Symbol('DawnroofShell')
 const standalone: ShellContextValue = Object.freeze({
-  embedded: false, host: 'standalone', ownsMain: true, ownsShortcuts: true,
+  embedded: false, host: 'standalone', ownsMain: true, ownsShortcuts: true, scopeOverlays: false,
 })
 
 export function getShellContext(): ShellContextValue {
@@ -34,6 +35,7 @@ export function resolveShellContext(mode: () => boolean | undefined, target?: ()
     get host() { return embedded() ? 'embedded' : 'standalone' },
     get ownsMain() { return inherits() ? parent.ownsMain : !embedded() },
     get ownsShortcuts() { return inherits() ? parent.ownsShortcuts : !embedded() },
+    get scopeOverlays() { return inherits() && parent.scopeOverlays },
     get portalTarget() {
       const value = target?.()
       return value === undefined && inherits() ? parent.portalTarget : value

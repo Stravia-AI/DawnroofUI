@@ -108,7 +108,7 @@ function shortcut(event: KeyboardEvent) {
 
 {#if !shell.embedded}
 <Sheet.Root bind:open={drawerOpen}>
-  <Sheet.Content to={shell.portalTarget} side="left" width="min(20rem, 92vw)" {closeLabel}
+  <Sheet.Content to={shell.portalTarget} scoped={shell.scopeOverlays} side="left" width="min(20rem, 92vw)" {closeLabel}
     class="bg-sidebar [&_[data-slot=sheet-close]]:size-11"
     onCloseAutoFocus={(event) => { event.preventDefault(); toggleButton?.focus() }}>
     <Sheet.Title class="sr-only">{navLabel}</Sheet.Title>
@@ -221,5 +221,12 @@ nav[data-compact='true'] :global([aria-current='page']::before) { content: none;
 @container embedded-shell (min-width: 48rem) {
   .rail, .tabs { --shell-target: 2rem; }
 }
-.dawnroof-shell[data-external], [data-external] > .shell-frame { overflow: visible; }
+.dawnroof-shell[data-external] {
+  height: auto;
+  min-height: 100%;
+  grid-template-rows: minmax(0, auto);
+  overflow: visible;
+}
+.dawnroof-shell[data-external][data-embedded='tabs'] { grid-template-rows: auto minmax(0, auto); }
+[data-external] > .shell-frame { overflow: visible; }
 </style>

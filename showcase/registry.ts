@@ -27,8 +27,8 @@ export const entries: Entry[] = [
     id: 'shell-embed-host', name: 'ShellEmbedHost', zh: '内嵌宿主', group: '外壳与布局',
     description: '将 HomeFlow 放进 NAS 窗格，切换同一应用的独立外壳、无导航、图标轨与水平导航。',
     props: [
-      ['scopeOverlays', 'boolean', 'false', '将壳层抽屉限定在本窗格'],
-      ['portalTarget', 'HTMLElement | null', '—', '抽屉挂载点，需为定位容器'],
+      ['scopeOverlays', 'boolean', 'false', '限定壳层抽屉范围；外部滚动时须另传定位容器，否则使用视口'],
+      ['portalTarget', 'HTMLElement | null', '—', '仅指定挂载点不改变视口定位；开启作用域时需设置 position: relative'],
       ['scrollRoot', 'HTMLElement | null', '—', '交由外层滚动并定位吸顶页签'],
       ['ownsMain / ownsShortcuts', 'boolean', 'false', '分别授权主地标和全局快捷键'],
     ],
@@ -79,7 +79,9 @@ export const entries: Entry[] = [
     id: 'bottom-nav', name: 'BottomNav', zh: '底部导航', group: '外壳与布局',
     description: '在三到五个主页面间切换，可用徽标或圆点提示更新。',
     props: [
-      ['items', 'BottomNavItem[]', '必填', '图标、标签与提示'],
+      ['items', 'BottomNavItem[]', '必填', '图标、标签与提示；有 href 时渲染链接'],
+      ['onnavigate', '(item, event) => void', '—', '点击导航项时回调，可阻止默认跳转'],
+      ['dotLabel', 'string', '有更新', '更新圆点的读屏文案'],
       ['current', 'string', '—', '当前页面标识，可双向绑定'],
     ],
   },

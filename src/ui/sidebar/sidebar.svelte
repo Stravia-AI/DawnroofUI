@@ -48,7 +48,7 @@ const sidebar = useSidebar()
       bind:ref
       data-sidebar="sidebar"
       data-slot="sidebar"
-      to={shell.portalTarget}
+      to={shell.portalTarget} scoped={shell.scopeOverlays}
       data-mobile="true"
       width="var(--sidebar-width)"
       class={cn('bg-sidebar text-sidebar-foreground [&_[data-slot=sheet-close]]:size-11', className)}

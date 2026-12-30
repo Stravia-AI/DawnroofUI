@@ -11,7 +11,7 @@ let {
   sidebarWidth = 'var(--explorer-sidebar-width, 15rem)', sidebarLabel = '资源树',
   sidebarOpen = $bindable(false), collapsed = $bindable(false),
   inspector, inspectorLabel = '检查器', inspectorOpen = $bindable(false),
-  inspectorWidth = $bindable(360), keepAlive = false, busy = false,
+  inspectorWidth = $bindable(360), keepAlive = false, busy = false, closeLabel = '关闭',
 }: {
   embedded?: boolean
   portalTarget?: HTMLElement | null
@@ -31,13 +31,16 @@ let {
   inspectorWidth?: number
   keepAlive?: boolean
   busy?: boolean
+  closeLabel?: string
 } = $props()
 const shell = resolveShellContext(() => embedded, () => portalTarget)
+const external = $derived(shell.embedded && !!shell.scrollRoot)
 let width = $state(0)
 const narrow = $derived(width > 0 && width < 768)
 </script>
 
-<div bind:clientWidth={width} class={['explorer-shell flex min-h-0 min-w-0 flex-col bg-background tabular-nums', shell.embedded ? 'h-full' : 'standalone h-dvh']}>
+<div bind:clientWidth={width} class={['explorer-shell flex min-w-0 flex-col bg-background tabular-nums',
+  external ? 'min-h-full' : shell.embedded ? 'h-full min-h-0' : 'standalone h-dvh min-h-0']}>
   {#if sidebar || inspector || headerLeading || headerTrailing}
     <div class="toolbar flex min-h-11 shrink-0 items-center gap-2 border-b px-2">
       {#if sidebar}
@@ -57,15 +60,15 @@ const narrow = $derived(width > 0 && width < 768)
   {/if}
   {@render statusBanners?.()}
   <Sidebar.Provider isMobile={narrow} bind:openMobile={sidebarOpen} open={!collapsed} onOpenChange={open => collapsed = !open}
-    class="min-h-0 flex-1" style="--sidebar-width: {sidebarWidth}">
+    class={external ? 'min-h-0 flex-auto' : 'min-h-0 flex-1'} style="--sidebar-width: {sidebarWidth}">
     {#if sidebar}
-      <Sidebar.Root title={sidebarLabel} closeLabel="关闭">
+      <Sidebar.Root title={sidebarLabel} {closeLabel}>
         <Sidebar.Content inert={!narrow && collapsed} class="dawnroof-scroll border-r">{@render sidebar()}</Sidebar.Content>
       </Sidebar.Root>
     {/if}
     <svelte:element this={shell.ownsMain ? 'main' : 'div'} inert={busy} class="flex min-h-0 min-w-0 flex-1">
       {#if inspector}
-        <SplitInspector bind:open={inspectorOpen} bind:width={inspectorWidth} label={inspectorLabel} {inspector} {keepAlive}>
+        <SplitInspector bind:open={inspectorOpen} bind:width={inspectorWidth} label={inspectorLabel} {inspector} {keepAlive} {busy} {closeLabel}>
           <div class="shell-content">{@render children()}</div>
         </SplitInspector>
       {:else}

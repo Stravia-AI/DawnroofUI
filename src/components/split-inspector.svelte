@@ -6,9 +6,10 @@ import { clampWidth, keyboardWidth } from '../utils/inspector.js'
 
 let {
   open = $bindable(false), width = $bindable(440), minWidth = 360, maxWidth = 760, minMainWidth = 288,
-  keepAlive = false, label, closeLabel = '关闭', onwidthcommit, onlayout, returnFocusTo, children, inspector,
+  keepAlive = false, busy = false, label, closeLabel = '关闭', onwidthcommit, onlayout, returnFocusTo, children, inspector,
 }: {
   keepAlive?: boolean
+  busy?: boolean
   open?: boolean
   width?: number
   minWidth?: number
@@ -88,14 +89,12 @@ function resize(event: KeyboardEvent) {
   {#if containerWidth > 0}
     {#if stacked}
       <Sheet.Root bind:open>
-        <Sheet.Content to={shell.portalTarget} width="{Math.min(containerWidth, maxWidth)}px" {closeLabel}
+        <Sheet.Content to={shell.portalTarget} scoped={shell.scopeOverlays} width="{Math.min(containerWidth, maxWidth)}px" {closeLabel}
           onCloseAutoFocus={(event) => { event.preventDefault(); restore() }}>
           <Sheet.Title class="p-4 font-semibold">{label}</Sheet.Title>
-          {#if keepAlive}
-            <div class="inspector dawnroof-scroll" {@attach moveInspector}></div>
-          {:else}
-            <div class="inspector dawnroof-scroll">{@render inspector()}</div>
-          {/if}
+          <div class="inspector dawnroof-scroll" inert={busy} {@attach keepAlive ? moveInspector : undefined}>
+            {#if !keepAlive}{@render inspector()}{/if}
+          </div>
         </Sheet.Content>
       </Sheet.Root>
     {:else if open}
@@ -115,12 +114,13 @@ function resize(event: KeyboardEvent) {
         onpointercancel={(event) => { if (drag?.pointer === event.pointerId) stopResize(false) }}
         onlostpointercapture={(event) => { if (drag?.pointer === event.pointerId) stopResize(false) }}></div>
     {/if}
-    {#if keepAlive || (!stacked && open)}
-      <aside bind:this={panel} id={panelId} aria-label={label} hidden={stacked || !open} inert={stacked || !open}
-        style:width="{applied}px" class="inspector dawnroof-scroll">
-        {#if keepAlive}<div bind:this={retained}>{@render inspector()}</div>{:else}{@render inspector()}{/if}
-      </aside>
-    {/if}
+  {/if}
+  {#if keepAlive || (containerWidth > 0 && !stacked && open)}
+    {@const inactive = !containerWidth || stacked || !open}
+    <aside bind:this={panel} id={panelId} aria-label={label} hidden={inactive} inert={inactive || busy}
+      style:width="{applied}px" class="inspector dawnroof-scroll">
+      {#if keepAlive}<div bind:this={retained}>{@render inspector()}</div>{:else}{@render inspector()}{/if}
+    </aside>
   {/if}
 </div>
 

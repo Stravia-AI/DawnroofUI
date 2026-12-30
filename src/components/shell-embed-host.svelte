@@ -8,6 +8,7 @@ let {
 }: {
   portalTarget?: HTMLElement | null
   scrollRoot?: HTMLElement | null
+  /** 外部滚动时不能用长文档定位抽屉，需另传定位容器，否则保留视口级弹层。 */
   scopeOverlays?: boolean
   ownsMain?: boolean
   ownsShortcuts?: boolean
@@ -20,12 +21,14 @@ setShellContext({
   embedded: true, host: 'embedded',
   get ownsMain() { return ownsMain },
   get ownsShortcuts() { return ownsShortcuts },
-  get portalTarget() { return portalTarget === undefined && scopeOverlays ? host : portalTarget },
+  get scopeOverlays() { return scopeOverlays },
+  get portalTarget() { return portalTarget === undefined && scopeOverlays && !scrollRoot ? host : portalTarget },
   get scrollRoot() { return scrollRoot },
 })
 </script>
 
-<div bind:this={host} class={['shell-embed-host relative h-full min-h-0 w-full min-w-0', scopeOverlays && 'isolate overflow-clip', className]}>
+<div bind:this={host} class={['shell-embed-host relative w-full min-w-0', scrollRoot ? 'min-h-full' : 'h-full min-h-0',
+  scopeOverlays && !scrollRoot && portalTarget === undefined && 'isolate overflow-clip', className]}>
   {@render children()}
 </div>
 
@@ -36,6 +39,7 @@ setShellContext({
   --sidebar-width-icon: 3rem;
   --shell-titlebar-height: 2.5rem;
   --sticky-tabs-height: 0px;
+  --shell-sticky-offset: 0px;
   --content-max-width: none;
 }
 </style>

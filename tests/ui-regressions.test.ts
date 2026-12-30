@@ -38,6 +38,44 @@ test('壳层默认独立，宿主下发内嵌权限，显式属性覆盖后继�
   expect(await shellHtml({ host: true, embedded: false })).toContain(standalone)
 })
 
+test('挂载点和作用域独立透传；切换独立模式时撤销宿主设置', async () => {
+  const props = { host: true, portalTarget: { id: 'portal' }, scrollRoot: { id: 'scroll' } }
+  const mounted = await shellHtml(props)
+  expect(mounted).toContain('data-scoped="false" data-portal="portal" data-scroll="scroll"')
+  const mainOnly = await shellHtml({ ...props, ownsMain: true })
+  expect(mainOnly).toContain('data-main="true" data-shortcuts="false"')
+  const scoped = await shellHtml({ ...props, ownsMain: true, ownsShortcuts: true, scopeOverlays: true })
+  expect(scoped).toContain('data-mode="embedded" data-main="true" data-shortcuts="true" data-scoped="true"')
+  expect(scoped).toContain('data-portal="portal" data-scroll="scroll"')
+  expect(scoped).toContain('<main')
+  expect(scoped).toContain('skip-to-content')
+  const reset = await shellHtml({ ...props, scopeOverlays: true, embedded: false })
+  expect(reset).toContain(`${standalone} data-scoped="false"`)
+  expect(reset).not.toContain('data-portal=')
+  expect(reset).not.toContain('data-scroll=')
+})
+
+test('外部滚动时不裁切长文档，也不创建第二个主滚动区', async () => {
+  const props = { host: true, scrollRoot: { id: 'outer' }, scopeOverlays: true }
+  for (const sample of [undefined, 'family', 'containers']) {
+    const html = await shellHtml({ ...props, sample })
+    expect(html).toMatch(/shell-embed-host[^"]*min-h-full/)
+    expect(html).not.toMatch(/shell-embed-host[^"]*overflow-clip/)
+    expect(html).not.toContain('data-portal=')
+    expect(html).not.toContain('shell-main')
+    if (sample !== 'family') expect(html).toContain('data-external="true"')
+  }
+})
+
+test('移动顶栏没有标题时不输出空标题；底栏支持链接和圆点读屏文案', async () => {
+  const html = await shellHtml({ sample: 'primitives' })
+  expect(html).not.toContain('<h1')
+  expect(html).toContain('不提供标题')
+  expect(html).toMatch(/<a href="\/alerts"[^>]*aria-current="page"/)
+  expect(html).toContain('新通知')
+  expect(html).toContain('<button type="button"')
+})
+
 test('AppShell 默认保留地标、跳转链接、品牌与导航', async () => {
   const html = await shellHtml({})
   for (const text of ['<main', 'skip-to-content', '主品牌', '展开导航', '全局告警']) expect(html).toContain(text)
@@ -59,7 +97,10 @@ test('三种壳共用内嵌权限、inert 和移动导航语义', async () => {
     expect(html.match(/<main\b/g) ?? []).toHaveLength(host ? 0 : 3)
     expect(html.includes('顶栏品牌')).toBe(!host)
     expect(html.split(host ? embedded : standalone)).toHaveLength(4)
-    expect(html.match(/ inert\b/g)).toHaveLength(3)
+    expect(html.includes('模块导航')).toBe(!host)
+    for (const label of ['用户身份', '顶栏通知', '资源通知', '资源目录']) expect(html).toContain(label)
+    expect(html).toMatch(/<aside[^>]*hidden[^>]*inert[^>]*>[\s\S]*?保活详情/)
+    expect(html.match(/<(?:main|div)\b[^>]* inert\b/g)).toHaveLength(3)
     expect(html).toContain('家庭设备')
     expect(html).toContain('aria-current="page"')
     expect(html.includes('safe-area-inset-bottom')).toBe(!host)

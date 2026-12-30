@@ -1,5 +1,8 @@
 @layer components {
   .route-tab-sentinel {
+    /* 提前一个顶栏高度离开滚动视口，与页签开始吸顶的时刻一致。 */
+    position: relative;
+    top: calc(0px - var(--shell-sticky-offset, 0px));
     height: 1px;
     flex: none;
     margin-bottom: -1px;
@@ -18,7 +21,7 @@
   }
   /* 设置页的直接子项已限宽居中，不再按整页宽度重复计算页签内距。 */
   .route-page[data-variant='settings'] > .route-tab-bar { padding-inline: 0; }
-  .route-tab-bar[data-sticky='true'] { position: sticky; top: 0; z-index: 10; }
+  .route-tab-bar[data-sticky='true'] { position: sticky; top: var(--shell-sticky-offset, 0px); z-index: 10; }
   .route-tab-bar[data-stuck='true'] { background: var(--background); }
   .route-tab-bar[data-variant='pill'] { border: none; padding-block: .25rem; }
   .route-tab-bar .route-tabs {

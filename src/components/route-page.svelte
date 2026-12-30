@@ -31,6 +31,7 @@ const shell = getShellContext()
 <svelte:element
   this={variant === 'standalone' && shell.ownsMain ? 'main' : 'div'}
   data-embedded={shell.embedded || undefined}
+  data-external={(shell.embedded && !!shell.scrollRoot) || undefined}
   bind:this={ref}
   {@attach resource ? resourceRows : undefined}
   data-variant={variant}
