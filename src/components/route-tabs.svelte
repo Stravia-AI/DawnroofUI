@@ -1,4 +1,5 @@
 <script lang="ts">
+import { getShellContext } from '../utils/shell-context.js'
 import type { RouteTabItem } from './layout-types.js'
 let { items, current, variant = 'line', sticky = false, ariaLabel = '页面导航', onnavigate }: {
   items: readonly RouteTabItem[]
@@ -9,6 +10,7 @@ let { items, current, variant = 'line', sticky = false, ariaLabel = '页面导�
   onnavigate?: (item: RouteTabItem, event: MouseEvent) => void
 } = $props()
 
+const shell = getShellContext()
 let bar: HTMLDivElement
 let nav: HTMLElement
 let sentinel = $state<HTMLDivElement>()
@@ -35,7 +37,7 @@ $effect(() => {
 })
 
 $effect(() => {
-  const root = bar.closest<HTMLElement>('.shell-main')
+  const root = shell.scrollRoot ?? bar.closest<HTMLElement>('.shell-main')
   const host = root ?? bar.parentElement!
   const pinned = sticky
   const resize = new ResizeObserver(() => {

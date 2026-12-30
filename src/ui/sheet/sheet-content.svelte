@@ -21,9 +21,12 @@ let {
   locked = false,
   closeLabel = 'Close',
   portalProps,
+  to,
   children,
   ...restProps
 }: WithoutChildrenOrChild<SheetPrimitive.ContentProps> & {
+  /** 指定定位宿主时同时限定遮罩、内容与滚动锁的范围。 */
+  to?: HTMLElement | null
   portalProps?: WithoutChildrenOrChild<ComponentProps<typeof SheetPortal>>
   side?: Side
   /** Preferred CSS width of left/right sheets, capped at the viewport. */
@@ -35,12 +38,14 @@ let {
 } = $props()
 </script>
 
-<SheetPortal {...portalProps}>
-  <SheetOverlay />
+<SheetPortal {...portalProps} to={to ?? portalProps?.to}>
+  <SheetOverlay scoped={!!to} />
   <SheetPrimitive.Content
     bind:ref
     data-slot="sheet-content"
     data-side={side}
+    preventScroll={!to}
+    preventBodyPointerEvents={!to}
     class={cn(
       'fixed z-50 flex min-w-0 max-w-full max-h-dvh flex-col overflow-hidden wrap-anywhere bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg transition duration-[180ms] ease-[cubic-bezier(0.2,0,0,1)]',
       'data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
@@ -51,6 +56,8 @@ let {
       side === 'top' && 'inset-x-0 top-0 border-b data-open:slide-in-from-top-10 data-closed:slide-out-to-top-10',
       side === 'bottom' &&
         'inset-x-0 bottom-0 border-t data-open:slide-in-from-bottom-10 data-closed:slide-out-to-bottom-10',
+      to && 'absolute max-h-full',
+      to && (side === 'left' || side === 'right') && 'h-full',
       showCloseButton && '[&_[data-slot=sheet-title]]:pe-8',
       className,
     )}
@@ -63,7 +70,7 @@ let {
         {#snippet child({ props })}
           <Button
             variant="ghost"
-            class="absolute top-[max(0.5rem,env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))]"
+            class={to ? 'absolute top-2 right-2' : 'absolute top-[max(0.5rem,env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))]'}
             size="icon"
             {...props}>
             <XIcon />

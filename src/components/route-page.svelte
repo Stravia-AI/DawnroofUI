@@ -1,4 +1,5 @@
 <script lang="ts">
+import { getShellContext } from '../utils/shell-context.js'
 import type { HTMLAttributes } from 'svelte/elements'
 import { resourceRows } from '../ui/data-table/row-interaction.js'
 
@@ -24,10 +25,12 @@ let {
   children,
   ...rest
 }: Props = $props()
+const shell = getShellContext()
 </script>
 
 <svelte:element
-  this={variant === 'standalone' ? 'main' : 'div'}
+  this={variant === 'standalone' && shell.ownsMain ? 'main' : 'div'}
+  data-embedded={shell.embedded || undefined}
   bind:this={ref}
   {@attach resource ? resourceRows : undefined}
   data-variant={variant}
@@ -36,7 +39,8 @@ let {
   class={[
     'route-page',
     tabbed && 'route-tabbed',
-    variant === 'standalone' && 'min-h-full bg-background p-(--page-inset) sm:p-[calc(2*var(--page-inset))] [&>:only-child]:m-auto',
+    variant === 'standalone' && 'min-h-full bg-background p-(--page-inset) [&>:only-child]:m-auto',
+    variant === 'standalone' && !shell.embedded && 'sm:p-[calc(2*var(--page-inset))]',
     empty && 'route-page-empty',
     className,
   ]}

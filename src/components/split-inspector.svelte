@@ -1,5 +1,6 @@
 <script lang="ts">
 import { onDestroy, tick, untrack, type Snippet } from 'svelte'
+import { getShellContext } from '../utils/shell-context.js'
 import * as Sheet from '../ui/sheet/index.js'
 import { clampWidth, keyboardWidth } from '../utils/inspector.js'
 
@@ -21,6 +22,7 @@ let {
   inspector: Snippet
 } = $props()
 
+const shell = getShellContext()
 const panelId = $props.id()
 let containerWidth = $state(0)
 const limit = $derived(Math.min(maxWidth, containerWidth - minMainWidth))
@@ -71,11 +73,11 @@ function resize(event: KeyboardEvent) {
 </script>
 
 <div bind:clientWidth={containerWidth} class="split-inspector">
-  <div class="min-w-0 flex-1 overflow-auto dawnroof-scroll">{@render children()}</div>
+  <div class={['min-w-0 flex-1', !shell.scrollRoot && 'overflow-auto dawnroof-scroll']}>{@render children()}</div>
   {#if containerWidth > 0}
     {#if stacked}
       <Sheet.Root bind:open>
-        <Sheet.Content width="{Math.min(containerWidth, maxWidth)}px" {closeLabel}
+        <Sheet.Content to={shell.portalTarget} width="{Math.min(containerWidth, maxWidth)}px" {closeLabel}
           onCloseAutoFocus={(event) => { event.preventDefault(); restore() }}>
           <Sheet.Title class="p-4 font-semibold">{label}</Sheet.Title>
           <div class="inspector dawnroof-scroll">{@render inspector()}</div>

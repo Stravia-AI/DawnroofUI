@@ -1,4 +1,5 @@
 <script lang="ts">
+import { getShellContext } from '../../utils/shell-context.js'
 import * as Sheet from '../sheet/index.js'
 import { cn, type WithElementRef } from '../../utils/utils.js'
 import { SIDEBAR_WIDTH_MOBILE } from './constants.js'
@@ -30,6 +31,7 @@ let {
   collapsible?: 'offcanvas' | 'icon' | 'none'
 } = $props()
 
+const shell = getShellContext()
 const sidebar = useSidebar()
 </script>
 
@@ -46,6 +48,7 @@ const sidebar = useSidebar()
       bind:ref
       data-sidebar="sidebar"
       data-slot="sidebar"
+      to={shell.portalTarget}
       data-mobile="true"
       width="var(--sidebar-width)"
       class={cn('bg-sidebar text-sidebar-foreground [&_[data-slot=sheet-close]]:size-11', className)}
@@ -59,7 +62,7 @@ const sidebar = useSidebar()
         {#if description}<Sheet.Description>{description}</Sheet.Description>{/if}
       </Sheet.Header>
       <div
-        class="flex min-h-0 w-full flex-1 flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)]">
+        class={['flex min-h-0 w-full flex-1 flex-col', !shell.embedded && 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)]']}>
         {@render children?.()}
       </div>
     </Sheet.Content>
@@ -67,7 +70,7 @@ const sidebar = useSidebar()
 {:else}
   <div
     bind:this={ref}
-    class="group peer hidden text-sidebar-foreground md:block"
+    class={['group peer text-sidebar-foreground', !shell.embedded && 'hidden md:block']}
     data-state={sidebar.state}
     data-collapsible={sidebar.state === 'collapsed' ? collapsible : ''}
     data-variant={variant}
@@ -88,7 +91,8 @@ const sidebar = useSidebar()
     <div
       data-slot="sidebar-container"
       class={cn(
-        'absolute top-[var(--sidebar-top,0px)] bottom-0 z-10 hidden w-(--sidebar-width) transition-[inset-inline,width] duration-200 ease-[cubic-bezier(0.2,0,0,1)] md:flex',
+        'absolute top-[var(--sidebar-top,0px)] bottom-0 z-10 w-(--sidebar-width) transition-[inset-inline,width] duration-200 ease-[cubic-bezier(0.2,0,0,1)]',
+        shell.embedded ? 'flex' : 'hidden md:flex',
         side === 'left'
           ? 'start-0 group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]'
           : 'end-0 group-data-[collapsible=offcanvas]:end-[calc(var(--sidebar-width)*-1)]',

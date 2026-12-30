@@ -1,4 +1,5 @@
 <script lang="ts">
+import { getShellContext } from '../../utils/shell-context.js'
 import * as Tooltip from '../tooltip/index.js'
 import { cn, type WithElementRef } from '../../utils/utils.js'
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_ICON } from './constants.js'
@@ -22,6 +23,7 @@ let {
   onOpenChange?: (open: boolean) => void
 } = $props()
 
+const shell = getShellContext()
 setSidebar({
   open: () => open,
   setOpen: (value) => {
@@ -40,7 +42,7 @@ setSidebar({
   <div
     data-slot="sidebar-wrapper"
     style="--sidebar-width: {SIDEBAR_WIDTH}; --sidebar-width-icon: {SIDEBAR_WIDTH_ICON}; {style ?? ''}"
-    class={cn('group/sidebar-wrapper relative overflow-x-clip flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar', className)}
+    class={cn('group/sidebar-wrapper relative overflow-x-clip flex w-full has-data-[variant=inset]:bg-sidebar', shell.embedded ? 'min-h-full' : 'min-h-svh', className)}
     bind:this={ref}
     {...restProps}>
     {@render children?.()}

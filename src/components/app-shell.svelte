@@ -1,4 +1,5 @@
 <script lang="ts">
+import { resolveShellContext, type ShellEmbedNav } from '../utils/shell-context.js'
 import { MediaQuery } from 'svelte/reactivity'
 import type { Snippet } from 'svelte'
 import PanelLeft from '@lucide/svelte/icons/panel-left'
@@ -8,8 +9,14 @@ const id = $props.id()
 let {
   collapsed = $bindable(false), drawerOpen = $bindable(false), mainId = `${id}-main`,
   navLabel = '主导航', skipToContentLabel = '跳到主要内容', closeLabel = '关闭',
+  embedded, embeddedNav = 'none', portalTarget, statusBanners, busy = false,
   headerLeading, headerTrailing, brand, sidebar, sidebarFooter, children,
 }: {
+  embedded?: boolean
+  embeddedNav?: ShellEmbedNav
+  portalTarget?: HTMLElement | null
+  statusBanners?: Snippet
+  busy?: boolean
   collapsed?: boolean
   drawerOpen?: boolean
   mainId?: string
@@ -24,14 +31,22 @@ let {
   children: Snippet
 } = $props()
 
+const shell = resolveShellContext(() => embedded, () => portalTarget)
+const externalScroll = $derived(shell.embedded && !!shell.scrollRoot)
 const desktop = new MediaQuery('(min-width: 48rem)')
-let toggleButton: HTMLButtonElement
+let toggleButton = $state<HTMLButtonElement>()
 $effect(() => {
-  if (desktop.current) drawerOpen = false
+  if (shell.embedded || desktop.current) drawerOpen = false
+})
+
+$effect(() => {
+  if (!shell.ownsShortcuts) return
+  window.addEventListener('keydown', shortcut)
+  return () => window.removeEventListener('keydown', shortcut)
 })
 
 function toggle() {
-  if (desktop.current) collapsed = !collapsed
+  if (shell.embedded || desktop.current) collapsed = !collapsed
   else drawerOpen = !drawerOpen
 }
 
@@ -46,40 +61,61 @@ function shortcut(event: KeyboardEvent) {
 }
 </script>
 
-<svelte:window onkeydown={shortcut} />
-
 {#snippet navigation(compact: boolean)}
   {#if brand}<div class="brand">{@render brand(compact)}</div>{/if}
   <nav class="dawnroof-scroll" aria-label={navLabel} data-compact={compact}>{@render sidebar(compact)}</nav>
   {@render sidebarFooter?.(compact)}
 {/snippet}
 
-<div class="dawnroof-shell" data-collapsed={collapsed}>
-  <a class="skip-to-content sr-only focus:not-sr-only" href="#{mainId}">{skipToContentLabel}</a>
-  <header>
-    <button type="button" bind:this={toggleButton} aria-label={navLabel} aria-expanded={desktop.current ? !collapsed : drawerOpen}
-      class="dawnroof-hit relative grid place-items-center rounded-md hover:bg-accent" onclick={toggle}>
-      <PanelLeft class="size-4" />
-    </button>
-    {@render headerLeading?.()}
-    <div class="ml-auto min-w-0">{@render headerTrailing?.()}</div>
-  </header>
-  <div class="shell-sidebar">{@render navigation(collapsed)}</div>
-  <div class="shell-frame md:rounded-xl">
-    <main id={mainId} tabindex="-1" class="shell-main dawnroof-scroll">
-      <div class="shell-content">{@render children()}</div>
-    </main>
+<div class="dawnroof-shell" data-collapsed={collapsed} data-embedded={shell.embedded ? embeddedNav : undefined} data-external={externalScroll || undefined}>
+  {#if shell.ownsMain}
+    <a class="skip-to-content sr-only focus:not-sr-only" href="#{mainId}">{skipToContentLabel}</a>
+  {/if}
+  {#if !shell.embedded}
+    <header>
+      <button type="button" bind:this={toggleButton} aria-label={navLabel} aria-expanded={desktop.current ? !collapsed : drawerOpen}
+        class="dawnroof-hit relative grid place-items-center rounded-md hover:bg-accent" onclick={toggle}>
+        <PanelLeft class="size-4" />
+      </button>
+      {@render headerLeading?.()}
+      <div class="ml-auto min-w-0">{@render headerTrailing?.()}</div>
+    </header>
+    <div class="shell-sidebar">{@render navigation(collapsed)}</div>
+  {:else}
+    {#if embeddedNav === 'rail'}
+      <div class="rail">
+        <nav class="dawnroof-scroll" aria-label={navLabel} data-compact="true">{@render sidebar(true)}</nav>
+        {@render sidebarFooter?.(true)}
+      </div>
+    {:else if embeddedNav === 'tabs'}
+      <nav class="tabs dawnroof-scroll" aria-label={navLabel}>{@render sidebar(false)}</nav>
+    {/if}
+  {/if}
+  <div class={['shell-frame', !shell.embedded && 'md:rounded-xl']}>
+    <svelte:element this={shell.ownsMain ? 'main' : 'div'} id={shell.ownsMain ? mainId : undefined}
+      tabindex={shell.ownsMain ? -1 : undefined} class={!externalScroll ? 'shell-main dawnroof-scroll' : undefined}>
+      <div class="shell-content" inert={busy && !statusBanners}>
+        {@render statusBanners?.()}
+        {#if statusBanners}
+          <div class="flex min-h-0 flex-1 flex-col" inert={busy}>{@render children()}</div>
+        {:else}
+          {@render children()}
+        {/if}
+      </div>
+    </svelte:element>
   </div>
 </div>
 
+{#if !shell.embedded}
 <Sheet.Root bind:open={drawerOpen}>
-  <Sheet.Content side="left" width="min(20rem, 92vw)" {closeLabel}
+  <Sheet.Content to={shell.portalTarget} side="left" width="min(20rem, 92vw)" {closeLabel}
     class="bg-sidebar [&_[data-slot=sheet-close]]:size-11"
     onCloseAutoFocus={(event) => { event.preventDefault(); toggleButton?.focus() }}>
     <Sheet.Title class="sr-only">{navLabel}</Sheet.Title>
     <div class="drawer">{@render navigation(false)}</div>
   </Sheet.Content>
 </Sheet.Root>
+{/if}
 
 <style>
 .dawnroof-shell {
@@ -151,22 +187,39 @@ nav[data-compact='true'] :global([aria-current='page']::before) { content: none;
 }
 @media (width < 30rem) { header button { width: 2rem; } }
 @media (min-width: 48rem) {
-  .dawnroof-shell {
+  .dawnroof-shell:not([data-embedded]) {
     --shell-target: 2rem;
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   }
-  .dawnroof-shell[data-collapsed='true'] { grid-template-columns: var(--sidebar-width-icon) minmax(0, 1fr); }
+  .dawnroof-shell:not([data-embedded])[data-collapsed='true'] { grid-template-columns: var(--sidebar-width-icon) minmax(0, 1fr); }
   header { grid-column: 2; }
   .shell-sidebar { display: flex; flex-direction: column; grid-area: 1 / 1 / 3 / 2; }
-  .shell-frame {
+  .dawnroof-shell:not([data-embedded]) > .shell-frame {
     margin-inline-end: var(--shell-gutter);
     margin-bottom: var(--shell-gutter);
     border: 0;
     box-shadow: 0 1px 2px rgb(17 20 23 / 0.04), 0 6px 20px -6px rgb(17 20 23 / 0.07);
   }
-  :global(.dark) .shell-frame {
+  :global(.dark) .dawnroof-shell:not([data-embedded]) > .shell-frame {
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.055),
       0 1px 2px rgb(0 0 0 / 0.25), 0 8px 24px -8px rgb(0 0 0 / 0.45);
   }
 }
+.dawnroof-shell[data-embedded] {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  grid-template-rows: minmax(0, 1fr);
+  container: embedded-shell / inline-size;
+}
+[data-embedded] > .shell-frame { border: 0; }
+[data-embedded='rail'] { grid-template-columns: var(--sidebar-width-icon, 3rem) minmax(0, 1fr); }
+.dawnroof-shell[data-embedded='tabs'] { grid-template-rows: auto minmax(0, 1fr); }
+.rail { display: flex; flex-direction: column; min-height: 0; }
+.tabs { display: flex; overflow-y: hidden; white-space: nowrap; padding-block: .25rem; }
+.tabs :global(> *) { flex: none; }
+@container embedded-shell (min-width: 48rem) {
+  .rail, .tabs { --shell-target: 2rem; }
+}
+.dawnroof-shell[data-external], [data-external] > .shell-frame { overflow: visible; }
 </style>

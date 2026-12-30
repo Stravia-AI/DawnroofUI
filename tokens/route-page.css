@@ -30,6 +30,8 @@
     }
   }
 
+  .route-page[data-embedded][data-variant='canvas'] { min-height: 0; flex-basis: auto; }
+
   @container shell-content (min-width: 68rem) {
     .route-page[data-variant='split'] {
       flex-basis: 0;
@@ -37,7 +39,7 @@
     }
   }
   @media (min-width: 68rem) {
-    .route-page[data-variant='split']:not(.shell-content *) {
+    .route-page[data-variant='split']:not(.shell-content *, [data-embedded]) {
       flex-basis: 0;
       min-height: 32rem;
     }
