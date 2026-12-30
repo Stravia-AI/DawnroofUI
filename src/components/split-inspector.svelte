@@ -6,8 +6,9 @@ import { clampWidth, keyboardWidth } from '../utils/inspector.js'
 
 let {
   open = $bindable(false), width = $bindable(440), minWidth = 360, maxWidth = 760, minMainWidth = 288,
-  label, closeLabel = '关闭', onwidthcommit, onlayout, returnFocusTo, children, inspector,
+  keepAlive = false, label, closeLabel = '关闭', onwidthcommit, onlayout, returnFocusTo, children, inspector,
 }: {
+  keepAlive?: boolean
   open?: boolean
   width?: number
   minWidth?: number
@@ -32,6 +33,16 @@ let drag = $state<{ pointer: number; start: number; initial: number; handle: HTM
 let opener: Element | null
 let panel = $state<HTMLElement>()
 let handle = $state<HTMLDivElement>()
+let retained = $state<HTMLDivElement>()
+
+// 移动同一棵检查器子树，不因断点或开关重建视频和表单。
+function moveInspector(target: HTMLElement) {
+  const content = retained
+  const home = content?.parentElement
+  if (!content || !home) return
+  target.append(content)
+  return () => { home.append(content) }
+}
 
 $effect.pre(() => {
   const active = document.activeElement
@@ -73,14 +84,18 @@ function resize(event: KeyboardEvent) {
 </script>
 
 <div bind:clientWidth={containerWidth} class="split-inspector">
-  <div class={['min-w-0 flex-1', !shell.scrollRoot && 'overflow-auto dawnroof-scroll']}>{@render children()}</div>
+  <div class={['min-w-0 flex-1', !shell.scrollRoot && 'shell-main overflow-auto dawnroof-scroll']}>{@render children()}</div>
   {#if containerWidth > 0}
     {#if stacked}
       <Sheet.Root bind:open>
         <Sheet.Content to={shell.portalTarget} width="{Math.min(containerWidth, maxWidth)}px" {closeLabel}
           onCloseAutoFocus={(event) => { event.preventDefault(); restore() }}>
           <Sheet.Title class="p-4 font-semibold">{label}</Sheet.Title>
-          <div class="inspector dawnroof-scroll">{@render inspector()}</div>
+          {#if keepAlive}
+            <div class="inspector dawnroof-scroll" {@attach moveInspector}></div>
+          {:else}
+            <div class="inspector dawnroof-scroll">{@render inspector()}</div>
+          {/if}
         </Sheet.Content>
       </Sheet.Root>
     {:else if open}
@@ -99,7 +114,12 @@ function resize(event: KeyboardEvent) {
         onpointerup={(event) => { if (drag?.pointer === event.pointerId) stopResize() }}
         onpointercancel={(event) => { if (drag?.pointer === event.pointerId) stopResize(false) }}
         onlostpointercapture={(event) => { if (drag?.pointer === event.pointerId) stopResize(false) }}></div>
-      <aside bind:this={panel} id={panelId} aria-label={label} style:width="{applied}px" class="inspector dawnroof-scroll">{@render inspector()}</aside>
+    {/if}
+    {#if keepAlive || (!stacked && open)}
+      <aside bind:this={panel} id={panelId} aria-label={label} hidden={stacked || !open} inert={stacked || !open}
+        style:width="{applied}px" class="inspector dawnroof-scroll">
+        {#if keepAlive}<div bind:this={retained}>{@render inspector()}</div>{:else}{@render inspector()}{/if}
+      </aside>
     {/if}
   {/if}
 </div>

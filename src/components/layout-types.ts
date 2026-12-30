@@ -1,3 +1,13 @@
+import type { Snippet } from 'svelte'
+
+export interface BottomNavItem {
+  id: string
+  label: string
+  icon?: Snippet
+  badge?: string | number
+  dot?: boolean
+}
+
 export interface RouteTabItem {
   id: string
   label: string
