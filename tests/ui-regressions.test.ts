@@ -23,6 +23,56 @@ plugin({
   },
 })
 
+async function shellHtml(props: Record<string, unknown>) {
+  const { default: Family } = await import('./shell-family.svelte')
+  return render(Family, { props }).body
+}
+
+const standalone = 'data-mode="standalone" data-main="true" data-shortcuts="true"'
+const embedded = 'data-mode="embedded" data-main="false" data-shortcuts="false"'
+
+test('壳层默认独立，宿主下发内嵌权限，显式属性覆盖后继续向下传播', async () => {
+  expect(await shellHtml({ sample: 'context' })).toContain(standalone)
+  expect(await shellHtml({ sample: 'context', host: true })).toContain(embedded)
+  expect(await shellHtml({ embedded: true })).toContain(embedded)
+  expect(await shellHtml({ host: true, embedded: false })).toContain(standalone)
+})
+
+test('AppShell 默认保留地标、跳转链接、品牌与导航', async () => {
+  const html = await shellHtml({})
+  for (const text of ['<main', 'skip-to-content', '主品牌', '展开导航', '全局告警']) expect(html).toContain(text)
+})
+
+test('内嵌 AppShell 只有指定的二级导航，告警位于锁定内容外', async () => {
+  for (const embeddedNav of ['none', 'rail', 'tabs']) {
+    const html = await shellHtml({ host: true, embeddedNav })
+    for (const text of ['<main', 'skip-to-content', '<header', '主品牌']) expect(html).not.toContain(text)
+    expect(html.includes('图标轨')).toBe(embeddedNav === 'rail')
+    expect(html.includes('展开导航')).toBe(embeddedNav === 'tabs')
+    expect(html).toMatch(/全局告警[\s\S]*? inert[\s\S]*?data-mode="embedded"/)
+  }
+})
+
+test('三种壳共用内嵌权限、inert 和移动导航语义', async () => {
+  for (const host of [false, true]) {
+    const html = await shellHtml({ sample: 'family', host })
+    expect(html.match(/<main\b/g) ?? []).toHaveLength(host ? 0 : 3)
+    expect(html.includes('顶栏品牌')).toBe(!host)
+    expect(html.split(host ? embedded : standalone)).toHaveLength(4)
+    expect(html.match(/ inert\b/g)).toHaveLength(3)
+    expect(html).toContain('家庭设备')
+    expect(html).toContain('aria-current="page"')
+    expect(html.includes('safe-area-inset-bottom')).toBe(!host)
+  }
+})
+
+test('RoutePage、SidebarInset 与 Provider 在宿主下让出地标和视口高度', async () => {
+  const html = await shellHtml({ sample: 'containers', host: true })
+  expect(html).not.toContain('<main')
+  expect(html).not.toContain('min-h-svh')
+  expect(html).toMatch(/data-slot="sidebar-wrapper"[^>]*min-h-full/)
+})
+
 test('复合组件 SSR 传递标签、选择状态与辅助语义，虚拟日志不预渲染所有行', async () => {
   const { default: Components } = await import('./extracted-components.svelte')
   const html = render(Components).body.replaceAll('<!---->', '')

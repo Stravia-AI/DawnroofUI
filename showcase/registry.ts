@@ -14,9 +14,73 @@ export const entries: Entry[] = [
     id: 'app-shell', name: 'AppShell', zh: '应用外壳', group: '外壳与布局',
     description: '在桌面折叠侧栏，在窄屏打开抽屉。可用 Ctrl+B 切换。',
     props: [
+      ['embedded', 'boolean', '继承', '显式值优先于宿主'],
+      ['embeddedNav', 'none | rail | tabs', 'none', '内嵌时的二级导航'],
+      ['statusBanners', 'Snippet', '—', '内容上方的通知条'],
+      ['busy', 'boolean', 'false', '锁定操作内容，不锁定通知条'],
       ['sidebar', 'Snippet<[boolean]>', '必填', '接收折叠状态'],
       ['collapsed', 'boolean', 'false', '桌面侧栏收起'],
       ['drawerOpen', 'boolean', 'false', '移动抽屉展开'],
+    ],
+  },
+  {
+    id: 'shell-embed-host', name: 'ShellEmbedHost', zh: '内嵌宿主', group: '外壳与布局',
+    description: '将 HomeFlow 放进 NAS 窗格，切换同一应用的独立外壳、无导航、图标轨与水平导航。',
+    props: [
+      ['scopeOverlays', 'boolean', 'false', '将壳层抽屉限定在本窗格'],
+      ['portalTarget', 'HTMLElement | null', '—', '抽屉挂载点，需为定位容器'],
+      ['scrollRoot', 'HTMLElement | null', '—', '交由外层滚动并定位吸顶页签'],
+      ['ownsMain / ownsShortcuts', 'boolean', 'false', '分别授权主地标和全局快捷键'],
+    ],
+  },
+  {
+    id: 'top-nav-shell', name: 'TopNavShell', zh: '顶栏模块壳', group: '外壳与布局',
+    description: '窄屏自动换行。切换模块保留输入，应用配置后可在倒计时条内取消。',
+    props: [
+      ['brand / nav / headerTrailing', 'Snippet', '—', '顶栏品牌、模块和操作区'],
+      ['sticky', 'boolean', 'true', '固定顶栏'],
+      ['identity / statusBanners', 'Snippet', '—', '身份与通知区'],
+      ['busy', 'boolean', 'false', '锁定主区'],
+      ['embedded', 'boolean', '继承', '隐藏顶栏，使用宿主高度'],
+    ],
+  },
+  {
+    id: 'explorer-shell', name: 'ExplorerShell', zh: '资源管理壳', group: '外壳与布局',
+    description: '选择数据集与目录，拖动分隔条调整详情宽度。窄窗格内资源树与详情改用抽屉。',
+    props: [
+      ['sidebar / inspector', 'Snippet', '—', '资源树与详情'],
+      ['sidebarWidth', 'string', '15rem', '桌面树栏宽度'],
+      ['collapsed / sidebarOpen', 'boolean', 'false', '桌面折叠与窄屏抽屉分别绑定'],
+      ['inspectorOpen', 'boolean', 'false', '显示详情'],
+      ['keepAlive', 'boolean', 'false', '隐藏时保留详情 DOM'],
+      ['embedded', 'boolean', '继承', '使用宿主高度与地标'],
+    ],
+  },
+  {
+    id: 'mobile-shell', name: 'MobileShell', zh: '移动应用壳', group: '外壳与布局',
+    description: '在 390px 窗格内切换页面，点击灯具打开半屏控制面板。',
+    props: [
+      ['header / bottomNav', 'Snippet', '—', '顶部与底部栏'],
+      ['sheet', 'Snippet', '—', '底部控制面板'],
+      ['sheetOpen', 'boolean', 'false', '控制面板展开状态'],
+      ['sheetHeight', 'string', '50%', '面板高度'],
+      ['embedded', 'boolean', '继承', '使用宿主安全区'],
+    ],
+  },
+  {
+    id: 'mobile-app-bar', name: 'MobileAppBar', zh: '移动顶栏', group: '外壳与布局',
+    description: '在标题两侧放置触控操作，独立使用时避让顶部安全区。',
+    props: [
+      ['title / subtitle', 'string', '—', '主副标题'],
+      ['leading / titleSlot / trailing', 'Snippet', '—', '前置、标题与后置内容'],
+    ],
+  },
+  {
+    id: 'bottom-nav', name: 'BottomNav', zh: '底部导航', group: '外壳与布局',
+    description: '在三到五个主页面间切换，可用徽标或圆点提示更新。',
+    props: [
+      ['items', 'BottomNavItem[]', '必填', '图标、标签与提示'],
+      ['current', 'string', '—', '当前页面标识，可双向绑定'],
     ],
   },
   {
