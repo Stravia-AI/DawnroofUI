@@ -39,10 +39,11 @@ let width = $state(0)
 const narrow = $derived(width > 0 && width < 768)
 </script>
 
-<div bind:clientWidth={width} class={['explorer-shell flex min-w-0 flex-col bg-background tabular-nums',
-  external ? 'min-h-full' : shell.embedded ? 'h-full min-h-0' : 'standalone h-dvh min-h-0']}>
+<div bind:clientWidth={width} class={['explorer-shell flex min-w-0 flex-col tabular-nums',
+  shell.embedded ? 'embedded bg-background' : 'standalone bg-sidebar',
+  external ? 'min-h-full' : shell.embedded ? 'h-full min-h-0' : 'h-dvh min-h-0']}>
   {#if sidebar || inspector || headerLeading || headerTrailing}
-    <div class="toolbar flex min-h-11 shrink-0 items-center gap-2 border-b px-2">
+    <div class="toolbar flex h-10 shrink-0 items-center gap-2 px-2">
       {#if sidebar}
         <button type="button" aria-label={sidebarLabel} aria-expanded={narrow ? sidebarOpen : !collapsed}
           onclick={() => { if (narrow) sidebarOpen = !sidebarOpen; else collapsed = !collapsed }}>
@@ -63,10 +64,11 @@ const narrow = $derived(width > 0 && width < 768)
     class={external ? 'min-h-0 flex-auto' : 'min-h-0 flex-1'} style="--sidebar-width: {sidebarWidth}">
     {#if sidebar}
       <Sidebar.Root title={sidebarLabel} {closeLabel}>
-        <Sidebar.Content inert={!narrow && collapsed} class="dawnroof-scroll border-r">{@render sidebar()}</Sidebar.Content>
+        <Sidebar.Content inert={!narrow && collapsed} class={['dawnroof-scroll gap-0.5 p-2', shell.embedded && 'border-r']}>{@render sidebar()}</Sidebar.Content>
       </Sidebar.Root>
     {/if}
-    <svelte:element this={shell.ownsMain ? 'main' : 'div'} inert={busy} class="flex min-h-0 min-w-0 flex-1">
+    <svelte:element this={shell.ownsMain ? 'main' : 'div'} inert={busy}
+      class={['workspace flex min-h-0 min-w-0 flex-1 bg-background', !shell.embedded && !narrow && 'floating overflow-clip rounded-xl border border-border']}>
       {#if inspector}
         <SplitInspector bind:open={inspectorOpen} bind:width={inspectorWidth} label={inspectorLabel} {inspector} {keepAlive} {busy} {closeLabel}>
           <div class="shell-content">{@render children()}</div>
@@ -80,11 +82,21 @@ const narrow = $derived(width > 0 && width < 768)
 
 <style>
 .standalone { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-.toolbar {
-  background: var(--shell-topbar-bg, var(--shell-chrome-bg));
-  color: var(--shell-topbar-fg, var(--foreground));
-  border-color: var(--shell-topbar-border, var(--border));
+.embedded {
+  --sidebar-surface: color-mix(in oklch, var(--rail) 45%, var(--card));
 }
-button { display: grid; place-items: center; width: 44px; height: 44px; }
+.toolbar {
+  background: var(--shell-topbar-bg, transparent);
+  color: var(--shell-topbar-fg, var(--foreground));
+}
+.embedded .toolbar { border-bottom: 1px solid var(--shell-topbar-border, var(--border)); }
+button { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: var(--radius-md); }
+button:hover { background: var(--accent); }
+.floating { margin: 0 var(--shell-gutter) var(--shell-gutter) 0; box-shadow: var(--elevation-card); }
+:global(.dark) .floating { box-shadow: inset 0 1px 0 rgb(255 255 255 / .055), var(--elevation-card); }
+.workspace {
+  --inspector-surface: color-mix(in oklch, var(--card) 64%, transparent);
+  --inspector-divider: color-mix(in oklch, var(--border) 75%, transparent);
+}
 .shell-content { container: shell-content / inline-size; min-width: 0; }
 </style>

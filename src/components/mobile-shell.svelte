@@ -6,7 +6,7 @@ import MobileAppBar from './mobile-app-bar.svelte'
 
 let {
   embedded, portalTarget, title, subtitle, header, statusBanners, children, bottomNav, busy = false,
-  sheet, sheetOpen = $bindable(false), sheetTitle = '控制', sheetHeight = '50%', closeLabel = '关闭',
+  sheet, sheetOpen = $bindable(false), sheetTitle = '控制', sheetHeight = 'auto', closeLabel = '关闭',
 }: {
   embedded?: boolean
   portalTarget?: HTMLElement | null
@@ -41,9 +41,11 @@ const external = $derived(shell.embedded && !!shell.scrollRoot)
 {#if sheet}
   <Sheet.Root bind:open={sheetOpen}>
     <Sheet.Content side="bottom" to={shell.portalTarget} scoped={shell.scopeOverlays} {closeLabel} style="height: {sheetHeight}"
-      class="rounded-t-xl [&_[data-slot=sheet-close]]:size-11">
-      <Sheet.Title class="p-5 pe-14! font-semibold">{sheetTitle}</Sheet.Title>
-      <div class="dawnroof-scroll min-h-0 flex-1 overflow-auto px-5" style:padding-bottom={shell.embedded ? undefined : 'env(safe-area-inset-bottom)'}>
+      class="rounded-t-2xl [&_[data-slot=sheet-close]]:size-11 [&_[data-slot=sheet-close]]:top-3.5">
+      <div aria-hidden="true" class="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-border/90"></div>
+      <Sheet.Title class="flex min-h-11 shrink-0 items-center px-5 pe-14! text-[17px] font-semibold tracking-tight">{sheetTitle}</Sheet.Title>
+      <div class="dawnroof-scroll min-h-0 overflow-auto px-5 pt-2"
+        style:padding-bottom={shell.embedded ? '1.5rem' : 'calc(1.5rem + env(safe-area-inset-bottom))'}>
         {@render sheet()}
       </div>
     </Sheet.Content>

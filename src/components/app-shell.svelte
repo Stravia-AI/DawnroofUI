@@ -211,15 +211,49 @@ nav[data-compact='true'] :global([aria-current='page']::before) { content: none;
   padding: 0;
   grid-template-rows: minmax(0, 1fr);
   container: embedded-shell / inline-size;
+  background: transparent;
 }
 [data-embedded] > .shell-frame { border: 0; }
 [data-embedded='rail'] { grid-template-columns: var(--sidebar-width-icon, 3rem) minmax(0, 1fr); }
 .dawnroof-shell[data-embedded='tabs'] { grid-template-rows: auto minmax(0, 1fr); }
-.rail { display: flex; flex-direction: column; min-height: 0; }
-.tabs { display: flex; overflow-y: hidden; white-space: nowrap; padding-block: .25rem; }
+.rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: color-mix(in oklch, var(--rail) 45%, var(--card));
+  border-inline-end: 1px solid var(--border);
+}
+.rail nav { display: flex; flex-direction: column; align-items: center; gap: .375rem; padding: .625rem 0; }
+.rail :global(:is(button, a)) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  border-radius: var(--radius);
+}
+.rail :global(:is(button, a):hover) { background: var(--accent); }
+.tabs {
+  display: flex;
+  gap: 1.5rem;
+  overflow-y: hidden;
+  white-space: nowrap;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+}
 .tabs :global(> *) { flex: none; }
+.tabs :global(:is(button, a)) { color: var(--muted-foreground); outline-offset: -3px; }
+.tabs :global(:is(button, a):hover) { color: var(--foreground); }
+.tabs :global([aria-current='page']) {
+  color: var(--brand);
+  background: transparent;
+  border-radius: 0;
+  box-shadow: inset 0 -2px currentColor;
+}
 @container embedded-shell (min-width: 48rem) {
-  .rail, .tabs { --shell-target: 2rem; }
+  .tabs { padding-inline: 1.5rem; }
 }
 .dawnroof-shell[data-external] {
   height: auto;

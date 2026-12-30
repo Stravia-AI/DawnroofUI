@@ -27,7 +27,7 @@ setShellContext({
 })
 </script>
 
-<div bind:this={host} class={['shell-embed-host relative w-full min-w-0', scrollRoot ? 'min-h-full' : 'h-full min-h-0',
+<div bind:this={host} style:--shell-sticky-offset={scrollRoot ? undefined : '0px'} class={['shell-embed-host relative w-full min-w-0', scrollRoot ? 'min-h-full' : 'h-full min-h-0',
   scopeOverlays && !scrollRoot && portalTarget === undefined && 'isolate overflow-clip', className]}>
   {@render children()}
 </div>
@@ -39,7 +39,6 @@ setShellContext({
   --sidebar-width-icon: 3rem;
   --shell-titlebar-height: 2.5rem;
   --sticky-tabs-height: 0px;
-  --shell-sticky-offset: 0px;
   --content-max-width: none;
 }
 </style>

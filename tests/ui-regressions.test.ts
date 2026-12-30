@@ -67,6 +67,12 @@ test('外部滚动时不裁切长文档，也不创建第二个主滚动区', as
   }
 })
 
+test('仅独立滚动的内嵌窗格重置吸顶偏移，外滚窗格继承宿主顶栏高度', async () => {
+  const props = { host: true, sample: 'context' }
+  expect(await shellHtml(props)).toMatch(/--shell-sticky-offset:\s*0px/)
+  expect(await shellHtml({ ...props, scrollRoot: { id: 'outer' } })).not.toContain('--shell-sticky-offset')
+})
+
 test('移动顶栏没有标题时不输出空标题；底栏支持链接和圆点读屏文案', async () => {
   const html = await shellHtml({ sample: 'primitives' })
   expect(html).not.toContain('<h1')

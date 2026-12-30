@@ -73,8 +73,8 @@ const confined = $derived(scoped && !!to)
         {#snippet child({ props })}
           <Button
             variant="ghost"
-            class={['absolute', !to && side !== 'bottom' ? 'top-[max(0.5rem,env(safe-area-inset-top))]' : 'top-2',
-              to ? 'right-2' : 'right-[max(0.5rem,env(safe-area-inset-right))]']}
+            class={['absolute', !confined && side !== 'bottom' ? 'top-[max(0.5rem,env(safe-area-inset-top))]' : 'top-2',
+              confined ? 'right-2' : 'right-[max(0.5rem,env(safe-area-inset-right))]']}
             size="icon"
             {...props}>
             <XIcon />

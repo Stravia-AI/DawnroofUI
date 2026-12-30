@@ -63,7 +63,7 @@ export const entries: Entry[] = [
       ['header / bottomNav', 'Snippet', '—', '顶部与底部栏'],
       ['sheet', 'Snippet', '—', '底部控制面板'],
       ['sheetOpen', 'boolean', 'false', '控制面板展开状态'],
-      ['sheetHeight', 'string', '50%', '面板高度'],
+      ['sheetHeight', 'string', 'auto', '默认贴合内容，也可指定面板高度'],
       ['embedded', 'boolean', '继承', '使用宿主安全区'],
     ],
   },

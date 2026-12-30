@@ -127,7 +127,7 @@ function resize(event: KeyboardEvent) {
 <style>
 .split-inspector { display: flex; min-width: 0; min-height: 0; flex: 1; }
 .inspector { container: inspector / inline-size; min-height: 0; overflow: auto; }
-aside.inspector { flex-shrink: 0; }
+aside.inspector { flex-shrink: 0; background: var(--inspector-surface, transparent); }
 .handle {
   --hit: 14px;
   position: relative;
@@ -143,8 +143,8 @@ aside.inspector { flex-shrink: 0; }
   position: absolute;
   inset: 0 auto 0 50%;
   width: 1px;
-  background: var(--border);
+  background: var(--inspector-divider, var(--border));
 }
-.handle:is(:hover, :focus, [data-dragging='true'])::before { width: 2px; background: var(--brand); }
+.handle:is(:hover, :focus, [data-dragging='true'])::before { width: 2px; background: var(--brand-mid); }
 @media (pointer: coarse) { .handle { --hit: 28px; } }
 </style>

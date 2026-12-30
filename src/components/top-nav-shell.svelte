@@ -22,7 +22,7 @@ let headerHeight = $state(0)
 const external = $derived(shell.embedded && !!shell.scrollRoot)
 </script>
 
-<div style:--shell-sticky-offset="{sticky && !shell.embedded ? headerHeight : 0}px"
+<div style:--shell-sticky-offset={external ? undefined : `${sticky && !shell.embedded ? headerHeight : 0}px`}
   class={['top-nav-shell min-w-0 bg-background tabular-nums',
     external ? 'min-h-full' : shell.embedded ? 'h-full min-h-0' : 'standalone h-dvh min-h-0',
     !external && 'shell-main dawnroof-scroll overflow-auto']}>
@@ -36,7 +36,7 @@ const external = $derived(shell.embedded && !!shell.scrollRoot)
     </header>
   {/if}
   <div class="inner">
-    {@render identity?.()}
+    {#if identity}<div class="mb-1 pt-5 text-sm text-muted-foreground">{@render identity()}</div>{/if}
     {@render statusBanners?.()}
     <svelte:element this={shell.ownsMain ? 'main' : 'div'} inert={busy} class="shell-content min-w-0 py-4">
       {@render children()}
@@ -62,9 +62,13 @@ header {
   color: var(--shell-topbar-fg, var(--foreground));
   border-bottom: 1px solid var(--shell-topbar-border, var(--border));
 }
-nav { display: flex; min-width: 0; overflow-x: auto; white-space: nowrap; }
+nav { display: flex; align-self: stretch; min-width: 0; overflow-x: auto; white-space: nowrap; }
 header :global(:is(a,button)) { flex: none; min-height: 2.75rem; min-width: 2.75rem; outline-offset: -3px; }
-nav :global([aria-current='page']) { color: var(--shell-topbar-active, var(--brand)); box-shadow: inset 0 -2px currentColor; }
+nav :global([aria-current='page']) {
+  color: var(--shell-topbar-accent, var(--shell-topbar-active, var(--primary)));
+  font-weight: 600;
+  box-shadow: inset 0 -2px currentColor;
+}
 @container top-nav (width < 40rem) {
   header .inner { flex-wrap: wrap; }
   nav { order: 1; flex-basis: 100%; }
