@@ -4,13 +4,17 @@ export const inputGroupAddonVariants = tv({
   base: "h-auto gap-2 py-1.5 text-sm font-medium text-muted-foreground group-data-disabled/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4 flex cursor-text items-center justify-center select-none",
   variants: {
     align: {
-      'inline-start': 'pl-2 has-[>button]:py-0 has-[>button]:pl-1.5 has-[>kbd]:ml-[-0.15rem] order-first',
-      'inline-end': 'pr-2 has-[>button]:py-0 has-[>button]:pr-1.5 has-[>kbd]:mr-[-0.15rem] order-last',
+      'inline-start': 'pl-2 has-[>button]:pl-0.75 has-[>kbd]:ml-[-0.15rem] order-first',
+      'inline-end': 'pr-2 has-[>button]:pr-0.75 has-[>kbd]:mr-[-0.15rem] order-last',
       'block-start':
         'px-2.5 pt-2 group-has-[>input]/input-group:pt-2 [.border-b]:pb-2 order-first w-full justify-start',
       'block-end': 'px-2.5 pb-2 group-has-[>input]/input-group:pb-2 [.border-t]:pt-2 order-last w-full justify-start',
     },
   },
+  compoundVariants: [{
+    align: ['inline-start', 'inline-end'],
+    class: 'has-[>button]:gap-1 has-[>button]:py-0 [&>button]:h-6 [&>button]:rounded-sm [&>button]:py-0 [&>button:focus-visible]:-outline-offset-2',
+  }],
   defaultVariants: { align: 'inline-start' },
 })
 

@@ -3,6 +3,7 @@ import { Button } from '../ui/button/index.js'
 import { copyText } from '../utils/clipboard.js'
 
 interface Props {
+  inline?: boolean
   text: string
   copyLabel: string
   copiedLabel?: string
@@ -12,7 +13,7 @@ interface Props {
 }
 
 let {
-  text, copyLabel, copiedLabel = 'Copied', copyErrorLabel = 'Copy failed', onCopied, onCopyError,
+  inline = false, text, copyLabel, copiedLabel = 'Copied', copyErrorLabel = 'Copy failed', onCopied, onCopyError,
 }: Props = $props()
 let feedback = $derived(text ? copyLabel : '')
 let pending = $state(false)
@@ -34,7 +35,14 @@ async function copy(trigger: HTMLElement) {
 }
 </script>
 
-<Button type="button" size="sm" variant="outline" disabled={pending || !text}
+<Button type="button" size={inline ? 'xs' : 'sm'} variant={inline ? 'secondary' : 'outline'} disabled={pending || !text}
   onclick={(event) => copy(event.currentTarget)}>
-  <span aria-live="polite">{feedback || copyLabel}</span>
+  <span class="grid place-items-center *:col-start-1 *:row-start-1">
+    {#if inline}
+      <span aria-hidden="true" class="invisible">{copyLabel}</span>
+      <span aria-hidden="true" class="invisible">{copiedLabel}</span>
+      <span aria-hidden="true" class="invisible">{copyErrorLabel}</span>
+    {/if}
+    <span aria-live="polite">{feedback || copyLabel}</span>
+  </span>
 </Button>

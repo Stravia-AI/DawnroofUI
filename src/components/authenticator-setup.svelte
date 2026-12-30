@@ -64,7 +64,7 @@ const ready = $derived(canSubmit(code))
       <label class="text-sm font-medium" for={id}>{secretLabel}</label>
       <SecretInput {id} readonly autocomplete="off" value={secret} resetKey={secret} {showLabel} {hideLabel}>
         {#snippet actions()}
-          <CopyAction text={secret} {copyLabel} {copiedLabel} {copyErrorLabel} {onCopied} {onCopyError} />
+          <CopyAction inline text={secret} {copyLabel} {copiedLabel} {copyErrorLabel} {onCopied} {onCopyError} />
         {/snippet}
       </SecretInput>
     </div>

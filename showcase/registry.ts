@@ -151,7 +151,7 @@ export const entries: Entry[] = [
     description: '输入六位数字，观察自动提交与错误反馈。',
     props: [
       ['class', 'string', '—', '外层样式，默认最大宽度 max-w-sm'],
-      ['secret', 'string', '必填', '设置文本'],
+      ['secret', 'string', '必填', '用于手动绑定验证器的密钥'],
       ['autoSubmit', 'boolean', 'true', '填满后提交'],
       ['onSubmit', '(code:string)=>unknown', '必填', '提交回调'],
     ],
