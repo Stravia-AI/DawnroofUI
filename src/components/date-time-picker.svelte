@@ -4,6 +4,10 @@ import CalendarIcon from '@lucide/svelte/icons/calendar'
 import ClockIcon from '@lucide/svelte/icons/clock'
 import MinusIcon from '@lucide/svelte/icons/minus'
 import PlusIcon from '@lucide/svelte/icons/plus'
+import ChevronUpIcon from '@lucide/svelte/icons/chevron-up'
+import ChevronDownIcon from '@lucide/svelte/icons/chevron-down'
+import { clockParts, pickerSelection, timePresets } from '../internal/date-time-picker.js'
+import DaylightRuler from '../internal/daylight-ruler.svelte'
 import { parseDate, type DateValue } from '@internationalized/date'
 import { Button } from '../ui/button/index.js'
 import { Calendar } from '../ui/calendar/index.js'
@@ -73,6 +77,7 @@ let open = $state(false)
 let day = $state.raw<DateValue>()
 let clock = $state<string[]>([])
 let active = $state(0)
+const presets = $derived(timePresets(seconds, minuteStep))
 const units = $derived([
   { label: text.hour, limit: 24, step: 1 },
   { label: text.minute, limit: 60, step: minuteStep },
@@ -86,35 +91,26 @@ function partValid(index: number) {
 }
 
 function adjust(index: number, direction: 1 | -1) {
+  active = index
   const { limit, step } = units[index]
   const current = partValid(index) ? Number(clock[index]) : 0
   clock[index] = String((current + direction * step + limit) % limit).padStart(2, '0')
 }
 
-function setDraft(source: string) {
+function setDraft(source: string, shortcut = false) {
   const [date, time] = source.split('T')
   day = parseDate(date)
-  clock = time.split(':')
-  clock[1] = String(Math.floor(Number(clock[1]) / minuteStep) * minuteStep).padStart(2, '0')
-  if (seconds) clock[2] ??= '00'
+  clock = clockParts(time, seconds, minuteStep, shortcut)
 }
 
-const selection = $derived.by(() => {
-  if (type !== 'date' && !units.every((_, i) => partValid(i))) return undefined
-  const time = clock.map(part => part.padStart(2, '0')).join(':')
-  if (type === 'time') return isLocalTime(time, seconds) ? time : undefined
-  if (!day) return undefined
-  if (type === 'date') return day.toString()
-  const candidate = `${day}T${time}`
-  return Number.isFinite(localTimestamp(candidate, seconds)) ? candidate : undefined
-})
+const selection = $derived(pickerSelection(type, day?.toString(), clock, minuteStep, seconds))
 
 function changeOpen(next: boolean) {
   if (next === open) return
   if (next) {
     active = 0
     const now = localDateTime(new Date(), seconds)
-    if (!value || malformed) setDraft(now)
+    if (!value || malformed) setDraft(now, true)
     else if (type === 'date') setDraft(`${value}T00:00`)
     else if (type === 'time') setDraft(`${now.slice(0, 10)}T${value}`)
     else setDraft(value)
@@ -177,58 +173,81 @@ function commit(selection: string) {
         fixedWeeks
         initialFocus
         preventDeselect
-        class="p-0 [--cell-size:var(--picker-cell)] [&_div:has(>[data-calendar-header])]:gap-1 [&_tbody_tr]:mt-0.5" />
+        class="mx-auto p-0 [--cell-size:1.875rem] [&_div:has(>[data-calendar-header])]:gap-1 [&_tbody_tr]:mt-0" />
     {/if}
     {#if type !== 'date'}
-      <div role="group" aria-label={label} class="flex min-w-49 items-center justify-between gap-1 rounded-lg border border-input bg-card p-0.5 tabular-nums">
-        <Button variant="ghost" size="icon-sm" aria-label="− {units[active].label}" onclick={() => adjust(active, -1)}>
-          <MinusIcon />
-        </Button>
-        {#each units as unit, index (index)}
-          {@const valid = partValid(index)}
-          {#if index > 0}<span aria-hidden="true" class="text-muted-foreground">:</span>{/if}
-          <input
-            role="spinbutton"
-            inputmode="numeric"
-            maxlength="2"
-            autocomplete="off"
-            aria-label={unit.label}
-            aria-valuemin={0}
-            aria-valuemax={unit.limit - unit.step}
-            aria-valuenow={valid ? Number(clock[index]) : undefined}
-            aria-invalid={!valid}
-            data-active={active === index || undefined}
-            class="h-7 w-8 rounded-md text-center text-base font-medium hover:bg-accent data-[active]:bg-brand-soft data-[active]:text-brand focus:outline-2 focus:outline-ring aria-invalid:text-destructive"
-            bind:value={clock[index]}
-            onfocus={event => { active = index; event.currentTarget.select() }}
-            onclick={event => event.currentTarget.select()}
-            onblur={() => { if (valid) clock[index] = clock[index].padStart(2, '0') }}
-            onkeydown={async event => {
-              if (event.isComposing) return
-              if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-                event.preventDefault()
-                const field = event.currentTarget
-                adjust(index, event.key === 'ArrowUp' ? 1 : -1)
-                await tick()
-                field.select()
-              } else if (event.key === 'Enter') {
-                event.preventDefault()
-                if (selection !== undefined) commit(selection)
-              }
-            }} />
-        {/each}
-        <Button variant="ghost" size="icon-sm" aria-label="+ {units[active].label}" onclick={() => adjust(active, 1)}>
-          <PlusIcon />
-        </Button>
+      <div role="group" aria-label={label} class="wing grid content-between gap-1 tabular-nums">
+        <div class="flex items-center justify-evenly" dir="ltr">
+          <Button variant="ghost" size="icon-sm" class="compact-step" aria-label="− {units[active].label}" onclick={() => adjust(active, -1)}>
+            <MinusIcon />
+          </Button>
+          {#each units as unit, index (index)}
+            {@const valid = partValid(index)}
+            {#if index > 0}<span aria-hidden="true" class="text-2xl font-light text-muted-foreground">:</span>{/if}
+            <div class="part grid justify-items-center" data-active={active === index || undefined}>
+              <button type="button" tabindex="-1" aria-label="+ {unit.label}" onclick={() => adjust(index, 1)}>
+                <ChevronUpIcon class="size-3.5" />
+              </button>
+              <input
+                role="spinbutton"
+                inputmode="numeric"
+                maxlength="2"
+                autocomplete="off"
+                aria-label={unit.label}
+                aria-valuemin={0}
+                aria-valuemax={unit.limit - unit.step}
+                aria-valuenow={valid ? Number(clock[index]) : undefined}
+                aria-invalid={!valid}
+                data-active={active === index || undefined}
+                class="h-11 w-13 rounded-md text-center text-[2rem] leading-none font-medium tracking-tight hover:bg-accent data-[active]:bg-brand-soft data-[active]:text-brand focus:outline-2 focus:outline-ring aria-invalid:text-destructive"
+                bind:value={clock[index]}
+                onfocus={event => { active = index; event.currentTarget.select() }}
+                onclick={event => event.currentTarget.select()}
+                onblur={() => { if (valid) clock[index] = clock[index].padStart(2, '0') }}
+                onkeydown={async event => {
+                  if (event.isComposing) return
+                  if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+                    event.preventDefault()
+                    const field = event.currentTarget
+                    adjust(index, event.key === 'ArrowUp' ? 1 : -1)
+                    await tick()
+                    field.select()
+                  } else if (event.key === 'Enter') {
+                    event.preventDefault()
+                    if (selection !== undefined) commit(selection)
+                  }
+                }} />
+              <button type="button" tabindex="-1" aria-label="− {unit.label}" onclick={() => adjust(index, -1)}>
+                <ChevronDownIcon class="size-3.5" />
+              </button>
+            </div>
+          {/each}
+          <Button variant="ghost" size="icon-sm" class="compact-step" aria-label="+ {units[active].label}" onclick={() => adjust(active, 1)}>
+            <PlusIcon />
+          </Button>
+        </div>
+        <div class="grid grid-cols-4 gap-1" dir="ltr">
+          {#each presets as preset (preset[0])}
+            <Button
+              size="sm"
+              variant="outline"
+              aria-pressed={preset.join(':') === clock.join(':')}
+              class="bg-background px-0 text-xs aria-pressed:border-brand/40 aria-pressed:bg-brand-soft aria-pressed:text-brand"
+              onclick={() => { clock = [...preset]; active = 0 }}>
+              {preset.slice(0, 2).join(':')}
+            </Button>
+          {/each}
+        </div>
+        <DaylightRuler label={text.hour} bind:hour={() => clock[0], next => { clock[0] = next; active = 0 }} />
       </div>
     {/if}
-    <div class="flex flex-wrap items-center gap-1 border-t pt-1.5">
-      <Button variant="ghost" size="sm" onclick={() => setDraft(localDateTime(new Date(), seconds))}>
-        {type === 'date' ? text.today : text.now}
-      </Button>
+    <div class="col-span-full flex flex-wrap items-center gap-1 border-t pt-1.5">
       {#if !required}
         <Button variant="ghost" size="sm" onclick={() => commit('')}>{text.clear}</Button>
       {/if}
+      <Button variant="ghost" size="sm" onclick={() => setDraft(localDateTime(new Date(), seconds), true)}>
+        {type === 'date' ? text.today : text.now}
+      </Button>
       <Button
         size="sm"
         class="ms-auto"
@@ -241,19 +260,44 @@ function commit(selection: string) {
 </Popover.Root>
 
 <style>
-  :global([data-date-time-picker]) {
-    /* 扣除时间条、操作栏、星期与间距后，表头和六周均分剩余高度。 */
-    --picker-cell: clamp(1.75rem, (var(--bits-popover-content-available-height, 100dvh) - 8.5rem) / 7, 2rem);
+  .wing { min-width: 13rem; min-height: 13.5rem; }
+  .part button {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 1.5rem;
+    border-radius: var(--radius-md);
+    color: var(--muted-foreground);
   }
-
-  @media (min-width: 34rem) and (max-height: 44rem) {
+  .wing :global(.compact-step) { display: none; }
+  .part button:hover { color: var(--brand); background: var(--brand-soft); }
+  @media (hover: hover) {
+    .part:not(:hover, :focus-within, [data-active]) button { opacity: 0; }
+  }
+  @media (min-width: 30rem) {
     :global([data-date-time-picker='datetime']) {
       grid-template-columns: auto auto;
-      grid-template-rows: 1fr 1fr;
-      column-gap: 1rem;
+      column-gap: 0.625rem;
     }
-    :global([data-date-time-picker='datetime'] > [data-calendar-root]) { grid-row: span 2; }
-    :global([data-date-time-picker='datetime']) > [role='group'] { align-self: end; }
-    :global([data-date-time-picker='datetime']) > :last-child { align-self: start; }
+    :global([data-date-time-picker='datetime']) .wing {
+      border-inline-start: 1px solid var(--border);
+      padding-inline: 0.75rem 0.25rem;
+      min-width: 14rem;
+    }
+  }
+  @media (width < 30rem) {
+    :global([data-date-time-picker='datetime']) { gap: 0.25rem; padding-block: 0.375rem; }
+    :global([data-date-time-picker='datetime'] [data-calendar-root]) { --cell-size: 1.625rem; }
+    :global([data-date-time-picker='datetime'] [data-calendar-grid-row]) { gap: 0.375rem; }
+    :global([data-date-time-picker='datetime']) .wing {
+      min-height: 0;
+      min-width: 14rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.25rem;
+    }
+    :global([data-date-time-picker='datetime']) .wing :global(.compact-step) { display: inline-flex; }
+    :global([data-date-time-picker='datetime']) .part input { width: 2.75rem; height: 2rem; font-size: 1.5rem; }
+    :global([data-date-time-picker='datetime']) .part button { display: none; }
+    :global([data-date-time-picker='datetime'] [role='slider']) { height: 3.5rem; }
   }
 </style>
