@@ -23,7 +23,7 @@ export default defineConfig({
 根入口不依赖可选 peer。使用下列功能时，请分别从 `@dawnroof/ui/components/*`、`@dawnroof/ui/ui/*` 或 `@dawnroof/ui/utils/*` 子路径导入，并按需安装依赖：
 
 - `ui/data-table`、`components/resource-toolbar`、`components/resource-table-actions`：`@tanstack/svelte-table`。
-- `ui/calendar`、`components/date-time-picker`、`components/stats-range`：`@internationalized/date`。
+- `ui/calendar`、`components/date-time-picker`、`components/date-time-range-picker`、`components/stats-range`：`@internationalized/date`。
 - `components/virtual-list`、`components/virtual-log`、`utils/virtual-list`：`@tanstack/svelte-virtual`。
 - `ui/sonner`：`mode-watcher` 和 `svelte-sonner`。
 

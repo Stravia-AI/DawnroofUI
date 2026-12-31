@@ -346,6 +346,20 @@ export const entries: Entry[] = [
     ],
   },
   {
+    id: 'date-time-range-picker', name: 'DateTimeRangePicker', zh: '日期时间范围选择', group: '业务复合组件',
+    description: '在单月日历中选择起止日期，同日可拖动日照尺的两个指针。应用后提交，取消或点外部放弃草稿，清空立即生效。需要 @internationalized/date。',
+    props: [
+      ['id / placeholder', 'string', '必填 / labels.range', '触发器标识与空值提示'],
+      ['start / end', 'string', '必填', '双向绑定本地 YYYY-MM-DDTHH:mm[:ss]，未设置时为空串'],
+      ['seconds / minuteStep', 'boolean / 1 | 15', 'false / 1', '显示秒；分钟向下对齐，直接输入须满足步长'],
+      ['presets', '({ label, hours } | { label, since })[]', '6 项', '相对小时或从 today / month 至今，空数组隐藏快捷轨'],
+      ['min / max / maxRangeMs', 'string / string / number', '—', '本地时间上下界（含）与最大经过毫秒数'],
+      ['locale / labels / weekStartsOn', 'string / object / 0…6', 'en-US / 英文 / 随区域', '日历、跨度、快捷项与错误文案'],
+      ['required / disabled', 'boolean', 'false', '隐藏清空 / 禁用触发器'],
+      ['portalTarget', 'HTMLElement', '—', '弹层挂载目标'],
+    ],
+  },
+  {
     id: 'time-window-controls', name: 'TimeWindowControls', zh: '时间窗口控制', group: '业务复合组件',
     description: '组合预设、前后翻页和时间范围按钮，由调用方决定如何更新窗口。',
     props: [

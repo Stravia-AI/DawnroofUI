@@ -29,6 +29,14 @@ export function pickerSelection(
   return Number.isFinite(localTimestamp(candidate, seconds)) ? candidate : undefined
 }
 
+export type Endpoint = 'start' | 'end'
+export interface RulerRange {
+  active: Endpoint
+  start: { hour: string; label: string }
+  end: { hour: string; label: string }
+  select: (side: Endpoint, hour: string) => void
+}
+
 // 200 单位宽的日照尺，两端各留一个刻度的空白，拖出边界时停在首尾刻度。
 export function rulerHour(fraction: number) {
   return Math.max(0, Math.min(23, Math.round(fraction * 25 - 1)))

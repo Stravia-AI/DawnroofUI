@@ -19,7 +19,7 @@ const root = resolve(import.meta.dir, '..')
 
 test('可选组件及专用工具通过子路径公开，不加入根入口', () => {
   const index = readFileSync(resolve(root, 'src/index.ts'), 'utf8')
-  for (const path of ['components/virtual-list', 'components/virtual-log', 'components/date-time-picker',
+  for (const path of ['components/virtual-list', 'components/virtual-log', 'components/date-time-picker', 'components/date-time-range-picker',
     'components/stats-range', 'components/resource-toolbar', 'components/resource-table-actions',
     'utils/data-table-labels', 'utils/virtual-list']) {
     const ext = path.startsWith('components/') ? 'svelte' : 'ts'
