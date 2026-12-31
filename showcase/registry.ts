@@ -260,6 +260,19 @@ export const entries: Entry[] = [
     ],
   },
   {
+    id: 'timezone-select', name: 'TimezoneSelect', zh: '时区选择器', group: '业务复合组件',
+    description: '按地区、城市、UTC 偏移或本地化名称搜索。默认采用浏览器时区，编辑时保留已有标识符。', keywords: '时区 搜索 IANA UTC',
+    props: [
+      ['value', 'string', '空字符串', '绑定时区标识符，不接受自由输入'],
+      ['defaultToBrowser', 'boolean', 'true', '客户端首次挂载时填充不可清空的空值'],
+      ['clearable', 'boolean', 'false', '允许清空，不自动填充'],
+      ['timeZones', 'readonly string[]', 'Intl 列表', '自定义候选，另保留浏览器时区、UTC 和已有值'],
+      ['locale', 'string', '系统语言', '本地化时区名称的搜索语言'],
+      ['labels', 'Partial<TimezoneSelectLabels>', '英文', '占位、搜索、空态、清空、分组和当前标记'],
+      ['portalProps', 'Popover.PortalProps', '—', '弹层挂载配置'],
+    ],
+  },
+  {
     id: 'inline-setting-input', name: 'InlineSettingInput', zh: '行内编辑', group: '业务复合组件',
     description: '输入新名称后按 Enter 保存，按 Escape 取消。',
     props: [

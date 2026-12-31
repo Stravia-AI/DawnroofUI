@@ -1,27 +1,10 @@
 import { expect, test } from 'bun:test'
-import { plugin } from 'bun'
+import './svelte-ssr.js'
 import { readFileSync } from 'node:fs'
-import { compile, compileModule } from 'svelte/compiler'
 import { render } from 'svelte/server'
 import { CalendarDate } from '@internationalized/date'
 
 const source = (path: string) => readFileSync(new URL(`../src/${path}.svelte`, import.meta.url), 'utf8')
-
-// Bun 不处理 Svelte 的组件和 runes，服务端渲染也需要编译 Bits UI 的 .svelte.js。
-plugin({
-  name: 'svelte-ssr',
-  setup(build) {
-    const ts = new Bun.Transpiler({ loader: 'ts' })
-    build.onLoad({ filter: /\.svelte(\.[jt]s)?$/ }, async ({ path }) => {
-      const text = await Bun.file(path).text()
-      const options = { filename: path, generate: 'server' } as const
-      const result = path.endsWith('.svelte')
-        ? compile(text, { ...options, css: 'injected' })
-        : compileModule(path.endsWith('.ts') ? ts.transformSync(text) : text, options)
-      return { contents: result.js.code, loader: 'ts' }
-    })
-  },
-})
 
 async function shellHtml(props: Record<string, unknown>) {
   const { default: Family } = await import('./shell-family.svelte')
@@ -248,6 +231,13 @@ test('分隔线和弹出层使用 Bits UI 实际输出的属性和变量', () =>
   for (const direction of ['horizontal', 'vertical']) expect(separator).toContain(`data-[orientation=${direction}]:`)
   expect(source('ui/popover/popover-content')).toContain('origin-(--bits-popover-content-transform-origin)')
   expect(source('ui/dropdown-menu/dropdown-menu-content')).not.toContain('--bits-dropdown-menu-anchor-width')
+})
+
+test('SearchCombobox 仅在可清空的非编辑单选且未搜索时提供清空项，详情使用等宽数字', () => {
+  const combo = source('components/search-combobox')
+  expect(combo).toContain('{#if clearable && !multiple && !editable && value && !term}')
+  expect(combo).toContain('value="clear" aria-selected={false}')
+  expect(combo).toMatch(/tabular-nums[^>]*>\{option.detail\}/)
 })
 
 test('Command.Dialog 只将打开状态回调传给 Dialog，其他属性交给 Command', () => {

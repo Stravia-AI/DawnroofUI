@@ -25,7 +25,7 @@ interface Props {
   placeholder?: string
   'aria-label'?: string
   'aria-describedby'?: string
-  'aria-invalid'?: boolean
+  'aria-invalid'?: boolean | 'true' | 'false'
   locale?: string
   labels?: {
     placeholder?: string
@@ -197,6 +197,12 @@ $effect(() => {
       {/if}
       <Command.List bind:ref={list} id={listId} aria-label={ariaLabel ?? hint} aria-multiselectable={multiple}
         onscroll={updateFade} onmousedown={(event) => event.preventDefault()}>
+        {#if clearable && !multiple && !editable && value && !term}
+          <Command.Item id={`${listId}-clear`} value="clear" aria-selected={false}
+            onSelect={() => { value = ''; setOpen(false) }}>
+            <XIcon />{labels.clear ?? 'Clear'}
+          </Command.Item>
+        {/if}
         {#each groups as group, i (group.heading)}
           {#if i > 0}<Command.Separator forceMount />{/if}
           <Command.Group heading={group.heading}>
@@ -208,7 +214,7 @@ $effect(() => {
                 onSelect={() => choose(option)}>
                 <span class="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere" class:font-technical={option.technical}>
                   {option.label}
-                  {#if option.detail}<span class="text-xs text-muted-foreground">{option.detail}</span>{/if}
+                  {#if option.detail}<span class="text-xs text-muted-foreground tabular-nums">{option.detail}</span>{/if}
                 </span>
               </Command.Item>
             {/each}

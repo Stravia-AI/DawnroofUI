@@ -169,6 +169,8 @@ export default defineConfig({
 
 选项的 `value` 应唯一。单选用 `bind:value`，`freeText` 允许直接输入任意值，可配 `clearable`。`multiple` 优先于 `freeText`，用按钮显示前两项胶囊或三项以上的计数。传入 `onCreate` 后，未匹配已有值或名称的非空输入可交给宿主新建并回写。`labels` 支持 `placeholder`、`search`、`empty`、`clear` 及 `add(query)`，默认英文；`locale` 控制大小写匹配。在 Dialog 内可传 `portalProps={{ disabled: true }}`（自由输入默认如此）。
 
+时区单选用根入口的 `TimezoneSelect`。`<TimezoneSelect bind:value locale="zh-CN" labels={{ search: '搜索时区' }} />` 支持按 IANA 标识符、偏移（如 `UTC+8`）或本地化长名称搜索，保留已有别名。`locale` 不翻译界面文案。仅在客户端首次挂载且值为空时自动填入浏览器时区；`clearable` 或 `defaultToBrowser={false}` 可关闭回填。需要比较表单初值时，可在客户端用 `detectBrowserTimeZone()` 同时初始化表单和基准值。自定义 `timeZones` 仍会补入浏览器时区、UTC 和已有值，不能用作白名单校验。
+
 选择器、菜单、气泡和对话框统一使用 `shadow-popover`，浅色为柔和阴影，深色在阴影上叠加 1px 顶光。浮层的滚动容器使用 `.dawnroof-scroll`，随明暗主题调整细滚动条颜色，并限制滚动穿透。`--brand-selected` 标记已选项，`--brand-soft` 跟随当前指针或键盘高亮。
 
 ## Badge

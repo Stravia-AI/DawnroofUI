@@ -7,12 +7,12 @@ import ts from 'typescript'
 const groups = {
   ui: ['scroll-area', 'otp-input'],
   components: ['shell-embed-host', 'top-nav-shell', 'explorer-shell', 'mobile-shell', 'mobile-app-bar', 'bottom-nav',
-    'status-indicator', 'time-window-controls',
+    'status-indicator', 'time-window-controls', 'timezone-select',
     'settings-workbench', 'settings-ledger', 'settings-tile', 'switch-matrix', 'app-shell', 'page-header', 'route-page', 'route-tabs', 'split-inspector', 'metric-strip', 'auth-shell', 'authenticator-setup', 'recovery-codes-stub', 'setting-row', 'settings-section', 'form-control-row', 'technical-value', 'request-failure',
     'secret-input', 'secret-textarea', 'inline-setting-input', 'safe-markdown', 'form-sheet', 'confirm-dialog', 'preferences-toggle'],
   utils: ['shell-context', 'clock', 'resource-types', 'drag-autoscroll', 'local-date-time', 'pointer-drag', 'stats-window', 'url-query-nav', 'url-query-state', 'view-state-storage',
     'settings-search', 'async-task.svelte', 'storage', 'draft-guard', 'draft-guard.svelte', 'inline-save', 'inline-draft-registry.svelte',
-    'section-index', 'safe-markdown', 'bounded-text', 'key-label', 'uuid', 'reveal', 'search-combobox'],
+    'section-index', 'safe-markdown', 'bounded-text', 'key-label', 'uuid', 'reveal', 'search-combobox', 'timezone'],
 }
 
 const root = resolve(import.meta.dir, '..')
