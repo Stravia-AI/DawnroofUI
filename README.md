@@ -23,7 +23,7 @@ export default defineConfig({
 根入口不依赖可选 peer。使用下列功能时，请分别从 `@dawnroof/ui/components/*`、`@dawnroof/ui/ui/*` 或 `@dawnroof/ui/utils/*` 子路径导入，并按需安装依赖：
 
 - `ui/data-table`、`components/resource-toolbar`、`components/resource-table-actions`：`@tanstack/svelte-table`。
-- `ui/calendar`、`components/date-time-picker`、`components/date-time-range-picker`、`components/stats-range`：`@internationalized/date`。
+- `ui/calendar`、`components/date-time-picker`、`components/date-time-range-picker`、`components/time-window-picker`、`components/stats-range`：`@internationalized/date`。
 - `components/virtual-list`、`components/virtual-log`、`utils/virtual-list`：`@tanstack/svelte-virtual`。
 - `ui/sonner`：`mode-watcher` 和 `svelte-sonner`。
 
@@ -168,6 +168,8 @@ export default defineConfig({
 ```
 
 选项的 `value` 应唯一。单选用 `bind:value`，`freeText` 允许直接输入任意值，可配 `clearable`。`multiple` 优先于 `freeText`，用按钮显示前两项胶囊或三项以上的计数。传入 `onCreate` 后，未匹配已有值或名称的非空输入可交给宿主新建并回写。`labels` 支持 `placeholder`、`search`、`empty`、`clear` 及 `add(query)`，默认英文；`locale` 控制大小写匹配。在 Dialog 内可传 `portalProps={{ disabled: true }}`（自由输入默认如此）。
+
+时间窗口从 `@dawnroof/ui/components/time-window-picker` 默认导入 `TimeWindowPicker`。用 `bind:range` 绑定 `{ live, startMs, endMs }` 正跨度窗口，传 `presets={[{ label: '5m', durationMs: 300000 }]}`。预设立即切实时，手动编辑应用后固定，翻页按实际跨度平移。宿主按刷新节奏更新实时值和可选本地 `min` / `max`（`YYYY-MM-DDTHH:mm[:ss]`）；实时上限取当前时间与 `max` 较早者，向下对齐 `minuteStep`（1 或 15）。预设须符合步长、`seconds` 精度和 `maxRangeMs`。保留原 `StatsRange` 的开放桶语义和 `TimeWindowControls` 的独立回调。
 
 时区单选用根入口的 `TimezoneSelect`。`<TimezoneSelect bind:value locale="zh-CN" labels={{ search: '搜索时区' }} />` 支持按 IANA 标识符、偏移（如 `UTC+8`）或本地化长名称搜索，保留已有别名。`locale` 不翻译界面文案。仅在客户端首次挂载且值为空时自动填入浏览器时区；`clearable` 或 `defaultToBrowser={false}` 可关闭回填。需要比较表单初值时，可在客户端用 `detectBrowserTimeZone()` 同时初始化表单和基准值。自定义 `timeZones` 仍会补入浏览器时区、UTC 和已有值，不能用作白名单校验。
 

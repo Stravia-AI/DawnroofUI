@@ -1,17 +1,23 @@
 import { localDateTime, localTimestamp } from '../utils/local-date-time.js'
 import { clockParts } from './date-time-picker.js'
 
-export type RangePreset = { label: string } & ({ hours: number } | { since: 'today' | 'month' })
+export type DurationPreset = { label: string; durationMs: number }
+export type RangePreset = DurationPreset | ({ label: string } & ({ hours: number } | { since: 'today' | 'month' }))
 
-/** 相对小时按实际经过时间计算；今天和本月按本地日历边界计算。 */
-export function presetRange(preset: RangePreset, now: Date, seconds: boolean, minuteStep: number) {
-  if (!Number.isFinite(now.getTime())) return undefined
+export function alignedEnd(now: Date, seconds: boolean, minuteStep: number) {
+  if (!Number.isFinite(now.getTime())) return ''
   const [day, time] = localDateTime(now, seconds).split('T')
-  const end = `${day}T${clockParts(time, seconds, minuteStep, true).join(':')}`
+  return `${day}T${clockParts(time, seconds, minuteStep, true).join(':')}`
+}
+
+/** 相对时长按实际经过时间计算；今天和本月按本地日历边界计算。 */
+export function presetRange(preset: RangePreset, now: Date, seconds: boolean, minuteStep: number) {
+  const end = alignedEnd(now, seconds, minuteStep)
   const start = new Date(localTimestamp(end, seconds))
-  if ('hours' in preset) {
-    if (!(preset.hours > 0)) return undefined
-    start.setTime(start.getTime() - preset.hours * 3_600_000)
+  if (!('since' in preset)) {
+    const ms = 'durationMs' in preset ? preset.durationMs : preset.hours * 3_600_000
+    if (!(ms > 0)) return undefined
+    start.setTime(start.getTime() - ms)
   } else {
     if (preset.since === 'month') start.setDate(1)
     start.setHours(0, 0, 0, 0)

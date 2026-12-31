@@ -360,6 +360,19 @@ export const entries: Entry[] = [
     ],
   },
   {
+    id: 'time-window-picker', name: 'TimeWindowPicker', zh: '时间窗口选择', group: '业务复合组件',
+    description: '点击区间打开日历。选预设立即回到实时并关闭；选日期或拖动同日双指针后点应用。左右翻页平移一个窗口。需要 @internationalized/date。',
+    props: [
+      ['range', '{ live, startMs, endMs }', '必填', '双向绑定窗口，宿主按刷新节奏更新实时值'],
+      ['presets', '{ label, durationMs }[]', '必填', '相对时长，必须符合步进和上下界'],
+      ['seconds / minuteStep', 'boolean / 1 | 15', 'false / 1', '显示秒、分钟步进'],
+      ['min / max / maxRangeMs', 'string / string / number', '—', '本地时间上下界（含）和最大跨度（毫秒）'],
+      ['locale / labels / weekStartsOn', 'string / object / 0…6', 'en-US / 英文 / 随区域', '范围选择文案及 previous、next、live、returnLive'],
+      ['id / disabled', 'string / boolean', '自动 / false', '触发器标识、禁用全部操作'],
+      ['portalTarget / side', 'HTMLElement / top | bottom', 'body / bottom', '弹层挂载目标与首选方向'],
+    ],
+  },
+  {
     id: 'time-window-controls', name: 'TimeWindowControls', zh: '时间窗口控制', group: '业务复合组件',
     description: '组合预设、前后翻页和时间范围按钮，由调用方决定如何更新窗口。',
     props: [

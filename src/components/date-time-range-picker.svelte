@@ -1,4 +1,5 @@
 <script lang="ts">
+import type { Snippet } from 'svelte'
 import CalendarIcon from '@lucide/svelte/icons/calendar'
 import { parseDate, type DateValue } from '@internationalized/date'
 import { Button } from '../ui/button/index.js'
@@ -17,7 +18,7 @@ const defaults = {
 let {
   id, start = $bindable(), end = $bindable(), labels = {}, locale = 'en-US', weekStartsOn,
   seconds = false, minuteStep = 1, required = false, disabled = false, min, max, maxRangeMs,
-  presets, portalTarget, placeholder, 'aria-label': ariaLabel, 'aria-describedby': describedBy, 'aria-invalid': invalid,
+  presets, portalTarget, placeholder, side: placement = 'bottom', windowMode, 'aria-label': ariaLabel, 'aria-describedby': describedBy, 'aria-invalid': invalid,
 }: {
   id: string
   /** 本地 YYYY-MM-DDTHH:mm[:ss]；空串表示未设置。 */
@@ -35,6 +36,15 @@ let {
   maxRangeMs?: number
   presets?: readonly RangePreset[]
   portalTarget?: HTMLElement
+  side?: 'top' | 'bottom'
+  /** TimeWindowPicker 复用同一弹层；表单默认仍在应用时才提交快捷项。 */
+  windowMode?: {
+    trigger: Snippet
+    selected: number
+    available: boolean[]
+    onpreset: (index: number) => boolean
+    onapply: (start: string, end: string) => void
+  }
   placeholder?: string
   'aria-label'?: string
   'aria-describedby'?: string
@@ -70,7 +80,7 @@ function reset(preset?: RangePreset, index = -1) {
   activate('start')
 }
 function changeOpen(next: boolean) {
-  if (next && !open) reset()
+  if (next && !open) reset(undefined, windowMode?.selected)
   open = next
 }
 function chooseDay(day?: DateValue) {
@@ -97,7 +107,10 @@ function value(side: Endpoint, date?: string) {
 }
 const from = $derived(value('start'))
 const to = $derived(value('end'))
-const status = $derived(rangeStatus(from, to, min, max, maxRangeMs))
+const status = $derived.by(() => {
+  const result = rangeStatus(from, to, min, max, maxRangeMs)
+  return windowMode && result.span === 0 ? { issue: 'order' as const, span: 0 } : result
+})
 const first = $derived(active === 'start' && hover ? hover : draft?.start.date ?? '')
 const last = $derived(active === 'end' && hover ? hover : draft?.end.date ?? '')
 const preview = $derived(hover ? rangeStatus(value('start', first), value('end', last)) : status)
@@ -108,8 +121,11 @@ $effect(() => {
   validity?.setCustomValidity(committedIssue ? text[committedIssue] : '')
 })
 function commit(a: string, b: string) {
-  start = a
-  end = b
+  if (windowMode) windowMode.onapply(a, b)
+  else {
+    start = a
+    end = b
+  }
   open = false
 }
 </script>
@@ -121,22 +137,37 @@ function commit(a: string, b: string) {
 <Popover.Root bind:open={() => open, changeOpen}>
   <Popover.Trigger {id} {disabled} aria-label={ariaLabel ?? text.range} aria-describedby={describedBy}
     aria-invalid={invalid || !!committedIssue}
-    class="flex h-8 w-full min-w-0 items-center gap-2 rounded-md border bg-background px-2 text-sm tabular-nums hover:border-brand focus-visible:outline-ring disabled:opacity-50 aria-invalid:border-destructive">
-    <CalendarIcon class="size-4 shrink-0 text-muted-foreground" />
-    {#if start || end}
-      <span class="truncate">{start.replace('T', ' ')} – {end.replace('T', ' ')}</span>
+    class={windowMode ? 'min-w-0 focus-visible:outline-ring disabled:opacity-50' : 'flex h-8 w-full min-w-0 items-center gap-2 rounded-md border bg-background px-2 text-sm tabular-nums hover:border-brand focus-visible:outline-ring disabled:opacity-50 aria-invalid:border-destructive'}>
+    {#if windowMode}
+      {@render windowMode.trigger()}
     {:else}
-      <span class="truncate text-muted-foreground">{placeholder ?? text.range}</span>
+      <CalendarIcon class="size-4 shrink-0 text-muted-foreground" />
+      {#if start || end}
+        <span class="truncate">{start.replace('T', ' ')} – {end.replace('T', ' ')}</span>
+      {:else}
+        <span class="truncate text-muted-foreground">{placeholder ?? text.range}</span>
+      {/if}
     {/if}
   </Popover.Trigger>
-  <Popover.Content portalProps={{ to: portalTarget }} aria-label={ariaLabel ?? text.range} align="start" collisionPadding={8}
+  <Popover.Content side={placement} onkeydowncapture={event => {
+    if (windowMode && event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      open = false
+    }
+  }} portalProps={{ to: portalTarget }} aria-label={ariaLabel ?? text.range} align="start" collisionPadding={8}
     data-date-time-range-picker="" class="w-auto max-w-[calc(100vw-1rem)] gap-0 overflow-auto p-0 tabular-nums">
     {#if draft}
       <div class="board">
         {#if choices.length}
           <div class="rail">
             {#each choices as preset, i (i)}
-              <button type="button" aria-pressed={selected === i} title={preset.label} onclick={() => reset(preset, i)}>{preset.label}</button>
+              <button type="button" aria-pressed={selected === i} title={preset.label}
+                disabled={windowMode && (disabled || !windowMode.available[i])}
+                onclick={() => {
+                  if (!windowMode) reset(preset, i)
+                  else if (windowMode.onpreset(i)) open = false
+                }}>{preset.label}</button>
             {/each}
             <button type="button" aria-pressed={selected === -1} onclick={() => { selected = -1; activate('start') }}>{text.custom}</button>
           </div>
@@ -204,6 +235,10 @@ function commit(a: string, b: string) {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .rail button:disabled { opacity: .45; }
+  @media (width >= 36rem) {
+    .rail:has(:nth-child(8)) button { height: 1.625rem; }
   }
   .rail button:last-child { margin-top: .5rem; position: relative; overflow: visible; }
   .rail button:last-child::before { content: ''; position: absolute; inset: -.5rem .25rem auto; border-top: 1px solid var(--border); }
