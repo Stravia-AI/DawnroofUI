@@ -3,6 +3,8 @@ export interface SearchComboboxOption {
   label: string
   detail?: string
   keywords?: readonly string[]
+  /** 只做完整匹配的别名，避免短查询误中更长的标识符。 */
+  exactKeywords?: readonly string[]
   group?: string
   disabled?: boolean
   technical?: boolean
@@ -22,9 +24,8 @@ export function filterAndGroupOptions(options: readonly SearchComboboxOption[], 
   const groups = new Map<string, SearchComboboxOption[]>()
   for (const option of options) {
     const { label, value, detail, keywords, group } = option
-    if (needle && ![label, value, detail, ...(keywords ?? [])].some((field) =>
-      field?.toLocaleLowerCase(locale).includes(needle),
-    )) continue
+    if (needle && !option.exactKeywords?.some(field => field.toLocaleLowerCase(locale) === needle)
+      && ![label, value, detail, ...(keywords ?? [])].some(field => field?.toLocaleLowerCase(locale).includes(needle))) continue
     const heading = group?.trim() ?? ''
     const items = groups.get(heading) ?? []
     items.push(option)

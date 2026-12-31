@@ -12,6 +12,7 @@ const shanghai = 'Asia/Shanghai'
 
 test('检测当前时区，拒绝空白及无效标识符，读取异常时验证回退值', () => {
   expect(isValidTimeZone('  ')).toBe(false)
+  expect(isValidTimeZone('GMT+8')).toBe(false)
   expect(isValidTimeZone('asia')).toBe(false)
   expect(isValidTimeZone(shanghai)).toBe(true)
   expect(detectBrowserTimeZone()).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone)
@@ -49,6 +50,7 @@ test('标准列表和旧版回退均保留 UTC 与非空存量值，稳定去重
 test('偏移补零，支持负值、半小时与 45 分钟，无效时区返回空字符串', () => {
   for (const [zone, expected] of Object.entries({
     UTC: 'UTC+00:00', [shanghai]: 'UTC+08:00', 'America/New_York': 'UTC-05:00',
+    'Etc/GMT+8': 'UTC-08:00', 'Etc/GMT-8': 'UTC+08:00',
     'America/St_Johns': 'UTC-03:30', 'Asia/Kathmandu': 'UTC+05:45', bad: '',
   })) expect(formatUtcOffset(zone, date)).toBe(expected)
   expect(formatTimeZoneLongName('bad')).toBe('')
@@ -72,6 +74,26 @@ test('UTC+8 简写不误匹配 UTC+08:45', () => {
   expect(filterAndGroupOptions(options, 'UTC+8').flatMap(g => g.items.map(o => o.value))).toEqual([shanghai])
 })
 
+test('按真实偏移匹配 GMT、UTC 和去前导零的非整点别名', () => {
+  const options = buildTimeZoneOptions({ date, timeZones: [shanghai, 'Etc/GMT+8', 'Etc/GMT-8',
+    'Asia/Kolkata', 'Asia/Kathmandu', 'America/St_Johns'] })
+  const matches = (query: string) => filterAndGroupOptions(options, query).flatMap(g => g.items.map(o => o.value))
+  for (const query of ['GMT+8', 'GMT+08:00']) {
+    expect(matches(query)).toContain(shanghai)
+    expect(matches(query)).toContain('Etc/GMT-8')
+  }
+  for (const query of ['UTC+5:30', 'GMT+5:30', '+5:30']) expect(matches(query)).toEqual(['Asia/Kolkata'])
+  expect(matches('UTC+5:45')).toEqual(['Asia/Kathmandu'])
+  expect(matches('UTC-3:30')).toEqual(['America/St_Johns'])
+})
+
+test('标准选项缓存不会跨过 Adelaide 在 UTC :30 的夏令时切换', () => {
+  const offset = (iso: string) => buildTimeZoneOptions({ date: new Date(iso) })
+    .find(option => option.value === 'Australia/Adelaide')?.detail
+  expect(offset('2026-10-03T16:15:00Z')).toBe('UTC+09:30')
+  expect(offset('2026-10-03T16:45:00Z')).toBe('UTC+10:30')
+})
+
 test('缓存隔离存量值、标记、地区与夏令时切换', () => {
   const first = buildTimeZoneOptions({ date, currentValue: 'bad', browserTimeZone: shanghai, includeCurrentBadge: '当前' })
   expect(first[2]).toMatchObject({ value: 'bad', detail: '' })
@@ -88,6 +110,7 @@ test('缓存隔离存量值、标记、地区与夏令时切换', () => {
 test('SSR 不用服务器时区填空，透传文案、无障碍属性并保留别名', async () => {
   const { default: TimezoneSelect } = await import('../src/components/timezone-select.svelte')
   expect(render(TimezoneSelect).body).toContain('Select timezone')
+  expect(render(TimezoneSelect, { props: { labels: { placeholder: undefined } } }).body).toContain('Select timezone')
   const props = { locale: 'zh-CN', labels: { placeholder: '选择时区' }, 'aria-invalid': 'true' as const }
   const empty = render(TimezoneSelect, { props }).body
   expect(empty).toContain('选择时区')

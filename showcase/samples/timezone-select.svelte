@@ -3,7 +3,10 @@ import { TimezoneSelect } from '@dawnroof/ui'
 
 const labels = {
   placeholder: '沿用团队时区', search: '搜索城市、时区或 UTC 偏移', clear: '清空', empty: '没有匹配的时区',
-  currentGroup: '浏览器时区', currentBadge: '当前', groups: { Asia: '亚洲', Europe: '欧洲', America: '美洲' },
+  currentGroup: '浏览器时区', currentBadge: '当前', groups: {
+    Africa: '非洲', America: '美洲', Antarctica: '南极洲', Arctic: '北极', Asia: '亚洲', Atlantic: '大西洋',
+    Australia: '澳洲', Etc: '通用', Europe: '欧洲', Indian: '印度洋', Pacific: '太平洋',
+  },
 }
 let local = $state('')
 let reports = $state('UTC')

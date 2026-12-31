@@ -87,19 +87,23 @@ export interface TimeZoneOptionsParams {
 function makeOption(value: string, locale: string | undefined, date: Date): SearchComboboxOption {
   const offset = formatUtcOffset(value, date)
   const short = offset.replace(/([+-])0/, '$1').replace(/:00$/, '')
-  // 整点才添加 UTC+8 这样的简写，避免它命中 UTC+08:45。
+  const aliases = [short, short.replace('UTC', 'GMT'), short.slice(3)]
   const keywords = [value, value.replace(/[_/]/g, ' '), offset, offset.replace(':', ''),
-    offset.endsWith(':00') ? short : '', short.slice(3), formatTimeZoneLongName(value, locale, date)]
-  return { value, label: value, technical: true, detail: offset, keywords: keywords.filter(Boolean) }
+    offset.replace('UTC', 'GMT'), formatTimeZoneLongName(value, locale, date)]
+  // 非整点简写只完整匹配，避免 UTC+8 命中 UTC+8:45。
+  const exactKeywords = offset && !offset.endsWith(':00') ? aliases : undefined
+  if (!exactKeywords) keywords.push(...aliases)
+  return { value, label: value, technical: true, detail: offset, keywords: keywords.filter(Boolean), exactKeywords }
 }
 
 // 仅缓存最近一组标准数据；浏览器标记、翻译和表单值均在返回时单独合成。
-let cache: { locale?: string; hour: number; options: Map<string, SearchComboboxOption> } | undefined
+let cache: { locale?: string; quarterHour: number; options: Map<string, SearchComboboxOption> } | undefined
 function standardOptions(locale: string | undefined, date: Date) {
-  const hour = Math.floor(date.getTime() / 3_600_000)
-  if (!cache || cache.locale !== locale || cache.hour !== hour) {
+  // 部分夏令时切换落在 UTC 的非整点，例如 Adelaide 在 :30 切换。
+  const quarterHour = Math.floor(date.getTime() / 900_000)
+  if (!cache || cache.locale !== locale || cache.quarterHour !== quarterHour) {
     const options = new Map(getSupportedTimeZones().map(zone => [zone, makeOption(zone, locale, date)]))
-    cache = { locale, hour, options }
+    cache = { locale, quarterHour, options }
   }
   return cache.options
 }
@@ -125,6 +129,6 @@ export function buildTimeZoneOptions({
       : zone === DEFAULT_TIME_ZONE ? labels.utcGroup ?? 'UTC'
       : typeof translated === 'string' ? translated : prefix
     const detail = detected && includeCurrentBadge ? [base.detail, includeCurrentBadge].filter(Boolean).join(' · ') : base.detail
-    return { ...base, keywords: base.keywords?.slice(), group, detail }
+    return { ...base, keywords: base.keywords?.slice(), exactKeywords: base.exactKeywords?.slice(), group, detail }
   })
 }

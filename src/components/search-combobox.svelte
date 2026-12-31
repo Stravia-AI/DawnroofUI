@@ -35,6 +35,7 @@ interface Props {
     add?: (query: string) => string
   }
   formatSelectedCount?: (n: number) => string
+  onOpenChange?: (open: boolean) => void
   onCreate?: (query: string) => void
   portalProps?: ComponentProps<typeof Popover.Content>['portalProps']
 }
@@ -44,7 +45,7 @@ let {
   id = uid, options, value = $bindable(''), values = $bindable<string[]>([]), multiple = false, freeText = false,
   clearable = false, disabled = false, size = 'default', class: className, locale, labels = {}, placeholder,
   'aria-label': ariaLabel, 'aria-describedby': describedBy, 'aria-invalid': invalid,
-  formatSelectedCount, onCreate, portalProps,
+  formatSelectedCount, onOpenChange, onCreate, portalProps,
 }: Props = $props()
 
 let open = $state(false)
@@ -68,7 +69,16 @@ const showCreate = $derived(onCreate && canCreate(options, term, locale))
 const listId = $derived(`${id}-options`)
 
 function setOpen(next: boolean) {
-  open = next && !disabled
+  const opening = next && !disabled
+  if (opening === open) return
+  open = opening
+  onOpenChange?.(open)
+  if (open && clearable && !multiple && !editable) {
+    // 清空项排在最前，但直接按 Enter 应保留当前选择。
+    const initial = options.find(option => !option.disabled && option.value === value)
+      ?? options.find(option => !option.disabled)
+    highlighted = initial ? `option:${initial.value}` : value ? 'clear' : ''
+  }
   if (!open) {
     query = ''
     highlighted = ''
@@ -185,7 +195,7 @@ $effect(() => {
 
   <Popover.Content
     customAnchor={editable ? anchor : undefined} portalProps={portalProps ?? { disabled: editable }}
-    align="start" collisionPadding={8} class="w-(--bits-popover-anchor-width) overflow-hidden p-0"
+    align="start" collisionPadding={8} class="w-[max(var(--bits-popover-anchor-width),min(16rem,calc(100vw-1rem)))] max-w-[calc(100vw-1rem)] overflow-hidden p-0"
     aria-label={ariaLabel ?? hint} trapFocus={false}
     onOpenAutoFocus={(event) => { event.preventDefault(); if (!editable) input?.focus() }}
     onCloseAutoFocus={(event) => { if (editable) event.preventDefault() }}
@@ -202,6 +212,7 @@ $effect(() => {
             onSelect={() => { value = ''; setOpen(false) }}>
             <XIcon />{labels.clear ?? 'Clear'}
           </Command.Item>
+          {#if groups.length}<Command.Separator forceMount />{/if}
         {/if}
         {#each groups as group, i (group.heading)}
           {#if i > 0}<Command.Separator forceMount />{/if}
