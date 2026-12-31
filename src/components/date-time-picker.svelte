@@ -1,12 +1,14 @@
 <script lang="ts">
+import { tick } from 'svelte'
 import CalendarIcon from '@lucide/svelte/icons/calendar'
 import ClockIcon from '@lucide/svelte/icons/clock'
+import MinusIcon from '@lucide/svelte/icons/minus'
+import PlusIcon from '@lucide/svelte/icons/plus'
 import { parseDate, type DateValue } from '@internationalized/date'
 import { Button } from '../ui/button/index.js'
 import { Calendar } from '../ui/calendar/index.js'
 import * as InputGroup from '../ui/input-group/index.js'
 import * as Popover from '../ui/popover/index.js'
-import * as Select from '../ui/select/index.js'
 import { isLocalDate, isLocalTime, localDateTime, localTimestamp } from '../utils/local-date-time.js'
 
 const defaults = {
@@ -70,9 +72,24 @@ $effect(() => {
 let open = $state(false)
 let day = $state.raw<DateValue>()
 let clock = $state<string[]>([])
-const units = $derived(
-  seconds ? [text.hour, text.minute, text.second] : [text.hour, text.minute],
-)
+let active = $state(0)
+const units = $derived([
+  { label: text.hour, limit: 24, step: 1 },
+  { label: text.minute, limit: 60, step: minuteStep },
+  { label: text.second, limit: 60, step: 1 },
+].slice(0, seconds ? 3 : 2))
+
+function partValid(index: number) {
+  const part = clock[index]
+  const { limit, step } = units[index]
+  return /^\d{1,2}$/.test(part) && Number(part) < limit && Number(part) % step === 0
+}
+
+function adjust(index: number, direction: 1 | -1) {
+  const { limit, step } = units[index]
+  const current = partValid(index) ? Number(clock[index]) : 0
+  clock[index] = String((current + direction * step + limit) % limit).padStart(2, '0')
+}
 
 function setDraft(source: string) {
   const [date, time] = source.split('T')
@@ -83,7 +100,8 @@ function setDraft(source: string) {
 }
 
 const selection = $derived.by(() => {
-  const time = clock.join(':')
+  if (type !== 'date' && !units.every((_, i) => partValid(i))) return undefined
+  const time = clock.map(part => part.padStart(2, '0')).join(':')
   if (type === 'time') return isLocalTime(time, seconds) ? time : undefined
   if (!day) return undefined
   if (type === 'date') return day.toString()
@@ -94,6 +112,7 @@ const selection = $derived.by(() => {
 function changeOpen(next: boolean) {
   if (next === open) return
   if (next) {
+    active = 0
     const now = localDateTime(new Date(), seconds)
     if (!value || malformed) setDraft(now)
     else if (type === 'date') setDraft(`${value}T00:00`)
@@ -139,12 +158,14 @@ function commit(selection: string) {
       </Popover.Trigger>
     </InputGroup.Addon>
   </InputGroup.Root>
+  <!-- 不能先按下方剩余高度压扁内容，否则浮层会误判无需翻转。预留半屏扣除触发器与碰撞边距。 -->
   <Popover.Content
     portalProps={{ to: portalTarget }}
     aria-label={label}
     align="end"
     collisionPadding={8}
-    class="w-auto max-h-(--bits-popover-content-available-height) overflow-y-auto p-3">
+    data-date-time-picker={type}
+    class="grid w-auto max-w-[calc(100vw-1rem)] max-h-[max(50dvh-1.75rem,var(--bits-popover-content-available-height))] gap-1.5 overflow-auto p-2">
     {#if type !== 'time'}
       <Calendar
         type="single"
@@ -156,28 +177,52 @@ function commit(selection: string) {
         fixedWeeks
         initialFocus
         preventDeselect
-        class="p-0 [--cell-size:clamp(1.75rem,min(10vw,4vh),2.25rem)]" />
+        class="p-0 [--cell-size:var(--picker-cell)] [&_div:has(>[data-calendar-header])]:gap-1 [&_tbody_tr]:mt-0.5" />
     {/if}
     {#if type !== 'date'}
-      <div class="flex items-center justify-center gap-1.5 tabular-nums">
+      <div role="group" aria-label={label} class="flex min-w-49 items-center justify-between gap-1 rounded-lg border border-input bg-card p-0.5 tabular-nums">
+        <Button variant="ghost" size="icon-sm" aria-label="− {units[active].label}" onclick={() => adjust(active, -1)}>
+          <MinusIcon />
+        </Button>
         {#each units as unit, index (index)}
-          {@const step = index === 1 ? minuteStep : 1}
+          {@const valid = partValid(index)}
           {#if index > 0}<span aria-hidden="true" class="text-muted-foreground">:</span>{/if}
-          <Select.Root type="single" bind:value={clock[index]}>
-            <Select.Trigger aria-label={unit} class="flex-1 min-w-16">{clock[index]}</Select.Trigger>
-            <Select.Content class="min-w-16 max-h-52" portalProps={{ to: portalTarget }}>
-              <Select.Group>
-                {#each Array(index === 0 ? 24 : 60 / step) as _, n (n)}
-                  {@const part = String(n * step).padStart(2, '0')}
-                  <Select.Item value={part} label={part}>{part}</Select.Item>
-                {/each}
-              </Select.Group>
-            </Select.Content>
-          </Select.Root>
+          <input
+            role="spinbutton"
+            inputmode="numeric"
+            maxlength="2"
+            autocomplete="off"
+            aria-label={unit.label}
+            aria-valuemin={0}
+            aria-valuemax={unit.limit - unit.step}
+            aria-valuenow={valid ? Number(clock[index]) : undefined}
+            aria-invalid={!valid}
+            data-active={active === index || undefined}
+            class="h-7 w-8 rounded-md text-center text-base font-medium hover:bg-accent data-[active]:bg-brand-soft data-[active]:text-brand focus:outline-2 focus:outline-ring aria-invalid:text-destructive"
+            bind:value={clock[index]}
+            onfocus={event => { active = index; event.currentTarget.select() }}
+            onclick={event => event.currentTarget.select()}
+            onblur={() => { if (valid) clock[index] = clock[index].padStart(2, '0') }}
+            onkeydown={async event => {
+              if (event.isComposing) return
+              if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+                event.preventDefault()
+                const field = event.currentTarget
+                adjust(index, event.key === 'ArrowUp' ? 1 : -1)
+                await tick()
+                field.select()
+              } else if (event.key === 'Enter') {
+                event.preventDefault()
+                if (selection !== undefined) commit(selection)
+              }
+            }} />
         {/each}
+        <Button variant="ghost" size="icon-sm" aria-label="+ {units[active].label}" onclick={() => adjust(active, 1)}>
+          <PlusIcon />
+        </Button>
       </div>
     {/if}
-    <div class="sticky -bottom-3 flex flex-wrap items-center gap-1 border-t bg-popover py-2">
+    <div class="flex flex-wrap items-center gap-1 border-t pt-1.5">
       <Button variant="ghost" size="sm" onclick={() => setDraft(localDateTime(new Date(), seconds))}>
         {type === 'date' ? text.today : text.now}
       </Button>
@@ -194,3 +239,21 @@ function commit(selection: string) {
     </div>
   </Popover.Content>
 </Popover.Root>
+
+<style>
+  :global([data-date-time-picker]) {
+    /* 扣除时间条、操作栏、星期与间距后，表头和六周均分剩余高度。 */
+    --picker-cell: clamp(1.75rem, (var(--bits-popover-content-available-height, 100dvh) - 8.5rem) / 7, 2rem);
+  }
+
+  @media (min-width: 34rem) and (max-height: 44rem) {
+    :global([data-date-time-picker='datetime']) {
+      grid-template-columns: auto auto;
+      grid-template-rows: 1fr 1fr;
+      column-gap: 1rem;
+    }
+    :global([data-date-time-picker='datetime'] > [data-calendar-root]) { grid-row: span 2; }
+    :global([data-date-time-picker='datetime']) > [role='group'] { align-self: end; }
+    :global([data-date-time-picker='datetime']) > :last-child { align-self: start; }
+  }
+</style>
