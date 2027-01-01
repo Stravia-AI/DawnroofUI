@@ -8,6 +8,7 @@
       "svelte": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./rich-markdown": "./src/rich-markdown/index.ts",
     "./tokens": "./tokens/tokens.css",
     "./tokens/*": "./tokens/*",
     "./assets/*": "./assets/*",
@@ -36,6 +37,10 @@
     "@fontsource/ibm-plex-mono": "^5.3.1"
   },
   "peerDependencies": {
+    "katex": "^0.19.1",
+    "mermaid": "^11.17.2",
+    "dompurify": "^3.5.1",
+    "shiki": "^4.8.3",
     "bits-ui": "^2.24.0",
     "@internationalized/date": "^3.12.4",
     "@lucide/svelte": "^1.90.0",
@@ -47,6 +52,10 @@
     "svelte": "^5.60.2"
   },
   "peerDependenciesMeta": {
+    "katex": { "optional": true },
+    "mermaid": { "optional": true },
+    "dompurify": { "optional": true },
+    "shiki": { "optional": true },
     "@internationalized/date": { "optional": true },
     "@tanstack/svelte-table": { "optional": true },
     "@tanstack/svelte-virtual": { "optional": true },
@@ -57,11 +66,17 @@
     "@internationalized/date": "^3.12.4",
     "@tanstack/svelte-table": "^9.3.2",
     "@tanstack/svelte-virtual": "^3.14.5",
-    "mode-watcher": "^1.1.0",
-    "svelte-sonner": "^1.2.3",
     "@types/bun": "^1.4.5",
+    "@types/jsdom": "21.1.7",
+    "dompurify": "3.5.1",
+    "jsdom": "26.1.0",
+    "katex": "0.19.1",
+    "mermaid": "11.17.2",
+    "mode-watcher": "^1.1.0",
+    "shiki": "4.8.3",
     "svelte": "5.60.2",
     "svelte-check": "^4.7.9",
+    "svelte-sonner": "^1.2.3",
     "typescript": "~6.0.3"
   }
 }

@@ -1,0 +1,119 @@
+import { expect, test } from 'bun:test'
+import './svelte-ssr.js'
+import { render } from 'svelte/server'
+import { JSDOM } from 'jsdom'
+import createDOMPurify from 'dompurify'
+import { parseSafeMarkdown } from '../src/utils/safe-markdown.js'
+import { createStreamingReveal } from '../src/utils/streaming-reveal.js'
+import { suggestionAt } from '../src/internal/chat.js'
+import { renderMath } from '../src/rich-markdown/math.js'
+import { highlight } from '../src/rich-markdown/highlight.js'
+import { acceptsDiagram, checkDiagramSize, sanitizeDiagram } from '../src/rich-markdown/diagram.js'
+
+test('真实挂载输入区与复制按钮：组合键不发送或停止，卸载清理 1200ms 定时器', async () => {
+  const client = Bun.spawn([process.execPath, '--conditions=browser', 'tests/chat-client.ts'], {
+    cwd: import.meta.dirname + '/..', stderr: 'pipe',
+  })
+  const stderr = await new Response(client.stderr).text()
+  expect(await client.exited, stderr).toBe(0)
+  expect(stderr).toBe('')
+}, 15000)
+
+test('候选只匹配光标所在词，忽略邮箱和路径', () => {
+  expect(suggestionAt('给 @林 发送', 4)).toEqual({ trigger: '@', query: '林', start: 2, end: 4 })
+  expect(suggestionAt('/翻译', 3)?.query).toBe('翻译')
+  expect(suggestionAt('a@b', 3)).toBeNull()
+  expect(suggestionAt('a/b', 3)).toBeNull()
+})
+
+test('流式控制器按字素显现，结束直出，销毁后不再调度', () => {
+  const updates: string[] = []
+  const oldRequest = globalThis.requestAnimationFrame
+  const oldCancel = globalThis.cancelAnimationFrame
+  let callback: FrameRequestCallback | undefined
+  globalThis.requestAnimationFrame = fn => { callback = fn; return 1 }
+  globalThis.cancelAnimationFrame = () => { callback = undefined }
+  try {
+    const reveal = createStreamingReveal({ onupdate: text => updates.push(text) })
+    reveal.push('👩‍💻开发')
+    callback!(performance.now())
+    expect(updates).toEqual(['👩‍💻'])
+    reveal.flush()
+    expect(updates.at(-1)).toBe('👩‍💻开发')
+    reveal.push('后续')
+    expect(callback).toBeDefined()
+    reveal.destroy()
+    reveal.push('已卸载')
+    expect(callback).toBeUndefined()
+    const instant = createStreamingReveal({ reducedMotion: true, onupdate: text => updates.push(text) })
+    instant.push('直接显示')
+    expect(updates.at(-1)).toBe('直接显示')
+    instant.dispose()
+  } finally {
+    globalThis.requestAnimationFrame = oldRequest
+    globalThis.cancelAnimationFrame = oldCancel
+  }
+})
+
+test('原解析结果不变；扩展模式区分完整公式、未闭合公式及围栏', () => {
+  const fence = '```mermaid\nflowchart LR\nA --> B'
+  const code = { type: 'code', language: 'mermaid', code: 'flowchart LR\nA --> B' } as const
+  expect(parseSafeMarkdown(fence).blocks).toEqual([code])
+  expect(parseSafeMarkdown(fence, { trackFences: true }).blocks).toEqual([{ ...code, incomplete: true }])
+  expect(parseSafeMarkdown(fence + '\n```', { trackFences: true }).blocks).toEqual([code])
+  expect(parseSafeMarkdown('$$\nx^2', { math: true }).blocks[0]).toMatchObject({ incomplete: true, math: true, code: 'x^2' })
+  expect(parseSafeMarkdown('$$x^2$$', { math: true }).blocks[0]).toEqual({ type: 'code', math: true, language: null, code: 'x^2' })
+})
+
+test('KaTeX 不允许创建不可信链接或外部资源，语法错误交由组件降级', async () => {
+  const html = await renderMath(String.raw`\href{javascript:alert(1)}{x}\includegraphics{https://example.org/img}`, true)
+  expect(JSDOM.fragment(html).querySelector('a,img,[href],[src]')).toBeNull()
+  expect(await renderMath('x^2', false)).toContain('class="katex"')
+  await expect(renderMath('\\frac{', true)).rejects.toThrow()
+})
+
+test('Mermaid 配置、交互和大小限制在布局前生效，SVG 仅保留本地几何与箭头', () => {
+  expect(acceptsDiagram('flowchart LR\n A --> B')).toBe(true)
+  for (const unsafe of ['click A "https://example.org"', 'A[<script>alert(1)</script>]', '%%{init: {}}%%', 'A@{ img: "//example.org" }', 'x'.repeat(8193)]) {
+    expect(acceptsDiagram('graph TD\n' + unsafe)).toBe(false)
+  }
+  expect(() => checkDiagramSize({ getVertices: () => new Map(Array.from({ length: 121 }, (_, i) => [i, i])) })).toThrow()
+  const dom = new JSDOM()
+  const svg = sanitizeDiagram(`<svg viewBox="0 0 10 10" onload="evil()"><script>evil()</script><style>rect{fill:red}</style>
+    <foreignObject><img src="x" onerror="evil()"/></foreignObject><a href="javascript:evil()"><text>节点</text></a>
+    <marker id="arrow"/><path onclick="evil()" style="fill:url(x)" marker-start="url(https://example.org)" marker-end="url(#arrow)"/></svg>`, createDOMPurify(dom.window))
+  expect(svg).not.toMatch(/<a\b|script|style|onload|onclick|onerror|img|foreignObject|https:|href|evil/i)
+  expect(svg).toContain('marker-end="url(#arrow)"')
+  expect(svg).toContain('节点')
+  dom.window.close()
+})
+
+test('Shiki 只返回文本令牌；富文本服务端不执行 HTML，未闭合图表和公式只显示源码', async () => {
+  const code = 'const html = "<script>evil()</script>"'
+  const lines = await highlight(code, 'ts')
+  expect(lines?.[0].map(t => t.text).join('')).toBe(code)
+  expect(lines?.[0].some(t => t.tone)).toBe(true)
+  expect(await highlight(code, '__proto__')).toBeNull()
+  const { RichMarkdown } = await import('@dawnroof/ui/rich-markdown')
+  for (const tail of ['```mermaid\ngraph LR', '$$x^2']) {
+    const markdown = `<script>bad()</script>\n\n\`\`\`ts\n${code}\n\`\`\`\n\n${tail}`
+    const html = render(RichMarkdown, { props: { markdown, streaming: true } }).body
+    expect(html).not.toMatch(/<script|bad\(\)|class="katex"|图表无法显示|公式无法显示/)
+    expect(html).toContain('&lt;script')
+    expect(html).toContain(tail.split('\n').at(-1)!)
+  }
+})
+
+test('引用角标和列表拒绝非 HTTP(S) 地址，标题按文本渲染', async () => {
+  const { CitationBadge, CitationList } = await import('@dawnroof/ui/rich-markdown')
+  for (const url of ['javascript:evil()', 'data:text/html,x', 'vbscript:x', '//example.org', '/relative']) {
+    const source = { id: 1, title: '来源', url }
+    expect(render(CitationBadge, { props: { source } }).body).not.toMatch(/button|href/)
+    expect(render(CitationList, { props: { sources: [source] } }).body).not.toContain('href')
+  }
+  const source = { id: 1, title: '<script>', url: 'https://example.org' }
+  expect(render(CitationBadge, { props: { source } }).body).toContain('<button')
+  const html = render(CitationList, { props: { sources: [source] } }).body
+  expect(html).toContain('href="https://example.org/"')
+  expect(html).not.toContain('<script>')
+})

@@ -13,7 +13,7 @@
 
 export type SafeInlineToken =
   | { type: 'text'; text: string }
-  | { type: 'code'; code: string }
+  | { type: 'code'; code: string; math?: true }
   | { type: 'strong'; children: SafeInlineToken[] }
   | { type: 'em'; children: SafeInlineToken[] }
   | { type: 'link'; href: string; children: SafeInlineToken[] }
@@ -23,8 +23,16 @@ export type SafeMarkdownBlock =
   | { type: 'paragraph'; tokens: SafeInlineToken[] }
   | { type: 'list'; ordered: boolean; items: SafeInlineToken[][] }
   | { type: 'blockquote'; paragraphs: SafeInlineToken[][] }
-  | { type: 'code'; language: string | null; code: string }
+  | SafeCodeBlock
   | { type: 'hr' }
+
+export interface SafeCodeBlock {
+  type: 'code'
+  language: string | null
+  code: string
+  incomplete?: true
+  math?: true
+}
 
 export interface SafeMarkdownDocument {
   blocks: SafeMarkdownBlock[]
@@ -193,7 +201,7 @@ function pushText(tokens: SafeInlineToken[], text: string): void {
 
 function parseInline(
   source: string,
-  counters: { blockedExternalImages: number },
+  counters: { blockedExternalImages: number; math?: boolean },
   depth: number = 0,
   inLink = false,
 ): SafeInlineToken[] {
@@ -212,6 +220,15 @@ function parseInline(
       pushText(tokens, source[i + 1])
       i += 2
       continue
+    }
+
+    if (counters.math && !inLink && ch === '$' && source[i + 1] !== '$') {
+      const end = source.indexOf('$', i + 1)
+      if (end > i + 1 && !/\s/.test(source[i + 1] + source[end - 1])) {
+        tokens.push({ type: 'code', code: source.slice(i + 1, end), math: true })
+        i = end + 1
+        continue
+      }
     }
 
     // Inline code: `code`
@@ -341,23 +358,38 @@ function isOrderedListItem(line: string): string | null {
 /**
  * Parses untrusted or backend-sanitized Markdown into a strictly safe block/inline AST.
  */
-export function parseSafeMarkdown(raw: string): SafeMarkdownDocument {
-  const counters = { blockedExternalImages: 0, strippedHtmlTags: 0 }
+export function parseSafeMarkdown(raw: string, options: { math?: boolean; trackFences?: boolean } = {}): SafeMarkdownDocument {
+  const counters = { blockedExternalImages: 0, strippedHtmlTags: 0, math: options.math }
   const normalized = (raw ?? '').replace(/\r\n/g, '\n').replace(/\r/g, '\n')
 
   // Split into alternating prose and fenced-code segments so dangerous HTML stripping
   // never mutates literal code examples inside ``` blocks (which render as escaped text).
   const rawLines = normalized.split('\n')
-  const segments: Array<{ kind: 'prose'; text: string } | { kind: 'code'; language: string | null; code: string }> = []
+  const segments: Array<{ type: 'prose'; text: string } | SafeCodeBlock> = []
   let proseBuf: string[] = []
   let lineIdx = 0
   while (lineIdx < rawLines.length) {
-    const fence = detectFence(rawLines[lineIdx].trim())
-    if (fence) {
+    const line = rawLines[lineIdx].trim()
+    const fence = detectFence(line)
+    const math = options.math && line.startsWith('$$')
+    if (fence || math) {
       if (proseBuf.length > 0) {
-        segments.push({ kind: 'prose', text: proseBuf.join('\n') })
+        segments.push({ type: 'prose', text: proseBuf.join('\n') })
         proseBuf = []
       }
+      if (!fence) {
+        const lines = [line.slice(2)]
+        lineIdx++
+        while (!lines[lines.length - 1].trimEnd().endsWith('$$') && lineIdx < rawLines.length) {
+          lines.push(rawLines[lineIdx++])
+        }
+        const source = lines.join('\n').trim()
+        const closed = source.endsWith('$$')
+        segments.push({ type: 'code', math: true, language: null, code: closed ? source.slice(0, -2).trim() : source,
+          ...(!closed && { incomplete: true }) })
+        continue
+      }
+      let closed = false
       const codeLines: string[] = []
       lineIdx += 1
       while (lineIdx < rawLines.length) {
@@ -366,27 +398,29 @@ export function parseSafeMarkdown(raw: string): SafeMarkdownDocument {
           candidate.startsWith(fence.char.repeat(fence.length)) &&
           candidate.replaceAll(fence.char, '').trim() === ''
         ) {
+          closed = true
           lineIdx += 1
           break
         }
         codeLines.push(rawLines[lineIdx])
         lineIdx += 1
       }
-      segments.push({ kind: 'code', language: fence.language, code: codeLines.join('\n') })
+      segments.push({ type: 'code', language: fence.language, code: codeLines.join('\n'),
+        ...(options.trackFences && !closed && { incomplete: true }) })
       continue
     }
     proseBuf.push(rawLines[lineIdx])
     lineIdx += 1
   }
   if (proseBuf.length > 0) {
-    segments.push({ kind: 'prose', text: proseBuf.join('\n') })
+    segments.push({ type: 'prose', text: proseBuf.join('\n') })
   }
 
   const blocks: SafeMarkdownBlock[] = []
 
   for (const segment of segments) {
-    if (segment.kind === 'code') {
-      blocks.push({ type: 'code', language: segment.language, code: segment.code })
+    if (segment.type === 'code') {
+      blocks.push(segment)
       continue
     }
 

@@ -2,11 +2,16 @@
 import ExternalLinkIcon from '@lucide/svelte/icons/external-link'
 import ShieldAlertIcon from '@lucide/svelte/icons/shield-alert'
 
-import { parseSafeMarkdown, type SafeInlineToken } from '../utils/safe-markdown.js'
+import type { Snippet } from 'svelte'
+import { parseSafeMarkdown, type SafeCodeBlock, type SafeInlineToken } from '../utils/safe-markdown.js'
 import { Badge } from '../ui/badge/index.js'
 
 interface Props {
   markdown: string
+  codeBlock?: Snippet<[SafeCodeBlock]>
+  codeActions?: Snippet<[SafeCodeBlock]>
+  inlineText?: Snippet<[string]>
+  inlineMath?: Snippet<[string]>
   blockedImageLabel?: string | ((count: number) => string)
   emptyLabel?: string
   /** Optional server-reported count of external images stripped before transfer. */
@@ -14,24 +19,26 @@ interface Props {
   class?: string
 }
 
-let { markdown, blockedImageLabel = (count) => `Images blocked: ${count}`, emptyLabel = 'No content', blockedExternalImages = 0, class: className }: Props = $props()
+let { markdown, codeBlock, codeActions, inlineText, inlineMath, blockedImageLabel = (count) => `Images blocked: ${count}`, emptyLabel = 'No content', blockedExternalImages = 0, class: className }: Props = $props()
 
-const parsed = $derived(parseSafeMarkdown(markdown))
+const parsed = $derived(parseSafeMarkdown(markdown, { math: !!inlineMath, trackFences: !!codeBlock || !!codeActions }))
 const totalBlockedImages = $derived(Math.max(0, blockedExternalImages) + parsed.blockedExternalImages)
 </script>
 
-{#snippet renderTokens(tokens: SafeInlineToken[])}
+{#snippet renderTokens(tokens: SafeInlineToken[], inLink = false)}
   {#each tokens as token, idx (idx)}
     {#if token.type === 'text'}
-      {token.text}
+      {#if inlineText && !inLink}{@render inlineText(token.text)}{:else}{token.text}{/if}
+    {:else if token.type === 'code' && token.math && inlineMath}
+      {@render inlineMath(token.code)}
     {:else if token.type === 'code'}
       <code class="rounded-sm bg-muted px-1 py-0.5 font-technical text-[11.5px] text-foreground">
         {token.code}
       </code>
     {:else if token.type === 'strong'}
-      <strong class="font-semibold text-foreground">{@render renderTokens(token.children)}</strong>
+      <strong class="font-semibold text-foreground">{@render renderTokens(token.children, inLink)}</strong>
     {:else if token.type === 'em'}
-      <em class="italic">{@render renderTokens(token.children)}</em>
+      <em class="italic">{@render renderTokens(token.children, inLink)}</em>
     {:else if token.type === 'link'}
       <!-- Strictly https:// or http:// links verified by parseSafeMarkdown -->
       <a
@@ -40,7 +47,7 @@ const totalBlockedImages = $derived(Math.max(0, blockedExternalImages) + parsed.
         rel="external noopener noreferrer"
         referrerpolicy="no-referrer"
         class="inline-flex items-baseline gap-0.5 text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand">
-        <span>{@render renderTokens(token.children)}</span>
+        <span>{@render renderTokens(token.children, true)}</span>
         <ExternalLinkIcon class="inline size-3 shrink-0 self-center opacity-70" aria-hidden="true" />
       </a>
     {/if}
@@ -105,11 +112,13 @@ const totalBlockedImages = $derived(Math.max(0, blockedExternalImages) + parsed.
             <p class="wrap-anywhere">{@render renderTokens(para)}</p>
           {/each}
         </blockquote>
+      {:else if block.type === 'code' && codeBlock}
+        {@render codeBlock(block)}
       {:else if block.type === 'code'}
         <div class="min-w-0 rounded-lg border border-border bg-muted/45">
-          {#if block.language}
-            <div class="border-b border-border/70 px-3 py-1 font-technical text-[11px] text-muted-foreground">
-              {block.language}
+          {#if block.language || codeActions}
+            <div class="flex items-center justify-between border-b border-border/70 px-3 py-1 font-technical text-[11px] text-muted-foreground">
+              {block.language ?? ''}{@render codeActions?.(block)}
             </div>
           {/if}
           <pre class="dawnroof-scroll overflow-x-auto p-3 font-technical text-xs leading-5 text-foreground"><code

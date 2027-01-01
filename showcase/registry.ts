@@ -291,6 +291,64 @@ export const entries: Entry[] = [
     ],
   },
   {
+    id: 'chat-message', name: 'ChatMessage', zh: '对话消息', group: '业务复合组件',
+    description: '用户气泡靠右，助手正文平铺。可切换为文档布局。',
+    props: [
+      ['role', 'user | assistant | system | tool', '必填', '消息角色'],
+      ['layout', 'bubble | document', 'bubble', '消息布局'],
+      ['density', 'comfortable | compact', 'comfortable', '行间距'],
+      ['state', 'streaming | done | aborted | error', 'done', '生成状态'],
+    ],
+  },
+  {
+    id: 'chat-branch-pager', name: 'ChatBranchPager', zh: '分支切换', group: '业务复合组件',
+    description: '切换当前消息的回复分支，不足两个时隐藏。',
+    props: [
+      ['index', 'number', '必填', '从零开始的下标'],
+      ['count', 'number', '必填', '分支总数'],
+      ['onchange', '(index: number) => void', '必填', '切换分支'],
+    ],
+  },
+  {
+    id: 'chat-activity-disclosure', name: 'ChatActivityDisclosure', zh: '活动详情', group: '业务复合组件',
+    description: '按需展开思考摘要或工具调用的参数与结果。',
+    props: [
+      ['kind', 'reasoning | tool', '必填', '活动类型'],
+      ['status', 'running | completed | failed | cancelled | missing', '必填', '运行状态'],
+      ['open', 'boolean', 'false', '展开详情，可绑定'],
+    ],
+  },
+  {
+    id: 'chat-composer', name: 'ChatComposer', zh: '消息输入', group: '业务复合组件',
+    description: '按 Enter 发送，Shift + Enter 换行。输入 @ 或 / 可选择候选项。',
+    props: [
+      ['variant', 'floating | embedded | hero', 'floating', '输入区外观'],
+      ['value', 'string', '空字符串', '草稿，可绑定'],
+      ['state', 'idle | streaming | disabled | readonly', 'idle', '交互状态'],
+      ['items', 'ChatSuggestion[]', '[]', '提及与命令候选项'],
+      ['onsubmit', '(text: string) => void', '必填', '发送消息'],
+    ],
+  },
+  {
+    id: 'chat-attachment-tray', name: 'ChatAttachmentTray', zh: '消息附件', group: '业务复合组件',
+    description: '展示文件、图片与上下文。上传和重试由调用方处理。',
+    props: [['items', 'ChatAttachment[]', '必填', '附件与上传状态']],
+  },
+  {
+    id: 'chat-response-status', name: 'ChatResponseStatus', zh: '回复状态', group: '业务复合组件',
+    description: '播报生成进度，失败或中止后可重试。',
+    props: [['state', 'thinking | calling | streaming | done | aborted | error', '必填', '当前阶段']],
+  },
+  {
+    id: 'chat-stream-dock', name: 'ChatStreamDock', zh: '对话跟随', group: '业务复合组件',
+    description: '上滚时保留阅读位置，点击提示回到最新消息。',
+    props: [
+      ['transcript', 'Snippet', '—', '内置滚动区内容'],
+      ['pinned', 'boolean', 'true', '是否跟随尾部，可绑定'],
+      ['hasNewActivity', 'boolean', 'false', '是否有新消息，可绑定'],
+    ],
+  },
+  {
     id: 'safe-markdown', name: 'SafeMarkdown', zh: '安全排版', group: '业务复合组件',
     description: '以结构化文本呈现 Markdown，空内容显示占位。',
     props: [
