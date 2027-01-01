@@ -44,6 +44,12 @@ test('登录渠道区分禁用与加载，转义提示文案', async () => {
   expect(html.match(/<button[^>]*\sdisabled/g)).toHaveLength(2)
   expect(html).toContain('aria-busy="true"')
   expect(html).toContain('&lt;em')
+  const compact = render(List, { props: { providers, layout: 'compact', onSelect: noop } }).body
+  expect(compact.match(/<button[^>]*\sdisabled/g)).toHaveLength(2)
+  expect(compact).toContain('aria-busy="true"')
+  expect(compact).toContain('aria-label="B"')
+  expect(compact).toContain('title="A"')
+  expect(compact).not.toContain('>B<')
 })
 
 test('账户选择和绑定行按宿主状态显示验证结果，复制空文本不可用', async () => {
@@ -53,6 +59,10 @@ test('账户选择和绑定行按宿主状态显示验证结果，复制空文�
   const identifier = 'a•••@example.org'
   const props = { identifier, provider: 'Mail', verified: true, onConfirm: noop, onCancel: noop }
   expect(render(Card, { props }).body).toContain('Verified')
+  expect(render(Card, { props }).body).toContain('data-slot="card"')
+  const embedded = render(Card, { props: { ...props, embedded: true } }).body
+  expect(embedded).not.toContain('data-slot="card"')
+  expect(embedded.match(/type="radio"/g)).toHaveLength(2)
   expect(render(Row, { props: { identifier, name: 'Mail' } }).body).toContain('Unverified')
   const html = render(Copy, { props: { text: '' } }).body
   expect(html).toContain('Copy')

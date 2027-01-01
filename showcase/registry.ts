@@ -213,12 +213,20 @@ export const entries: Entry[] = [
     ],
   },
   {
+    id: 'oauth-provider-icon', name: 'OAuthProviderIcon', zh: '登录渠道图标', group: '品牌与认证',
+    description: '在已绑定身份等场景复用登录图标。图标仅作装饰，渠道名称由宿主提供。',
+    props: [
+      ['icon', "OAuthProviderItem['icon']", '盾牌', '内置渠道标识，未指定或 custom 时显示盾牌'],
+      ['class', 'string', 'size-5', '调整图标大小与颜色'],
+    ],
+  },
+  {
     id: 'oauth-provider-list', name: 'OAuthProviderList', zh: '第三方登录列表', group: '品牌与认证',
     description: '选择登录渠道后只回传标识，跳转由宿主处理。禁用和加载中的渠道不可选。',
     props: [
       ['providers', 'readonly OAuthProviderItem[]', '必填', '唯一 id、label，可选 icon、disabled、loading、hint'],
       ['providers[].icon', 'wechat | qq | alipay | microsoft | google | github | oidc | custom', '盾牌', '内置图标或自定义片段'],
-      ['layout', 'stack | grid', 'stack', '单列或双列'],
+      ['layout', 'stack | grid | compact', 'stack', '单列、双列（奇数末项通栏）或居中换行图标栏'],
       ['customIcon', 'Snippet<[OAuthProviderItem]>', '—', '接收 custom 渠道'],
       ['onSelect', '(id: string) => void', '必填', '选择渠道'],
     ],
@@ -229,6 +237,7 @@ export const entries: Entry[] = [
     props: [
       ['provider / identifier', 'string', '必填', '渠道名称和标识提示'],
       ['verified', 'boolean', 'false', '显示已验证徽章'],
+      ['embedded', 'boolean', 'false', '嵌入认证外壳时去掉外层卡片和水平内边距'],
       ['value', 'link | create', 'link', '当前选择，可双向绑定'],
       ['disabled', 'boolean', 'false', '禁用切换和确认'],
       ['linkContent / createContent', 'Snippet', '—', '当前选项下的校验表单'],

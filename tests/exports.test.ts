@@ -6,7 +6,7 @@ import ts from 'typescript'
 
 const groups = {
   ui: ['avatar', 'scroll-area', 'otp-input'],
-  components: ['oauth-provider-list', 'account-choice-card', 'connected-identity-row', 'permission-matrix', 'copy-action',
+  components: ['oauth-provider-icon', 'oauth-provider-list', 'account-choice-card', 'connected-identity-row', 'permission-matrix', 'copy-action',
     'shell-embed-host', 'top-nav-shell', 'explorer-shell', 'mobile-shell', 'mobile-app-bar', 'bottom-nav',
     'status-indicator', 'time-window-controls', 'timezone-select',
     'settings-workbench', 'settings-ledger', 'settings-tile', 'switch-matrix', 'app-shell', 'page-header', 'route-page', 'route-tabs', 'split-inspector', 'metric-strip', 'auth-shell', 'authenticator-setup', 'recovery-codes-stub', 'setting-row', 'settings-section', 'form-control-row', 'technical-value', 'request-failure',

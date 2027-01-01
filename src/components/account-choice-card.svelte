@@ -8,6 +8,7 @@ import { Card } from '../ui/card/index.js'
 interface Props {
   provider: string
   identifier: string
+  embedded?: boolean
   verified?: boolean
   value?: AccountChoice
   disabled?: boolean
@@ -17,12 +18,12 @@ interface Props {
   onConfirm: (choice: AccountChoice) => void
   labels?: Partial<Record<'verified' | 'choice' | 'link' | 'create' | 'cancel' | 'confirm', string>>
 }
-let { provider, identifier, verified, value = $bindable('link'), disabled, linkContent, createContent,
+let { provider, identifier, embedded = false, verified, value = $bindable('link'), disabled, linkContent, createContent,
   onCancel, onConfirm, labels = {} }: Props = $props()
 const id = $props.id()
 </script>
 
-<Card class="px-4 wrap-anywhere">
+{#snippet content()}
   <div>
     <div class="flex flex-wrap items-center gap-2 font-medium">{provider}
       {#if verified}<Badge variant="success">{labels.verified ?? 'Verified'}</Badge>{/if}
@@ -43,4 +44,10 @@ const id = $props.id()
     <Button type="button" variant="ghost" onclick={onCancel}>{labels.cancel ?? 'Cancel'}</Button>
     <Button type="button" {disabled} onclick={() => onConfirm(value)}>{labels.confirm ?? 'Continue'}</Button>
   </div>
-</Card>
+{/snippet}
+
+{#if embedded}
+  <div class="flex flex-col gap-4 text-sm wrap-anywhere">{@render content()}</div>
+{:else}
+  <Card class="px-4 wrap-anywhere">{@render content()}</Card>
+{/if}

@@ -103,6 +103,8 @@ export default defineConfig({
 
 以下组件都可从包根导入。`Avatar` 仅接受相对路径和与二维码相同的图片数据地址；图片失效时显示姓名首字母。`CopyAction` 复制 `text`，可分别传入成功和失败回调。
 
+`OAuthProviderList` 的 `layout` 默认为 `stack`；`grid` 双列布局会让奇数末项通栏，`compact` 仅显示图标并居中换行。可在 `ConnectedIdentityRow` 的 `icon` 片段中复用 `<OAuthProviderIcon icon="github" />`。在 `AuthShell` 中使用 `<AccountChoiceCard embedded ... />` 可避免嵌套卡片。
+
 `OAuthProviderList` 通过 `onSelect(id)` 报告选择，由宿主发起登录并更新各渠道的 `loading`。未匹配到账户时用 `AccountChoiceCard` 的 `bind:value` 切换 `link` 和 `create`，校验表单及提交由宿主负责。`ConnectedIdentityRow` 的 `identifier` 需预先脱敏，解绑确认放在 `actions` 中。
 
 `PermissionMatrix` 按跨组唯一的条目 `id` 读取 `values`，缺省或 `inherit` 使用 `item.inherited`。显式 `deny` 覆盖继承的 `allow`；宿主在 `onChange(id, value)` 中回写状态。徽章只展示结果，不替代服务端鉴权。
