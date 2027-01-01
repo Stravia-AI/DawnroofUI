@@ -8,6 +8,7 @@ import { renderDiagram } from './diagram.js'
 let { code }: { code: string } = $props()
 let source = $state(false)
 let expanded = $state(false)
+let inlineHeight = $state(0)
 const result = $derived(typeof document !== 'undefined' ? renderDiagram(code).catch(() => null) : null)
 </script>
 
@@ -40,19 +41,25 @@ const result = $derived(typeof document !== 'undefined' ? renderDiagram(code).ca
   {#if !svg || source}
     {@render plain()}
     {#if !svg && result}<p class="px-3 pb-2 text-xs text-muted-foreground">图表无法显示</p>{/if}
-  {:else if !expanded}
-    {@render chart(svg)}
+  {:else}
+    <!-- 放大时保留原位高度，同一组 SVG 标记 ID 只挂载一次。 -->
+    <div bind:clientHeight={inlineHeight} style:height={expanded ? `${inlineHeight}px` : undefined}>
+      {#if !expanded}{@render chart(svg)}{/if}
+    </div>
   {/if}
 {/await}
 
 <style>
+  .chart { background: var(--diagram-surface, var(--popover)); }
   .chart :global(svg) { display: block; width: 100%; height: auto; max-height: 22rem; margin: auto; font: 15px var(--font-sans); }
   :global([data-slot=dialog-content]) .chart :global(svg) { max-height: 75dvh; min-width: 44rem; }
   .chart :global(:is(rect, circle, ellipse, polygon, .node path)) { fill: var(--card); stroke: var(--brand); }
-  .chart :global(:is(.node rect, .actor rect, .cluster rect)) { fill: var(--brand-soft); }
+  .chart :global(:is(.node rect, rect.actor, .cluster rect)) { fill: var(--brand-soft); }
   .chart :global(:is(path, line, polyline)) { fill: none; stroke: var(--muted-foreground); stroke-width: 1.4; }
   .chart :global(marker path) { fill: var(--muted-foreground); }
-  .chart :global(.node text) { text-anchor: middle; }
-  .chart :global(.edgeLabel rect) { fill: var(--card); stroke: none; }
+  .chart :global(:is(.node text, text.actor)) { text-anchor: middle; }
+  .chart :global(.messageLine1) { stroke-dasharray: 3 3; }
+  .chart :global(.edge-pattern-dotted) { stroke-dasharray: 2 2; }
+  .chart :global(.edgeLabel rect) { fill: var(--diagram-surface, var(--popover)); stroke: none; }
   .chart :global(text) { fill: var(--foreground); }
 </style>

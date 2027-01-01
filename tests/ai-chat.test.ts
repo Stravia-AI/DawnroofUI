@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test'
 import './svelte-ssr.js'
+import { createRawSnippet } from 'svelte'
 import { render } from 'svelte/server'
+import { compile } from 'svelte/compiler'
 import { JSDOM } from 'jsdom'
 import createDOMPurify from 'dompurify'
 import { parseSafeMarkdown } from '../src/utils/safe-markdown.js'
@@ -10,7 +12,7 @@ import { renderMath } from '../src/rich-markdown/math.js'
 import { highlight } from '../src/rich-markdown/highlight.js'
 import { acceptsDiagram, checkDiagramSize, sanitizeDiagram } from '../src/rich-markdown/diagram.js'
 
-test('真实挂载输入区与复制按钮：组合键不发送或停止，卸载清理 1200ms 定时器', async () => {
+test('真实挂载：组合键、禁用候选与还焦、内容变矮时跟随、卸载清理 1200ms 定时器', async () => {
   const client = Bun.spawn([process.execPath, '--conditions=browser', 'tests/chat-client.ts'], {
     cwd: import.meta.dirname + '/..', stderr: 'pipe',
   })
@@ -70,6 +72,70 @@ test('KaTeX 不允许创建不可信链接或外部资源，语法错误交由�
   expect(JSDOM.fragment(html).querySelector('a,img,[href],[src]')).toBeNull()
   expect(await renderMath('x^2', false)).toContain('class="katex"')
   await expect(renderMath('\\frac{', true)).rejects.toThrow()
+})
+
+test('无语言的代码栏仍为操作按钮保留左侧占位', async () => {
+  const { default: SafeMarkdown } = await import('../src/components/safe-markdown.svelte')
+  const codeActions = createRawSnippet(() => ({ render: () => '<button>复制</button>' }))
+  const html = render(SafeMarkdown, { props: { markdown: '```\n正文\n```', codeActions } }).body
+  const toolbar = JSDOM.fragment(html).querySelector('.justify-between')!
+  expect(toolbar.firstElementChild?.localName).toBe('span')
+  expect(toolbar.firstElementChild?.textContent).toBe('')
+  expect(toolbar.lastElementChild?.localName).toBe('button')
+})
+
+test('KaTeX 允许数学模式的中文，但不放开其他严格检查和链接', async () => {
+  const html = await renderMath('平均 = 1', true)
+  expect(JSDOM.fragment(html).querySelector('.katex-html')?.textContent).toContain('平均')
+  await expect(renderMath('a%无换行', true)).rejects.toThrow(/commentAtEnd/)
+  for (const formula of [String.raw`\url{javascript:alert(1)}`, String.raw`\href{https://example.org}{x}`]) {
+    const fragment = JSDOM.fragment(await renderMath(formula, false))
+    expect(fragment.querySelector('a,[href],[src]')).toBeNull()
+  }
+})
+
+test('KaTeX 渲染前拦截嵌套宏，渲染后限制 HTML 字节数', async () => {
+  const nested = String.raw`\def\a{${'x'.repeat(100)}}\def\b{${'\\a'.repeat(80)}}\b\b`
+  await expect(renderMath(nested, true)).rejects.toThrow('不支持自定义宏')
+  await expect(renderMath('\\sqrt{x}'.repeat(380), true)).rejects.toThrow('公式输出超限')
+})
+
+test('Mermaid 仅在语句边界拦截指令，节点和消息中的相同单词可用', () => {
+  expect(acceptsDiagram('flowchart LR\n A[Fetch Data] --> B[Parse URL]')).toBe(true)
+  expect(acceptsDiagram('sequenceDiagram\nA->>B: Click Image Icon Link Callback')).toBe(true)
+  for (const label of ['Data', 'URL', 'Class', 'Style', 'Click', 'Link', 'Image', 'Icon', 'Callback']) {
+    expect(acceptsDiagram(`graph LR; A[${label}] --> B[Read ${label}]`)).toBe(true)
+  }
+  for (const command of ['click', 'classDef', 'class', 'style', 'linkStyle', 'link', 'links', 'href', 'callback', 'image', 'icon']) {
+    for (const boundary of ['\n  ', ';', ';\t']) expect(acceptsDiagram(`graph LR\nA --> B${boundary}${command} A test`)).toBe(false)
+  }
+  for (const resource of ['javascript:alert(1)', 'Data:text/html,x', 'vbscript :x', 'url (#id)', 'URL(x)']) {
+    expect(acceptsDiagram(`graph LR\nA[${resource}] --> B`)).toBe(false)
+  }
+})
+
+test('净化后的时序图按实际 actor 元素着色和居中，消息和流程虚线不依赖内联样式', async () => {
+  const { window } = new JSDOM()
+  const { document } = window
+  // 取自 Chromium 中 Mermaid 的结构，保留会被净化器移除的原始样式。
+  const svg = sanitizeDiagram(`<svg viewBox="-50 -10 650 403">
+    <rect class="actor actor-top" width="150" height="65"/>
+    <text x="75" y="32.5" class="actor actor-box" style="text-anchor:middle"><tspan x="75">客户端</tspan></text>
+    <line class="messageLine1" style="stroke-dasharray:3,3"/><path class="edge-pattern-dotted"/>
+    <g class="edgeLabel"><rect/></g></svg>`, createDOMPurify(window))
+  expect(svg).not.toContain('style=')
+  const component = await Bun.file(import.meta.dirname + '/../src/rich-markdown/diagram.svelte').text()
+  const style = document.createElement('style')
+  style.textContent = compile(component, { cssHash: () => 'fixture' }).css!.code
+  document.head.append(style)
+  document.body.innerHTML = `<div class="chart fixture">${svg}</div>`
+  const prop = (selector: string, name: string) => window.getComputedStyle(document.querySelector(selector)!).getPropertyValue(name)
+  expect(prop('rect.actor', 'fill')).toBe('var(--brand-soft)')
+  expect(prop('text.actor', 'text-anchor')).toBe('middle')
+  expect(prop('.messageLine1', 'stroke-dasharray')).toBe('3 3')
+  expect(prop('.edge-pattern-dotted', 'stroke-dasharray')).toBe('2 2')
+  expect(prop('.edgeLabel rect', 'fill')).toBe(prop('.chart', 'background'))
+  window.close()
 })
 
 test('Mermaid 配置、交互和大小限制在布局前生效，SVG 仅保留本地几何与箭头', () => {

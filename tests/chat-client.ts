@@ -20,7 +20,17 @@ plugin({
     })
   },
 })
-const { mount, unmount, tick } = await import('svelte')
+// jsdom 不参与布局；几何与 ResizeObserver 触发时序在 Chromium 中另验。
+class LayoutObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+Object.assign(window, { ResizeObserver: LayoutObserver })
+Object.assign(globalThis, { ResizeObserver: LayoutObserver })
+window.Element.prototype.scrollIntoView = () => {}
+const { mount, unmount, tick, createRawSnippet } = await import('svelte')
+const { default: Dock } = await import('../src/components/chat-stream-dock.svelte')
 const { default: Composer } = await import('../src/components/chat-composer.svelte')
 const { default: CopyButton } = await import('../src/rich-markdown/copy-button.svelte')
 const target = document.body
@@ -39,6 +49,62 @@ for (const state of ['idle', 'streaming'] as const) {
   assert.equal(calls, 1)
   await unmount(composer)
 }
+
+const suggestions = mount(Composer, { target, props: {
+  items: [{ id: 'disabled', trigger: '@', label: '不可用', disabled: true }, { id: 'ok', trigger: '@', label: '可用' }],
+  onsubmit: () => assert.fail('不应提交'),
+} })
+await tick()
+const textarea = target.querySelector('textarea')!
+textarea.focus()
+textarea.value = '@'
+textarea.dispatchEvent(new window.Event('input', { bubbles: true }))
+await tick()
+const imeEscape = new window.KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true, cancelable: true })
+textarea.dispatchEvent(imeEscape)
+await tick()
+assert.equal(imeEscape.defaultPrevented, false)
+const disabled = target.querySelector<HTMLElement>('[role=option][aria-disabled=true]')!
+assert.ok(disabled)
+const down = new window.MouseEvent('mousedown', { bubbles: true, cancelable: true })
+disabled.dispatchEvent(down)
+assert.equal(down.defaultPrevented, true)
+disabled.click()
+await tick()
+assert.equal(textarea.value, '@')
+// 模拟滚动条或辅助设备仍将焦点移到浮层。
+const panel = target.querySelector<HTMLElement>('[data-slot=popover-content]')!
+panel.tabIndex = -1
+panel.focus()
+assert.equal(document.activeElement, panel)
+panel.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+await tick()
+assert.equal(target.querySelector('[role=listbox]'), null)
+assert.equal(document.activeElement, textarea)
+const outerEscape = new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+textarea.dispatchEvent(outerEscape)
+assert.equal(outerEscape.defaultPrevented, false)
+await unmount(suggestions)
+
+const dock = mount(Dock, { target, props: { transcript: createRawSnippet(() => ({ render: () => '<p>消息</p>' })) } })
+await tick()
+const viewport = target.querySelector<HTMLElement>('[data-slot=chat-stream-dock] > div')!
+let height = 500
+Object.defineProperties(viewport, { clientHeight: { value: 100 }, scrollHeight: { get: () => height } })
+async function scroll(top: number) {
+  viewport.scrollTop = top
+  viewport.dispatchEvent(new window.Event('scroll'))
+  await tick()
+}
+await scroll(400)
+height = 300
+await scroll(198)
+assert.equal(target.querySelector('button'), null, '内容变矮后仍在底部容差内')
+await scroll(150)
+assert.ok(target.textContent?.includes('回到最新'))
+await scroll(200)
+assert.equal(target.querySelector('button'), null)
+await unmount(dock)
 
 let copied = ''
 Object.defineProperty(window.navigator, 'clipboard', { value: { writeText: async (text: string) => { copied = text } } })

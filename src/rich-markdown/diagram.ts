@@ -6,7 +6,8 @@ const maxLength = 8192
 /** 仅接受能在布局前统计节点的本地图种。禁止用户配置、样式、交互与资源引用。 */
 export function acceptsDiagram(source: string) {
   return source.length <= maxLength && /^\s*(?:flowchart|graph|sequenceDiagram)\b/.test(source) &&
-    !/%%|:::|[a-z]+:\/\/|[<](?![-.=])|@\{|\b(?:click|link|links|classDef|class|style|linkStyle|href|callback|image|icon|url|javascript|data|vbscript)\b/i.test(source)
+    !/%%|:::|[a-z]+:\/\/|<(?![-.=])|@\{|\b(?:javascript|data|vbscript)\s*:|\burl\s*\(/i.test(source) &&
+    !/(?:^|;)[^\S\r\n]*(?:click|link|links|classDef|class|style|linkStyle|href|callback|image|icon)(?=\s|\(|$)/im.test(source)
 }
 
 export function checkDiagramSize(db: object) {

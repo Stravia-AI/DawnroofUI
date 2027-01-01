@@ -118,7 +118,7 @@ const totalBlockedImages = $derived(Math.max(0, blockedExternalImages) + parsed.
         <div class="min-w-0 rounded-lg border border-border bg-muted/45">
           {#if block.language || codeActions}
             <div class="flex items-center justify-between border-b border-border/70 px-3 py-1 font-technical text-[11px] text-muted-foreground">
-              {block.language ?? ''}{@render codeActions?.(block)}
+              <span>{block.language ?? ''}</span>{@render codeActions?.(block)}
             </div>
           {/if}
           <pre class="dawnroof-scroll overflow-x-auto p-3 font-technical text-xs leading-5 text-foreground"><code

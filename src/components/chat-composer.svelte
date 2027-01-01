@@ -33,6 +33,7 @@ let {
 } = $props()
 
 const uid = $props.id()
+let container = $state<HTMLDivElement>()
 let input = $state<HTMLTextAreaElement | null>(null)
 let api = $state<CommandRootApi | null>(null)
 let composing = false
@@ -63,14 +64,22 @@ async function select(id: string) {
   input?.setSelectionRange(start + text.length, start + text.length)
 }
 
+function dismissSuggestions(event: KeyboardEvent) {
+  event.preventDefault()
+  event.stopPropagation()
+  if (consumeCompositionKey(event, composing)) return
+  caret = null
+  input?.focus()
+}
+
 function keydown(event: KeyboardEvent) {
   if (consumeCompositionKey(event, composing)) return
   const key = event.key
-  if (key === 'Escape' && (open || mode === 'streaming')) {
+  if (key === 'Escape' && open) return dismissSuggestions(event)
+  if (key === 'Escape' && mode === 'streaming' && onstop) {
     event.preventDefault()
     event.stopPropagation()
-    if (open) caret = null
-    else onstop?.()
+    onstop()
     return
   }
   if (event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
@@ -85,7 +94,7 @@ function keydown(event: KeyboardEvent) {
 }
 </script>
 
-<div data-slot="chat-composer" data-variant={variant}
+<div bind:this={container} data-slot="chat-composer" data-variant={variant}
   class={['min-w-0 space-y-2 border border-border bg-card px-3.5 py-3 focus-within:border-brand',
     variant === 'embedded' ? 'rounded-b-xl border-t-0' : 'rounded-xl shadow-card', variant === 'hero' && 'mx-auto max-w-2xl p-5']}>
   {@render header?.()}
@@ -100,8 +109,10 @@ function keydown(event: KeyboardEvent) {
     onkeyup={e => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) updateCaret() }}
     oncompositionstart={() => composing = true} oncompositionend={() => composing = false} />
   <Popover.Root {open} onOpenChange={next => { if (!next) caret = null }}>
-    {#if context && input}
-      <Popover.Content customAnchor={input} side="top" align="start" trapFocus={false} escapeKeydownBehavior="ignore"
+    {#if context && container}
+      <Popover.Content customAnchor={container} side="top" align="start" trapFocus={false}
+        onmousedown={event => { if (event.button === 0) event.preventDefault() }}
+        onEscapeKeydown={dismissSuggestions}
         onOpenAutoFocus={e => e.preventDefault()} onCloseAutoFocus={e => e.preventDefault()}
         class="w-72 max-w-[calc(100vw-2rem)] p-0">
         <Command.Root bind:api bind:value={active} shouldFilter={false} loop>

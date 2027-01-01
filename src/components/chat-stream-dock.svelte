@@ -32,11 +32,10 @@ $effect(() => {
   }
   function scroll() {
     if (!view) return
-    if (view.scrollTop < previousTop) pinned = false
-    else if (view.scrollTop > previousTop && view.scrollHeight - view.clientHeight - view.scrollTop <= 2) {
+    if (view.scrollHeight - view.clientHeight - view.scrollTop <= 2) {
       pinned = true
       hasNewActivity = false
-    }
+    } else if (view.scrollTop < previousTop) pinned = false
     previousTop = view.scrollTop
   }
   const observer = new ResizeObserver(() => {

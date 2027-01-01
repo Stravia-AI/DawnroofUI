@@ -15,7 +15,8 @@ const tokens = $derived(typeof document !== 'undefined' && !streaming && !block.
   {#if block.incomplete}<pre class="overflow-auto rounded-lg bg-muted p-3 font-technical">$${block.code}</pre>
   {:else}<MathFormula source={block.code} display />{/if}
 {:else}
-  <div class="min-w-0 overflow-hidden rounded-lg border border-border bg-muted/35">
+  <div class="min-w-0 overflow-hidden rounded-lg border border-border bg-muted/35"
+    style:--diagram-surface={language === 'mermaid' ? 'color-mix(in srgb, var(--muted) 35%, var(--card))' : undefined}>
     {#if language === 'mermaid' && !block.incomplete}
       <Diagram code={block.code} />
     {:else}
