@@ -9,6 +9,13 @@ export interface Entry {
   keywords?: string
 }
 
+const editorSizeProps: Prop[] = [
+  ['height / minHeight / maxHeight', 'string', '自动', '整个组件的 CSS 高度和上下限'],
+  ['fill', 'boolean', 'false', '填满有明确高度的父容器，显式 height 优先'],
+  ['expandable / expanded', 'boolean', 'true / false', '允许放大 / 可绑定放大状态，按 Escape 退出'],
+  ['onexpandedchange', '(expanded: boolean) => void', '—', '用户放大或退出时通知'],
+]
+
 export const entries: Entry[] = [
   {
     id: 'app-shell', name: 'AppShell', zh: '应用外壳', group: '外壳与布局',
@@ -434,6 +441,61 @@ export const entries: Entry[] = [
       ['transcript', 'Snippet', '—', '内置滚动区内容'],
       ['pinned', 'boolean', 'true', '是否跟随尾部，可绑定'],
       ['hasNewActivity', 'boolean', 'false', '是否有新消息，可绑定'],
+    ],
+  },
+  {
+    id: 'markdown-split-editor', name: 'MarkdownSplitEditor', zh: '分栏编辑器', group: '业务复合组件',
+    description: '编辑区内按 Ctrl / ⌘ + F 查找。预览默认显示纯文本，示例通过 SafeMarkdown 排版。',
+    props: [
+      ['value / onchange', 'string / (value: string) => void', '空 / —', '可绑定正文；仅用户编辑触发回调'],
+      ['mode', 'split | edit | preview', 'split', '可绑定视图'],
+      ['language', 'markdown | javascript | json | text', 'markdown', '编辑器语法'],
+      ...editorSizeProps,
+      ['readOnly', 'boolean', 'false', '只读仍可搜索'],
+      ['preview', 'Snippet<[string]>', '纯文本', '接收原文，请使用安全渲染器'],
+      ['labels / phrases', '对象', '中文', '工具栏与 CodeMirror 文案覆盖'],
+    ],
+  },
+  {
+    id: 'text-diff-viewer', name: 'TextDiffViewer', zh: '文本对比', group: '业务复合组件',
+    description: '只读比较两个版本。折叠未改动的行后，点击折叠提示可展开上下文。',
+    props: [
+      ['original / modified', 'string', '必填', '旧版与新版正文'],
+      ['mode', 'split | unified', 'split', '可绑定对比方式'],
+      ['wrap / collapse', 'boolean', 'true / false', '可绑定自动换行与折叠'],
+      ...editorSizeProps,
+      ['leftTitle / rightTitle', 'string', '—', '并排列标题，统一模式合并为一行'],
+      ['showStats', 'boolean', 'true', '统计新增和删除行数；编辑距离超过 2048 时省略'],
+      ['labels / phrases', '对象', '中文', '工具栏与 CodeMirror 文案覆盖'],
+    ],
+  },
+  {
+    id: 'file-tree',
+    name: 'FileTree',
+    zh: '文件树',
+    group: '外壳与布局',
+    description:
+      '按路径浏览文件。方向键移动或展开目录，Enter 或空格选择文件；可在行尾置顶，筛选后清空可恢复原展开状态。',
+    props: [
+      ['items', 'readonly FileTreeItem[]', '必填', '相对路径以 / 分隔，跳过空段、.、.. 和重复路径；置顶项移到根部'],
+      ['selected / onselect', 'string / (path: string) => void', '—', '可绑定选中路径，回调接收原路径'],
+      ['filter / onfilterchange', 'string / (value: string) => void', '空 / —', '可绑定筛选文本，不区分路径大小写'],
+      ['showFilter', 'boolean | auto', 'auto', '自动模式在至少八项时显示'],
+      ['defaultExpanded', 'boolean | readonly string[]', 'true', '全部展开、全部收起或指定展开目录路径'],
+      ['header / footer', 'Snippet', '—', '树上方和下方的内容'],
+      ['actions', 'Snippet<[FileTreeItem]>', '—', '文件行悬停或聚焦时显示操作'],
+      ['ariaLabel / labels', 'string / 对象', '文件 / 中文', '树名称及筛选、空态、未保存、置顶文案'],
+    ],
+  },
+  {
+    id: 'step-wizard', name: 'StepWizard', zh: '步骤向导', group: '业务复合组件',
+    description: '方向键移动焦点并跳过禁用项，按 Enter 请求切换。父组件可在校验通过后再更新步骤。',
+    props: [
+      ['steps', 'readonly WizardStep[]', '必填', 'label 和可选 status：pending、current、completed、error、disabled'],
+      ['currentStep', 'number', '必填', '从零计数；决定唯一当前项'],
+      ['onstepchange', '(index: number) => void', '必填', '请求切换，不自动修改当前项'],
+      ['content / footer', 'Snippet<[number, WizardStep]>', '必填 / —', '当前面板和操作区'],
+      ['ariaLabel / labels', 'string / 对象', '步骤 / 中文', '导航与状态读屏文案'],
     ],
   },
   {
