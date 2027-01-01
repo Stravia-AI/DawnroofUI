@@ -296,6 +296,9 @@ export const entries: Entry[] = [
     props: [
       ['role', 'user | assistant | system | tool', '必填', '消息角色'],
       ['layout', 'bubble | document', 'bubble', '消息布局'],
+      ['class / bubbleClass', 'string', '—', '根节点与气泡样式'],
+      ['aria-label', 'string', '—', '消息的无障碍名称'],
+      ['meta / actions', 'Snippet', '—', '气泡外的元数据与操作'],
       ['density', 'comfortable | compact', 'comfortable', '行间距'],
       ['state', 'streaming | done | aborted | error', 'done', '生成状态'],
     ],
@@ -313,6 +316,7 @@ export const entries: Entry[] = [
     id: 'chat-activity-disclosure', name: 'ChatActivityDisclosure', zh: '活动详情', group: '业务复合组件',
     description: '按需展开思考摘要或工具调用的参数与结果。',
     props: [
+      ['variant', 'plain | bordered', 'plain', '无框行或带框卡片'],
       ['kind', 'reasoning | tool', '必填', '活动类型'],
       ['status', 'running | completed | failed | cancelled | missing', '必填', '运行状态'],
       ['open', 'boolean', 'false', '展开详情，可绑定'],
@@ -325,6 +329,10 @@ export const entries: Entry[] = [
       ['variant', 'floating | embedded | hero', 'floating', '输入区外观'],
       ['value', 'string', '空字符串', '草稿，可绑定'],
       ['state', 'idle | streaming | disabled | readonly', 'idle', '交互状态'],
+      ['ref', 'HTMLTextAreaElement | null', 'null', '输入元素，可绑定'],
+      ['inputClass', 'string', '—', '编辑区样式'],
+      ['sendDisabled', 'boolean', 'false', '禁用发送，保留编辑'],
+      ['sendAction', 'Snippet', '—', '替换发送按钮，接收 disabled 和 send'],
       ['items', 'ChatSuggestion[]', '[]', '提及与命令候选项'],
       ['onsubmit', '(text: string) => void', '必填', '发送消息'],
     ],

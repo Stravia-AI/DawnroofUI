@@ -50,6 +50,31 @@ for (const state of ['idle', 'streaming'] as const) {
   await unmount(composer)
 }
 
+for (const sendDisabled of [true, false]) {
+  let ref: HTMLTextAreaElement | null = null
+  let calls = 0
+  const composer = mount(Composer, { target, props: {
+    get ref() { return ref }, set ref(node) { ref = node }, inputClass: 'editor', value: '草稿', sendDisabled,
+    onsubmit: () => calls++,
+    sendAction: createRawSnippet<[{ disabled: boolean; send: () => void }]>(action => ({
+      render: () => '<button>提交</button>',
+      setup(node) {
+        assert.equal(action().disabled, sendDisabled)
+        node.addEventListener('click', action().send)
+      },
+    })),
+  } })
+  await tick()
+  const editor = target.querySelector<HTMLTextAreaElement>('textarea.editor')!
+  assert.equal(ref, editor)
+  assert.equal(editor.disabled, false)
+  editor.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  target.querySelector('button')!.click()
+  assert.equal(calls, sendDisabled ? 0 : 2)
+  await unmount(composer)
+  assert.equal(ref, null)
+}
+
 const suggestions = mount(Composer, { target, props: {
   items: [{ id: 'disabled', trigger: '@', label: '不可用', disabled: true }, { id: 'ok', trigger: '@', label: '可用' }],
   onsubmit: () => assert.fail('不应提交'),

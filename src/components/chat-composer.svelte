@@ -12,11 +12,16 @@ import { suggestionAt, type ChatSuggestion } from '../internal/chat.js'
 
 let {
   variant = 'floating', state: mode = 'idle', value = $bindable(''), placeholder = '输入消息',
+  ref: input = $bindable(null), inputClass, sendDisabled = false, sendAction,
   items = [], onsubmit, onstop, onselect, onpaste, ondrop, header, attachments, toolbarStart, toolbarEnd, suggestions, footer,
 }: {
   variant?: 'floating' | 'embedded' | 'hero'
   state?: 'idle' | 'streaming' | 'disabled' | 'readonly'
   value?: string
+  ref?: HTMLTextAreaElement | null
+  inputClass?: string
+  sendDisabled?: boolean
+  sendAction?: Snippet<[{ disabled: boolean; send: () => void }]>
   placeholder?: string
   items?: readonly ChatSuggestion[]
   onsubmit: (text: string) => void
@@ -34,7 +39,6 @@ let {
 
 const uid = $props.id()
 let container = $state<HTMLDivElement>()
-let input = $state<HTMLTextAreaElement | null>(null)
 let api = $state<CommandRootApi | null>(null)
 let composing = false
 let caret = $state<number | null>(null)
@@ -44,7 +48,11 @@ const matches = $derived(items.filter(item => context && item.trigger === contex
 let active = $derived(suggestions ? '' : matches.find(item => !item.disabled)?.id ?? '')
 const activeIndex = $derived(matches.findIndex(item => item.id === active))
 const open = $derived(!!context && (!!suggestions || matches.length > 0))
-const canSend = $derived(mode === 'idle' && !!value.trim())
+const canSend = $derived(mode === 'idle' && !sendDisabled && !!value.trim())
+
+function send() {
+  if (canSend) onsubmit(value)
+}
 
 function updateCaret() {
   caret = input && input.selectionStart === input.selectionEnd ? input.selectionStart : null
@@ -89,19 +97,21 @@ function keydown(event: KeyboardEvent) {
   } else if (key === 'Enter') {
     event.preventDefault()
     if (open) api?.getValidItems().find(el => el.hasAttribute('data-selected'))?.click()
-    else if (canSend) onsubmit(value)
+    else send()
   }
 }
 </script>
 
 <div bind:this={container} data-slot="chat-composer" data-variant={variant}
-  class={['min-w-0 space-y-2 border border-border bg-card px-3.5 py-3 focus-within:border-brand',
-    variant === 'embedded' ? 'rounded-b-xl border-t-0' : 'rounded-xl shadow-card', variant === 'hero' && 'mx-auto max-w-2xl p-5']}>
+  class={['min-w-0 space-y-2 border border-border bg-card focus-within:border-ring',
+    variant === 'embedded' ? 'rounded-b-xl border-t-0 px-3.5 py-3' : 'rounded-xl shadow-card',
+    variant === 'hero' && 'mx-auto max-w-2xl p-5', variant === 'floating' && 'px-3 pt-3 pb-2']}>
   {@render header?.()}
   {@render attachments?.()}
   <Textarea bind:ref={input} bind:value {placeholder} aria-label={placeholder} rows={1}
     disabled={mode === 'disabled'} readonly={mode === 'readonly'}
-    class="dawnroof-scroll max-h-[min(40dvh,16rem)] min-h-9 overflow-y-auto px-0 py-1 leading-6"
+    class={['dawnroof-scroll overflow-y-auto py-1 leading-[1.58]',
+      variant === 'floating' ? 'max-h-40 min-h-12 px-1' : 'max-h-[min(40dvh,16rem)] min-h-9 px-0', inputClass]}
     aria-autocomplete="list" aria-controls={open ? uid : undefined}
     aria-activedescendant={open && !suggestions && activeIndex >= 0 ? `${uid}-${activeIndex}` : undefined}
     {onpaste} {ondrop} ondragover={ondrop ? e => e.preventDefault() : undefined}
@@ -131,12 +141,14 @@ function keydown(event: KeyboardEvent) {
       </Popover.Content>
     {/if}
   </Popover.Root>
-  <div class="flex items-center gap-2 text-xs text-muted-foreground">
+  <div class={['flex items-center gap-2 text-xs', variant === 'floating' && 'pt-2']}>
     {@render toolbarStart?.()}<div class="flex-1"></div>{@render toolbarEnd?.()}
     {#if mode === 'streaming'}
-      <Button size="icon-sm" aria-label="停止" onclick={onstop} disabled={!onstop}><Square class="size-3 fill-current" /></Button>
+      <Button size="icon" class="rounded-full" aria-label="停止" onclick={onstop} disabled={!onstop}><Square class="size-3 fill-current" /></Button>
+    {:else if sendAction}
+      {@render sendAction({ disabled: !canSend, send })}
     {:else}
-      <Button size="icon-sm" aria-label="发送" disabled={!canSend} onclick={() => onsubmit(value)}><ArrowUp /></Button>
+      <Button size="icon" class="rounded-full" aria-label="发送" disabled={!canSend} onclick={send}><ArrowUp /></Button>
     {/if}
   </div>
   {@render footer?.()}

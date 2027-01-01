@@ -21,6 +21,51 @@ test('真实挂载：组合键、禁用候选与还焦、内容变矮时跟随�
   expect(stderr).toBe('')
 }, 15000)
 
+test('消息正文无卡片，用户元数据与操作在气泡外，可指定样式和无障碍名称', async () => {
+  const { default: Message } = await import('../src/components/chat-message.svelte')
+  const children = createRawSnippet(() => ({ render: () => '<span>正文</span>' }))
+  const meta = createRawSnippet(() => ({ render: () => '<time>14:20</time>' }))
+  const user = JSDOM.fragment(render(Message, { props: { role: 'user', children, meta,
+    class: 'root', bubbleClass: 'bubble', 'aria-label': '提问' } }).body)
+  const root = user.querySelector('article.root[aria-label="提问"]')!
+  const bubble = root.querySelector('[data-slot=chat-message-bubble].bubble')!
+  for (const name of ['max-w-[85%]', 'bg-muted', 'px-4', 'py-3', 'rounded-lg']) expect(bubble.classList.contains(name)).toBe(true)
+  expect(bubble.querySelector('time')).toBeNull()
+  expect(root.querySelector(':scope > footer.mt-1\\.5 time')?.textContent).toBe('14:20')
+  const assistant = render(Message, { props: { role: 'assistant', children } }).body
+  expect(assistant).not.toMatch(/border|bg-muted|<header|<footer|chat-branch-pager/)
+})
+
+test('活动无详情不创建折叠按钮，活动及富文本仅在显式选用时加框', async () => {
+  const { default: Activity } = await import('../src/components/chat-activity-disclosure.svelte')
+  const { RichMarkdown } = await import('@dawnroof/ui/rich-markdown')
+  const props = { kind: 'tool', status: 'completed' } as const
+  const summary = JSDOM.fragment(render(Activity, { props }).body)
+  expect(summary.querySelector('button')).toBeNull()
+  expect(summary.textContent).toContain('已完成')
+  const children = createRawSnippet(() => ({ render: () => '<p>详情</p>' }))
+  const markdown = '```ts\nconst n = 1\n```\n\n```mermaid\ngraph LR; A --> B\n```'
+  for (const variant of [undefined, 'bordered'] as const) {
+    const row = JSDOM.fragment(render(Activity, { props: { ...props, variant, children } }).body)
+    expect(row.querySelector('button[aria-expanded="false"]')).not.toBeNull()
+    expect(row.querySelector('[data-slot=chat-activity]')?.classList.contains('border')).toBe(!!variant)
+    const rich = JSDOM.fragment(render(RichMarkdown, { props: { markdown, variant } }).body)
+    expect(rich.querySelectorAll('[data-slot=rich-code-block].border')).toHaveLength(variant ? 2 : 0)
+    expect(rich.querySelectorAll('pre.bg-transparent > code.bg-transparent.p-0')).toHaveLength(2)
+  }
+})
+
+test('空托盘不占位，禁用发送不锁定编辑器，外部跟随不撑满父级', async () => {
+  const { default: Tray } = await import('../src/components/chat-attachment-tray.svelte')
+  const { default: Composer } = await import('../src/components/chat-composer.svelte')
+  const { default: Dock } = await import('../src/components/chat-stream-dock.svelte')
+  expect(JSDOM.fragment(render(Tray, { props: { items: [] } }).body).childElementCount).toBe(0)
+  const editor = JSDOM.fragment(render(Composer, { props: { value: '正文', sendDisabled: true, onsubmit() {} } }).body)
+  expect(editor.querySelector('textarea')?.disabled).toBe(false)
+  expect(editor.querySelector('button[aria-label="发送"].rounded-full:disabled')).not.toBeNull()
+  expect(render(Dock).body).not.toMatch(/h-full|overflow-y-auto/)
+})
+
 test('候选只匹配光标所在词，忽略邮箱和路径', () => {
   expect(suggestionAt('给 @林 发送', 4)).toEqual({ trigger: '@', query: '林', start: 2, end: 4 })
   expect(suggestionAt('/翻译', 3)?.query).toBe('翻译')
@@ -156,7 +201,8 @@ test('净化后的时序图按实际 actor 元素着色和居中，消息和流�
   document.head.append(style)
   document.body.innerHTML = `<div class="chart fixture">${svg}</div>`
   const prop = (selector: string, name: string) => window.getComputedStyle(document.querySelector(selector)!).getPropertyValue(name)
-  expect(prop('rect.actor', 'fill')).toBe('var(--brand-soft)')
+  expect(prop('rect.actor', 'fill')).toBe('var(--muted)')
+  expect(prop('rect.actor', 'stroke')).toBe('var(--border)')
   expect(prop('text.actor', 'text-anchor')).toBe('middle')
   expect(prop('.messageLine1', 'stroke-dasharray')).toBe('3 3')
   expect(prop('.edge-pattern-dotted', 'stroke-dasharray')).toBe('2 2')

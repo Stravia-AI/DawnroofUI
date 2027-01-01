@@ -61,13 +61,13 @@ $effect(() => {
 })
 </script>
 
-<div data-slot="chat-stream-dock" class="flex h-full min-h-0 flex-col">
+<div data-slot="chat-stream-dock" class={['flex min-h-0 min-w-0 flex-col', transcript && 'h-full']}>
   {#if transcript}
     <div bind:this={viewport} class="dawnroof-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]">
       <div bind:this={body} class="flow-root">{@render transcript()}</div>
     </div>
   {/if}
-  <div class="relative shrink-0">
+  <div class={['relative shrink-0', transcript && children && 'pt-3']}>
     {#if !pinned}
       <div class="absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2">
         {#if jump}{@render jump(latest, hasNewActivity)}{:else}
