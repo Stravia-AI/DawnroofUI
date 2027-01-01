@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test'
+import { expect, spyOn, test } from 'bun:test'
 import './svelte-ssr.js'
 import { createRawSnippet } from 'svelte'
 import { render } from 'svelte/server'
@@ -91,6 +91,32 @@ test('KaTeX 允许数学模式的中文，但不放开其他严格检查和链�
   for (const formula of [String.raw`\url{javascript:alert(1)}`, String.raw`\href{https://example.org}{x}`]) {
     const fragment = JSDOM.fragment(await renderMath(formula, false))
     expect(fragment.querySelector('a,[href],[src]')).toBeNull()
+  }
+})
+
+test.each([
+  '\\def1{x}1', '\\gdef2{x}2', '\\edef3{x}3', '\\xdef4{x}4',
+  '\\let1=x1', '\\futurelet2+z2', '\\global\\let\\a=x\\a',
+  '\\newcommand1{x}', '\\renewcommand2{x}', '\\providecommand3{x}',
+])('Markdown 行内和块公式在 KaTeX 展开前拒绝 %s，前后公式正常', async source => {
+  const markdown = `前 $平均 = 1$ 中 $${source}$ 后\n\n$$${source}$$\n\n$$\\frac{1}{2}\\longrightarrow x^2$$`
+  const { blocks } = parseSafeMarkdown(markdown, { math: true })
+  const [paragraph, block, after] = blocks
+  if (paragraph.type !== 'paragraph' || block.type !== 'code' || after.type !== 'code') throw new Error('公式未按预期分块')
+  const [before, inline] = paragraph.tokens.filter(token => token.type === 'code')
+  expect([before.math, inline.math, block.math, after.math]).toEqual([true, true, true, true])
+  expect([inline.code, block.code]).toEqual([source, source])
+
+  const { default: katex } = await import('katex')
+  const render = spyOn(katex, 'renderToString')
+  try {
+    expect(await renderMath(before.code, false)).toContain('平均')
+    await expect(renderMath(inline.code, false)).rejects.toThrow('不支持自定义宏')
+    await expect(renderMath(block.code, true)).rejects.toThrow('不支持自定义宏')
+    expect(await renderMath(after.code, true)).toContain('class="katex-display"')
+    expect(render.mock.calls.map(([text]) => text)).toEqual(['平均 = 1', '\\frac{1}{2}\\longrightarrow x^2'])
+  } finally {
+    render.mockRestore()
   }
 })
 
