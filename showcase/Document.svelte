@@ -37,9 +37,13 @@ const src = $derived(`?sample=${doc.id}&palette=${palette}&surface=${surface}&da
     <div class="mb-3 flex items-center gap-3">
       <h2 class="mr-auto font-medium">实时预览</h2>
       <SegmentedControl ariaLabel="预览宽度" options={[{ value: 'desktop', label: '桌面' }, { value: 'mobile', label: '窄屏 390px' }]} value={size} onValueChange={v => size = v} />
+      {#if doc.id === 'chat-stream-dock'}
+        <a href="{src}&conversation=short" target="_blank" rel="noopener">短对话</a>
+        <a href="{src}&variant=bordered" target="_blank" rel="noopener">带框</a>
+      {/if}
       <a href={src} target="_blank" rel="noopener" aria-label="全屏演示" class="p-2"><Expand class="size-4" /></a>
     </div>
-    <div class="stage rounded-xl bg-card shadow-card" class:narrow>
+    <div class={['stage', doc.id !== 'chat-stream-dock' && 'rounded-xl bg-card shadow-card', narrow && 'narrow']}>
       {#if full || narrow}
         <iframe bind:this={frame} title={doc.zh} src="?sample={doc.id}" onload={syncTheme} class="block w-full" class:h-96={!full} class:h-125={full}></iframe>
       {:else}

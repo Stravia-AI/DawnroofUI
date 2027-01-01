@@ -3,6 +3,7 @@ import ExternalLinkIcon from '@lucide/svelte/icons/external-link'
 import ShieldAlertIcon from '@lucide/svelte/icons/shield-alert'
 
 import type { Snippet } from 'svelte'
+import { cn } from '../utils/utils.js'
 import { parseSafeMarkdown, type SafeCodeBlock, type SafeInlineToken } from '../utils/safe-markdown.js'
 import { Badge } from '../ui/badge/index.js'
 
@@ -55,7 +56,7 @@ const totalBlockedImages = $derived(Math.max(0, blockedExternalImages) + parsed.
 {/snippet}
 
 <div
-  class={['flex min-w-0 flex-col gap-3 text-[13px] leading-relaxed text-foreground', className]}
+  class={cn('flex min-w-0 flex-col gap-3 text-[13px] leading-relaxed text-foreground', className)}
   data-slot="safe-markdown">
   {#if totalBlockedImages > 0}
     <div class="flex items-center gap-2">

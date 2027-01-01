@@ -13,8 +13,7 @@ let { state, elapsedMs, labels, onretry, actions }: {
 } = $props()
 </script>
 
-<div data-slot="chat-response-status" class="flex items-center gap-2 text-xs text-muted-foreground">
-  {#if ['thinking', 'calling', 'streaming'].includes(state)}<span class="size-1.5 rounded-full bg-brand motion-safe:animate-pulse"></span>{/if}
+<div data-slot="chat-response-status" data-state={state} class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
   <span role="status" class={state === 'error' ? 'text-destructive' : undefined}>{labels?.[state] ?? defaults[state]}</span>
   {#if elapsedMs != null}<span class="tabular-nums">{elapsedLabel(elapsedMs)}</span>{/if}
   {#if onretry && (state === 'error' || state === 'aborted')}

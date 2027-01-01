@@ -2,12 +2,23 @@
 
 `@dawnroof/ui` 导出六个对话组件、配套的 `ChatBranchPager` 和 `createStreamingReveal`。根入口不引用富文本适配器。沿用 `@dawnroof/ui/tokens` 与仓库的 Tailwind 源码扫描配置，默认使用 Slate 浅色、舒适间距、用户气泡和悬浮输入。表面、深浅和强调色由宿主在文档根节点设置，不在组件内另存主题。
 
+## 默认样式与组合
+
+默认已切换为 **C+ 无框样式**，无需设置变体。用户气泡最大宽度为 85%，使用 `muted` 背景、8px 圆角和 12px × 16px 内边距。助手正文直接排在页面上，默认正文 13px、行高 1.58、块距 12px。阅读列建议用 `max-w-4xl`（56rem），消息间距由列表控制，例如 `space-y-6`。
+
+- `ChatMessage` 的 `class`、`bubbleClass` 分别作用于 `data-slot="chat-message"` 和 `data-slot="chat-message-bubble"`。`ChatMessage`、`ChatBranchPager` 均可传 `aria-label`。`header` 可放 `ChatResponseStatus`，用 `labels` 和 `actions` 自定义状态文案和操作。`meta`、`actions` 在气泡外，用户消息下方间隔 6px，助手消息下方可放模型、时间、用量与操作。不会自动添加身份或分支。
+- `ChatActivityDisclosure` 默认是单行摘要，仅在传入 `children / input / output / error` 时可折叠。它与 `RichMarkdown` 都可传 `variant="bordered"`：前者给活动加框，后者给代码和 Mermaid 加框，默认均为 `plain`。无框代码自动换行，带框代码横向滚动；两者都保留复制和高亮。
+- `ChatComposer` 支持 `bind:ref` 获取 `HTMLTextAreaElement | null`，`inputClass` 修改编辑区样式。`attachments` 可直接放 `ChatAttachmentTray`，空列表不占位。`toolbarStart` 和 `toolbarEnd` 分别适合放添加附件按钮和模型选择。`sendDisabled` 只限制发送，仍可编辑；自定义 `sendAction` 需将 `disabled` 传给按钮，点击调用 `send`。它和 Enter 共用校验，流式回复时仍显示停止按钮。
+- `ChatStreamDock` 不限制最大高度。内置 `transcript` 时由父级分配高度；宿主已有单滚动区或 `VirtualList` 时省略 `transcript`，由宿主控制吸底与跳转，避免嵌套滚动。
+
 ```svelte
 <script lang="ts">
 import { ChatComposer, ChatMessage, ChatStreamDock } from '@dawnroof/ui'
 import { RichMarkdown } from '@dawnroof/ui/rich-markdown'
 
 let draft = $state('')
+let ref = $state<HTMLTextAreaElement | null>(null)
+let uploading = $state(false)
 let messages = $state<string[]>([])
 function send(text: string) {
   messages.push(text)
@@ -18,10 +29,16 @@ function send(text: string) {
 <div class="h-96">
   <ChatStreamDock>
     {#snippet transcript()}
-      {#each messages as text}<ChatMessage role="user">{text}</ChatMessage>{/each}
-      <ChatMessage role="assistant"><RichMarkdown markdown="平均值为 $x$。" /></ChatMessage>
+      <div class="space-y-6">
+        {#each messages as text}<ChatMessage role="user">{text}</ChatMessage>{/each}
+        <ChatMessage role="assistant"><RichMarkdown markdown="平均值为 $x$。" /></ChatMessage>
+      </div>
     {/snippet}
-    <ChatComposer bind:value={draft} onsubmit={send} />
+    <ChatComposer bind:ref bind:value={draft} onsubmit={send} sendDisabled={uploading}>
+      {#snippet sendAction({ disabled, send })}
+        <button type="button" {disabled} onclick={send}>发送</button>
+      {/snippet}
+    </ChatComposer>
   </ChatStreamDock>
 </div>
 ```
