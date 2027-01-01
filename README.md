@@ -60,8 +60,8 @@ export default defineConfig({
 <Tooltip.Provider>{@render children()}</Tooltip.Provider>
 ```
 
-- `src/ui/`：44 组原语。`data-table` 使用 TanStack Table，文案从 `labels` 传入。
-- `src/components/`：33 个复合组件。`simple-data-table` 不使用 TanStack，传入 `compact` 后在小于 `@2xl` 的容器内切换为卡片。`preferences-toggle` 由宿主传入当前语言、实际明暗模式和切换函数。
+- `src/ui/`：45 组原语。`data-table` 使用 TanStack Table，文案从 `labels` 传入。
+- `src/components/`：54 个复合组件。`simple-data-table` 不使用 TanStack，传入 `compact` 后在小于 `@2xl` 的容器内切换为卡片。`preferences-toggle` 由宿主传入当前语言、实际明暗模式和切换函数。
 - `confirm-dialog` 可用 `bind:open` 或 `trigger` 片段（按钮内容）触发；`onConfirm` 返回的 Promise 完成才关闭，失败保留备注。`form-sheet` 不传提交回调与按钮文案时为只读抽屉；`dirty` 由宿主维护，控制抽屉内的放弃确认，路由离开保护仍由宿主负责。
 - `src/utils/`：外观解析、剪贴板及 `cn` 等工具，也由包根入口导出。按钮链接直接使用 `href`，基路径由宿主处理。
 - `tokens/`：主题、字体、布局和首绘脚本；`assets/`：品牌 SVG 及 IBM Plex Sans SC 子集与许可。`cadence.svg` 需以内联 SVG 使用才能继承页面色板。
@@ -98,6 +98,16 @@ export default defineConfig({
 - `AuthenticatorSetup` 的 `autoSubmit` 默认为 `true`，输入或粘贴完整的 6 位动态码后自动提交。设为 `false` 可改为仅手动提交。
 - 单独校验使用 `OtpInput`，支持 `bind:value`、`name`、`length`（默认 6）、`inputMode`、`ariaLabel`、`digitLabel` 和 `onComplete`。默认英文文案可通过各组件的标签属性覆写。
 - 在组件初始化时创建 `AsyncTask`。`run` 防重，失败返回 `undefined`；抛出带 `status: 429` 的对象时优先读 `retryAt`（毫秒时间戳或日期字符串），其次 `retryAfterMs`，默认等待 60 秒。可传 `errorMessage` 映射安全提示，`onConflict` / `onUnauthorized` 处理冲突和未登录。`cancel()` 中止在途请求，`reset()` 同时清空错误和冷却，卸载自动清理。宿主负责响应取消信号及服务端限流。
+
+### 身份与权限
+
+以下组件都可从包根导入。`Avatar` 仅接受相对路径和与二维码相同的图片数据地址；图片失效时显示姓名首字母。`CopyAction` 复制 `text`，可分别传入成功和失败回调。
+
+`OAuthProviderList` 的 `layout` 默认为 `stack`；`grid` 双列布局会让奇数末项通栏，`compact` 仅显示图标并居中换行。可在 `ConnectedIdentityRow` 的 `icon` 片段中复用 `<OAuthProviderIcon icon="github" />`。在 `AuthShell` 中使用 `<AccountChoiceCard embedded ... />` 可避免嵌套卡片。
+
+`OAuthProviderList` 通过 `onSelect(id)` 报告选择，由宿主发起登录并更新各渠道的 `loading`。未匹配到账户时用 `AccountChoiceCard` 的 `bind:value` 切换 `link` 和 `create`，校验表单及提交由宿主负责。`ConnectedIdentityRow` 的 `identifier` 需预先脱敏，解绑确认放在 `actions` 中。
+
+`PermissionMatrix` 按跨组唯一的条目 `id` 读取 `values`，缺省或 `inherit` 使用 `item.inherited`。显式 `deny` 覆盖继承的 `allow`；宿主在 `onChange(id, value)` 中回写状态。徽章只展示结果，不替代服务端鉴权。
 
 ### 品牌替换
 

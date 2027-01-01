@@ -5,7 +5,7 @@ import { copyText } from '../utils/clipboard.js'
 interface Props {
   inline?: boolean
   text: string
-  copyLabel: string
+  copyLabel?: string
   copiedLabel?: string
   copyErrorLabel?: string
   onCopied?: () => void
@@ -13,7 +13,7 @@ interface Props {
 }
 
 let {
-  inline = false, text, copyLabel, copiedLabel = 'Copied', copyErrorLabel = 'Copy failed', onCopied, onCopyError,
+  inline = false, text, copyLabel = 'Copy', copiedLabel = 'Copied', copyErrorLabel = 'Copy failed', onCopied, onCopyError,
 }: Props = $props()
 let feedback = $derived(text ? copyLabel : '')
 let pending = $state(false)

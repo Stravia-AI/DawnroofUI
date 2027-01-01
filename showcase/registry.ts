@@ -203,6 +203,86 @@ export const entries: Entry[] = [
     ],
   },
   {
+    id: 'avatar', name: 'Avatar', zh: '头像', group: '基础原语 · 数据与反馈',
+    description: '支持三种尺寸。图片不安全或加载失败时，显示姓名前两个词的首字母。',
+    props: [
+      ['name', 'string', '必填', '无障碍名称和首字母来源'],
+      ['src', 'string', '—', '相对路径或 PNG、JPEG、WebP、SVG 的 Base64 图片地址'],
+      ['size', 'sm | md | lg', 'md', '头像尺寸'],
+      ['status', 'Snippet', '—', '右下角状态点，自带无障碍说明'],
+    ],
+  },
+  {
+    id: 'oauth-provider-icon', name: 'OAuthProviderIcon', zh: '登录渠道图标', group: '品牌与认证',
+    description: '在已绑定身份等场景复用登录图标。图标仅作装饰，渠道名称由宿主提供。',
+    props: [
+      ['icon', "OAuthProviderItem['icon']", '盾牌', '内置渠道标识，未指定或 custom 时显示盾牌'],
+      ['class', 'string', 'size-5', '调整图标大小与颜色'],
+    ],
+  },
+  {
+    id: 'oauth-provider-list', name: 'OAuthProviderList', zh: '第三方登录列表', group: '品牌与认证',
+    description: '选择登录渠道后只回传标识，跳转由宿主处理。禁用和加载中的渠道不可选。',
+    props: [
+      ['providers', 'readonly OAuthProviderItem[]', '必填', '唯一 id、label，可选 icon、disabled、loading、hint'],
+      ['providers[].icon', 'wechat | qq | alipay | microsoft | google | github | oidc | custom', '盾牌', '内置图标或自定义片段'],
+      ['layout', 'stack | grid | compact', 'stack', '单列、双列（奇数末项通栏）或居中换行图标栏'],
+      ['customIcon', 'Snippet<[OAuthProviderItem]>', '—', '接收 custom 渠道'],
+      ['onSelect', '(id: string) => void', '必填', '选择渠道'],
+    ],
+  },
+  {
+    id: 'account-choice-card', name: 'AccountChoiceCard', zh: '账户选择卡', group: '品牌与认证',
+    description: '回调未匹配账户时，在绑定和新建之间切换。宿主提供校验与提交逻辑。',
+    props: [
+      ['provider / identifier', 'string', '必填', '渠道名称和标识提示'],
+      ['verified', 'boolean', 'false', '显示已验证徽章'],
+      ['embedded', 'boolean', 'false', '嵌入认证外壳时去掉外层卡片和水平内边距'],
+      ['value', 'link | create', 'link', '当前选择，可双向绑定'],
+      ['disabled', 'boolean', 'false', '禁用切换和确认'],
+      ['linkContent / createContent', 'Snippet', '—', '当前选项下的校验表单'],
+      ['onCancel', '() => void', '必填', '取消或返回'],
+      ['onConfirm', '(choice: AccountChoice) => void', '必填', '确认当前选择'],
+      ['labels', 'Partial<Record<…, string>>', '英文', 'verified、choice、link、create、cancel、confirm'],
+    ],
+  },
+  {
+    id: 'connected-identity-row', name: 'ConnectedIdentityRow', zh: '已绑定身份', group: '品牌与认证',
+    description: '展示渠道、验证状态和最近登录时间。宿主负责脱敏，并用确认对话框保护解绑操作。',
+    props: [
+      ['name / identifier', 'string', '必填', '渠道名称与可展示的标识'],
+      ['verified', 'boolean', 'false', '验证状态'],
+      ['lastLogin', 'string', '—', '已格式化的时间'],
+      ['icon', 'Snippet', '头像', '渠道图标'],
+      ['actions', 'Snippet', '—', '行尾操作'],
+      ['labels', 'Partial<Record<…, string>>', '英文', 'verified、unverified、lastLogin'],
+    ],
+  },
+  {
+    id: 'permission-matrix', name: 'PermissionMatrix', zh: '权限矩阵', group: '业务复合组件',
+    description: '用方向键切换继承、允许和拒绝。显式选择覆盖角色继承，恢复继承后重新显示角色结果。仅展示，不执行鉴权。',
+    props: [
+      ['groups', 'readonly PermissionGroup[]', '必填', '分组 id、label 和 items；条目 id 跨组唯一'],
+      ['groups[].items', 'readonly { id, label, description?, inherited, disabled? }[]', '必填', 'inherited 为 allow 或 deny'],
+      ['values', 'Readonly<Partial<Record<string, PermissionValue>>>', '必填', '按条目 id 传入 inherit、allow 或 deny，缺省继承'],
+      ['onChange', '(id: string, value: PermissionValue) => void', '必填', '由宿主回写单项选择'],
+      ['readonly', 'boolean', 'false', '只读并隐藏恢复按钮'],
+      ['disabled', 'boolean', 'false', '禁用所有操作'],
+      ['labels', 'Partial<Record<…, string>>', '英文', 'inherit、allow、deny、source、effective、reset、empty'],
+    ],
+  },
+  {
+    id: 'copy-action', name: 'CopyAction', zh: '复制按钮', group: '业务复合组件',
+    description: '复制纯文本并播报结果。内容为空或复制中时禁用按钮。',
+    props: [
+      ['text', 'string', '必填', '待复制的文本'],
+      ['inline', 'boolean', 'false', '紧凑按钮，预留反馈宽度'],
+      ['copyLabel / copiedLabel / copyErrorLabel', 'string', 'Copy / Copied / Copy failed', '默认、成功和失败文案'],
+      ['onCopied', '() => void', '—', '复制成功'],
+      ['onCopyError', '(error: unknown) => void', '—', '复制失败'],
+    ],
+  },
+  {
     id: 'auth-shell', name: 'AuthShell', zh: '认证外壳', group: '品牌与认证',
     description: '在静谧、天光与票根三种背景间切换。', keywords: '登录 票根',
     props: [
