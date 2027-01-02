@@ -35,6 +35,17 @@ test('九套色板、旧键、CSS 与首绘结果一致', () => {
   }
 })
 
+test('品牌顺序色阶在明暗主题中完整定义并映射到 Tailwind', () => {
+  for (const suffix of ['1', '2', '3', '4', 'low', 'high']) {
+    const token = `--chart-seq-${suffix}`
+    for (const selector of [':root', ':root.dark']) {
+      const body = css.split(`${selector} {`)[1].split('}')[0]
+      expect(body).toContain(`${token}:`)
+    }
+    expect(css).toContain(`--color-chart-seq-${suffix}: var(${token});`)
+  }
+})
+
 test('非法值回退不查对象原型', () => {
   for (const invalid of [null, '', undefined, 'constructor', '__proto__', ['ink'], {}, 0, false]) {
     expect(resolvePalette(invalid)).toBe('dawn')

@@ -61,6 +61,13 @@
     --chart-3: var(--success);
     --chart-4: var(--signal);
     --chart-5: var(--peak);
+    /* 热力图和单色圆环用品牌顺序色阶，仅混入中性灰以保持色相；分类与语义色仍用 --chart-1..5。 */
+    --chart-seq-1: var(--brand);
+    --chart-seq-2: color-mix(in oklch, var(--brand) 68%, #fff);
+    --chart-seq-3: color-mix(in oklch, var(--brand) 42%, #fff);
+    --chart-seq-4: color-mix(in oklch, var(--brand) 22%, #fff);
+    --chart-seq-low: var(--chart-seq-4);
+    --chart-seq-high: color-mix(in oklch, var(--brand) 86%, #141414);
     --signal: var(--warning);
     --destructive-foreground: var(--brand-foreground);
     --success-soft: color-mix(in srgb, var(--success) 11%, transparent);
@@ -88,6 +95,12 @@
     --brand-foreground: var(--background);
     --soft-alpha: 12%;
     --brand-selected: color-mix(in oklch, var(--brand) 8%, transparent);
+    --chart-seq-1: var(--brand);
+    --chart-seq-2: color-mix(in oklch, var(--brand) 70%, #1a1a1a);
+    --chart-seq-3: color-mix(in oklch, var(--brand) 44%, #1a1a1a);
+    --chart-seq-4: color-mix(in oklch, var(--brand) 24%, #1a1a1a);
+    --chart-seq-low: var(--chart-seq-4);
+    --chart-seq-high: color-mix(in oklch, var(--brand) 86%, #f5f5f5);
     --success: oklch(0.768 0.088 156);
     --warning: oklch(0.800 0.096 72);
     --destructive: oklch(0.750 0.112 25);
@@ -275,6 +288,12 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-seq-1: var(--chart-seq-1);
+  --color-chart-seq-2: var(--chart-seq-2);
+  --color-chart-seq-3: var(--chart-seq-3);
+  --color-chart-seq-4: var(--chart-seq-4);
+  --color-chart-seq-low: var(--chart-seq-low);
+  --color-chart-seq-high: var(--chart-seq-high);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);

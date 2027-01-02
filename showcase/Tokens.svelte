@@ -38,6 +38,15 @@ $effect(() => {
     </div>
   </section>
   <div class="toolbar"><Button>主操作 --cta</Button><span class="text-brand">当前选择 --brand</span><span class="text-success">成功 --success</span><span class="text-warning">警告 --warning</span><span class="text-destructive">错误 --destructive</span></div>
+  <section><h2 class="mb-3 font-medium">品牌顺序色阶 · 单色圆环从主到次</h2>
+    <div class="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+      {#each ['bg-chart-seq-1', 'bg-chart-seq-2', 'bg-chart-seq-3', 'bg-chart-seq-4'] as color, i}
+        <span><span class="mb-1 block h-8 rounded-lg {color}"></span>--chart-seq-{i + 1}</span>
+      {/each}
+    </div>
+    <div class="mt-3 h-3 rounded-full bg-linear-to-r/oklch from-chart-seq-low to-chart-seq-high"></div>
+    <div class="mt-1 flex justify-between text-xs"><span>--chart-seq-low</span><span>热力图</span><span>--chart-seq-high</span></div>
+  </section>
   <div class="grid gap-6 sm:grid-cols-2">
     <section class="rounded-xl bg-card p-5 shadow-card"><h2>卡片 · --elevation-card</h2><p class="mt-2 text-muted-foreground">正文 Dawnroof 0123</p><small data-token="font-sans"></small></section>
     <section class="rounded-xl bg-popover p-5 shadow-popover"><h2>浮层 · --elevation-popover</h2><p class="mt-2 font-(family-name:--font-technical)">--font-technical 0123</p><small data-token="font-technical"></small></section>
