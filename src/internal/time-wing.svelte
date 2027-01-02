@@ -8,13 +8,15 @@ import { Button } from '../ui/button/index.js'
 import { timePresets, type RulerRange } from './date-time-picker.js'
 import DaylightRuler from './daylight-ruler.svelte'
 
-let { label, text, seconds, minuteStep, clock = $bindable(), onenter, range }: {
+let { label, text, seconds, minuteStep, clock = $bindable(), onenter, oninputfocus, liveClocks, range }: {
   label: string
   text: { hour: string; minute: string; second: string }
   seconds: boolean
   minuteStep: 1 | 15
   clock: string[]
   onenter?: () => void
+  oninputfocus?: () => void
+  liveClocks?: Record<'start' | 'end', string[]>
   range?: RulerRange
 } = $props()
 
@@ -69,7 +71,7 @@ function adjust(index: number, direction: 1 | -1) {
           data-active={active === index || undefined}
           class="h-11 w-13 rounded-md text-center text-[2rem] leading-none font-medium tracking-tight hover:bg-accent data-[active]:bg-brand-soft data-[active]:text-brand focus:outline-2 focus:outline-ring aria-invalid:text-destructive"
           bind:value={() => clock[index], next => setPart(index, next)}
-          onfocus={event => { active = index; event.currentTarget.select() }}
+          onfocus={event => { oninputfocus?.(); active = index; event.currentTarget.select() }}
           onclick={event => event.currentTarget.select()}
           onblur={() => { if (valid && clock[index].length === 1) setPart(index, clock[index].padStart(2, '0')) }}
           onkeydown={async event => {
@@ -106,7 +108,7 @@ function adjust(index: number, direction: 1 | -1) {
       </Button>
     {/each}
   </div>
-  <DaylightRuler label={text.hour} {range} bind:hour={() => clock[0], next => { setPart(0, next); active = 0 }} />
+  <DaylightRuler label={text.hour} {range} {liveClocks} bind:hour={() => clock[0], next => { setPart(0, next); active = 0 }} />
 </div>
 
 <style>

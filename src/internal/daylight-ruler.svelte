@@ -1,7 +1,12 @@
 <script lang="ts">
 import { rulerHour, type Endpoint, type RulerRange } from './date-time-picker.js'
 
-let { label, hour = $bindable(), range }: { label: string; hour: string; range?: RulerRange } = $props()
+let { label, hour = $bindable(), range, liveClocks }: {
+  label: string
+  hour: string
+  range?: RulerRange
+  liveClocks?: Record<Endpoint, string[]>
+} = $props()
 const gradient = $props.id()
 const ticks = Array.from({ length: 24 }, (_, i) => ({
   x: 8 * (i + 1),
@@ -10,17 +15,27 @@ const ticks = Array.from({ length: 24 }, (_, i) => ({
 }))
 const curve = `M${ticks.map(({ x, y }) => `${x} ${y}`).join('L')}`
 const sides = ['start', 'end'] as const
-const coincident = $derived(range && Number(range.start.hour) === Number(range.end.hour))
-const markers = $derived((range ? sides : sides.slice(0, 1)).map(side => {
+const points = $derived((range ? sides : sides.slice(0, 1)).map(side => {
   const value = Number(range ? range[side].hour : hour)
   const current = ticks[value] ? value : 0
   const tick = ticks[current]
-  // 同一小时也保留两个可命中的圆点，指针根部仍对准真实刻度。
-  const offset = coincident ? (side === 'start' ? -5 : 5) : 0
-  return { side, current, x: tick.x + offset, y: tick.y, offset }
+  // 实时浏览时沿日照曲线插值，编辑仍按整小时吸附。
+  const clock = liveClocks?.[side]
+  const fraction = clock ? (Number(clock[1]) * 60 + Number(clock[2] ?? 0)) / 3600 : 0
+  // 23 点之后只在末端留白中推进，给圆点留出空间。
+  const next = ticks[current + 1] ?? { x: 194, y: tick.y }
+  return { side, current, x: tick.x + fraction * (next.x - tick.x), y: tick.y + fraction * (next.y - tick.y) }
+}))
+const coincident = $derived(range && points[0].current === points[1].current)
+const crowded = $derived(coincident || (range && Math.abs(points[0].x - points[1].x) < 7))
+// 两个时间相近时也保留可命中的圆点，指针根部仍对准实际时间。
+const markers = $derived(points.map(point => {
+  const offset = crowded ? (point.side === 'start' ? -5 : 5) : 0
+  return { ...point, x: point.x + offset, offset }
 }))
 let rail: HTMLDivElement
 let dragging: Endpoint = 'start'
+let grabOffset = 0
 
 function select(side: Endpoint, next: number) {
   const value = String(Math.max(0, Math.min(23, next))).padStart(2, '0')
@@ -31,7 +46,6 @@ function select(side: Endpoint, next: number) {
 function drag(event: PointerEvent) {
   const { left, width } = rail.getBoundingClientRect()
   const fraction = (event.clientX - left) / width
-  const next = rulerHour(fraction)
   if (event.type === 'pointerdown') {
     if (!event.isPrimary || event.button !== 0) return
     dragging = range?.active ?? 'start'
@@ -40,12 +54,16 @@ function drag(event: PointerEvent) {
       const b = Math.abs(fraction * 200 - markers[1].x)
       if (a !== b) dragging = a < b ? 'start' : 'end'
     }
+    // 按住实时指针时从原小时开始拖，不因分秒插值被舍入到下一小时。
+    const marker = markers[dragging === 'start' ? 0 : 1]
+    grabOffset = liveClocks && Math.abs(fraction * 200 - marker.x) <= 5
+      ? fraction - ticks[marker.current].x / 200 : 0
     rail.querySelector<HTMLElement>(`[data-handle=${dragging}]`)?.focus({ preventScroll: true })
     rail.setPointerCapture(event.pointerId)
   } else if (!rail.hasPointerCapture(event.pointerId)) return
   if (coincident && Math.abs(fraction * 200 - ticks[markers[0].current].x) <= 6) {
     select(dragging, markers[0].current)
-  } else select(dragging, next)
+  } else select(dragging, rulerHour(fraction - grabOffset))
   if (event.type === 'pointerup') rail.releasePointerCapture(event.pointerId)
 }
 </script>

@@ -16,8 +16,12 @@ const defaults = {
 const uid = $props.id()
 let {
   id = uid, range = $bindable(), presets, labels = {}, seconds = false, minuteStep = 1,
-  min, max, maxRangeMs, ...picker
-}: Pick<Picker, 'seconds' | 'minuteStep' | 'min' | 'max' | 'maxRangeMs' | 'locale' | 'weekStartsOn' | 'portalTarget' | 'disabled' | 'side'> & {
+  min, max, maxRangeMs, locale, weekStartsOn, portalTarget, disabled, side, placeholder,
+  'aria-describedby': describedBy, 'aria-invalid': invalid,
+}: Pick<Picker,
+  | 'seconds' | 'minuteStep' | 'min' | 'max' | 'maxRangeMs' | 'locale' | 'weekStartsOn'
+  | 'portalTarget' | 'disabled' | 'side' | 'placeholder' | 'aria-describedby' | 'aria-invalid'
+> & {
   id?: string
   range: StatsRangeValue
   presets: readonly DurationPreset[]
@@ -64,13 +68,17 @@ function apply(a: string, b: string) {
 }
 </script>
 
+{#snippet liveBadge()}
+  <span class="live">{text.live}</span>
+{/snippet}
+
 {#snippet trigger()}
   <span class="interval" {title}>
     <span class="badge">{badge}</span>
     <span>{start.slice(year ? 0 : 5, 16).replace('T', ' ')}<span class="seconds">{start.slice(16)}</span></span>
     <span class="text-muted-foreground">→</span>
     {#if range.live}
-      <span class="live">{text.live}</span>
+      {@render liveBadge()}
     {:else}
       <span>{end.slice(start.slice(0, 10) === end.slice(0, 10) ? 11 : year ? 0 : 5, 16).replace('T', ' ')}<span class="seconds">{end.slice(16)}</span></span>
     {/if}
@@ -79,15 +87,16 @@ function apply(a: string, b: string) {
 
 <div class="window" data-time-window-picker="">
   <div class="capsule">
-    <button type="button" aria-label={text.previous} disabled={picker.disabled || !page(-1)} onclick={() => shift(-1)}><ChevronLeft size={15} /></button>
-    <DateTimeRangePicker {id} {start} {end} {presets} {...picker} {...limits} labels={text} required
-      aria-label={`${text.range}: ${title}`}
-      windowMode={{ trigger, selected, available: presets.map(p => !!timeWindow(p.durationMs, Date.now(), limits)),
+    <button type="button" aria-label={text.previous} disabled={disabled || !page(-1)} onclick={() => shift(-1)}><ChevronLeft size={15} /></button>
+    <DateTimeRangePicker {id} {start} {end} {presets} {seconds} {minuteStep} {min} {max} {maxRangeMs}
+      {locale} {weekStartsOn} {portalTarget} {disabled} {side} {placeholder} labels={text} required
+      aria-label={`${text.range}: ${title}`} aria-describedby={describedBy} aria-invalid={invalid}
+      windowMode={{ trigger, selected, live: range.live, liveBadge, available: presets.map(p => !!timeWindow(p.durationMs, Date.now(), limits)),
         onpreset: i => resume(presets[i].durationMs), onapply: apply }} />
-    <button type="button" aria-label={text.next} disabled={picker.disabled || !page(1)} onclick={() => shift(1)}><ChevronRight size={15} /></button>
+    <button type="button" aria-label={text.next} disabled={disabled || !page(1)} onclick={() => shift(1)}><ChevronRight size={15} /></button>
   </div>
   {#if !range.live}
-    <button class="return" type="button" disabled={picker.disabled || !timeWindow(span, Date.now(), limits)} onclick={() => resume(span)}>{text.returnLive}</button>
+    <button class="return" type="button" disabled={disabled || !timeWindow(span, Date.now(), limits)} onclick={() => resume(span)}>{text.returnLive}</button>
   {/if}
 </div>
 

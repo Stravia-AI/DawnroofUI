@@ -40,6 +40,8 @@ let {
   /** TimeWindowPicker 复用同一弹层；表单默认仍在应用时才提交快捷项。 */
   windowMode?: {
     trigger: Snippet
+    live?: boolean
+    liveBadge?: Snippet
     selected: number
     available: boolean[]
     onpreset: (index: number) => boolean
@@ -57,6 +59,8 @@ const choices: readonly RangePreset[] = $derived(presets ?? [
 ])
 const sides = ['start', 'end'] as const
 let open = $state(false)
+let dirty = $state(false)
+const following = $derived(windowMode?.live && !dirty)
 let active = $state<Endpoint>('start')
 let selected = $state(-1)
 let month = $state.raw<DateValue>()
@@ -68,7 +72,7 @@ function activate(side: Endpoint) {
   hover = ''
   if (draft) month = parseDate(draft[side].date)
 }
-function reset(preset?: RangePreset, index = -1) {
+function loadDraft(preset?: RangePreset) {
   const fallback = presetRange(preset ?? { label: '', hours: 1 }, new Date(), seconds, minuteStep)
   if (!fallback) return
   const source = preset ? fallback : { start, end }
@@ -76,17 +80,31 @@ function reset(preset?: RangePreset, index = -1) {
     start: rangeEndpoint(source.start, fallback.start, seconds, minuteStep),
     end: rangeEndpoint(source.end, fallback.end, seconds, minuteStep),
   }
+}
+// 实时推进只更新端点，不打断用户翻月、悬停或查看结束时间。
+$effect.pre(() => {
+  if (open && following) loadDraft()
+})
+function reset(preset?: RangePreset, index = -1) {
+  loadDraft(preset)
   selected = index
   activate('start')
 }
 function changeOpen(next: boolean) {
-  if (next && !open) reset(undefined, windowMode?.selected)
+  if (next && !open) {
+    dirty = false
+    reset(undefined, windowMode?.selected)
+  }
   open = next
+}
+function freeze() {
+  dirty = true
+  selected = -1
 }
 function chooseDay(day?: DateValue) {
   if (!draft || !day) return
+  freeze()
   draft[active].date = day.toString()
-  selected = -1
   hover = ''
   // 连选时停在刚点过的月份，而非跳回旧的结束月份。
   month = day
@@ -94,9 +112,9 @@ function chooseDay(day?: DateValue) {
 }
 function changeClock(clock: string[], side = active) {
   if (!draft) return
+  freeze()
   draft[side].clock = clock
   active = side
-  selected = -1
 }
 function selectHour(side: Endpoint, hour: string) {
   if (draft) changeClock([hour, ...draft[side].clock.slice(1)], side)
@@ -120,7 +138,12 @@ let validity = $state<HTMLInputElement>()
 $effect(() => {
   validity?.setCustomValidity(committedIssue ? text[committedIssue] : '')
 })
+function choosePreset(index: number) {
+  if (!windowMode) reset(choices[index], index)
+  else if (windowMode.onpreset(index)) open = false
+}
 function commit(a: string, b: string) {
+  if (following && selected >= 0) return choosePreset(selected)
   if (windowMode) windowMode.onapply(a, b)
   else {
     start = a
@@ -155,30 +178,32 @@ function commit(a: string, b: string) {
       event.stopPropagation()
       open = false
     }
-  }} portalProps={{ to: portalTarget }} aria-label={ariaLabel ?? text.range} align="start" collisionPadding={8}
+  }} portalProps={{ to: portalTarget }} aria-label={windowMode ? text.range : ariaLabel ?? text.range} align="start" collisionPadding={8}
     data-date-time-range-picker="" class="w-auto max-w-[calc(100vw-1rem)] gap-0 overflow-auto p-0 tabular-nums">
     {#if draft}
+      {@const sameDay = draft.start.date === draft.end.date}
       <div class="board">
         {#if choices.length}
           <div class="rail">
             {#each choices as preset, i (i)}
               <button type="button" aria-pressed={selected === i} title={preset.label}
                 disabled={windowMode && (disabled || !windowMode.available[i])}
-                onclick={() => {
-                  if (!windowMode) reset(preset, i)
-                  else if (windowMode.onpreset(i)) open = false
-                }}>{preset.label}</button>
+                onclick={() => choosePreset(i)}>{preset.label}</button>
             {/each}
-            <button type="button" aria-pressed={selected === -1} onclick={() => { selected = -1; activate('start') }}>{text.custom}</button>
+            <button type="button" aria-pressed={selected === -1} onclick={() => { freeze(); activate('start') }}>{text.custom}</button>
           </div>
         {/if}
         <div class="editor">
-          <div class="ends">
+          <div class="ends" class:window={windowMode?.live}>
             {#each sides as side (side)}
               {#if side === 'end'}<span class="truncate text-xs text-muted-foreground data-preview:text-brand" title={summary} data-preview={hover || undefined}>{summary}</span>{/if}
               {@const point = draft[side]}
               <button type="button" aria-pressed={active === side} onclick={() => activate(side)}>
-                <span>{text[side]}</span><b class="truncate font-medium">{point.date.slice(5)} {point.clock.join(':')}</b>
+                <span class="flex items-center gap-2 whitespace-nowrap">
+                  {text[side]}
+                  {#if side === 'end' && following}{@render windowMode?.liveBadge?.()}{/if}
+                </span>
+                <b class="truncate font-medium">{point.date.slice(5)} {point.clock.join(':')}</b>
               </button>
             {/each}
           </div>
@@ -196,7 +221,9 @@ function commit(a: string, b: string) {
               {/snippet}
             </Calendar>
             <TimeWing label={text[active]} {text} {seconds} {minuteStep} bind:clock={() => draft![active].clock, changeClock}
-              range={draft.start.date === draft.end.date ? {
+              oninputfocus={following ? freeze : undefined}
+              liveClocks={following ? { start: draft[sameDay ? 'start' : active].clock, end: draft.end.clock } : undefined}
+              range={sameDay ? {
                 active, select: selectHour,
                 start: { hour: draft.start.clock[0], label: `${text.start} ${text.hour}` },
                 end: { hour: draft.end.clock[0], label: `${text.end} ${text.hour}` },
@@ -251,6 +278,9 @@ function commit(a: string, b: string) {
     padding: .5rem .5625rem;
     align-items: center;
     gap: .375rem;
+  }
+  @media (width >= 36rem) {
+    .ends.window { grid-template-columns: 1fr fit-content(20%) 1.25fr; }
   }
   .ends button {
     display: flex;

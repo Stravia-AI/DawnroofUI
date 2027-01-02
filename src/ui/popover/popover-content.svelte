@@ -16,7 +16,7 @@ let {
 } = $props()
 </script>
 
-<PopoverPortal {...portalProps}>
+<PopoverPortal to={portalProps?.to} disabled={portalProps?.disabled}>
   <PopoverPrimitive.Content
     bind:ref
     data-slot="popover-content"
